@@ -36,7 +36,7 @@
     "check:ci": "npm run check:publication && npm run build && npm run check:games && npm run check:game-additions && npm run check:prey && npm run check:bomber-minecraft && npm run check:new-games && npm run check:profile-cleanup && npm run check:server-presets && npm run check:room-profile && npm run check:chat && npm run check:screenmirror && npm run check:relay-build"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.0.0",
+    "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.0.0"
   },
   "devDependencies": {

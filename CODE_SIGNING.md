@@ -9,12 +9,19 @@ Publishing this repository is one step toward applying, not automatic approval.
 
 ## Project responsibilities
 
-The project maintainer is **Siljo**. The repository owner must identify the actual
-GitHub accounts of committers, reviewers and signing approvers before applying.
-Initially these roles may be held by the maintainer; do not invent additional
-reviewers or imply independent review where there is none. Contributors' changes
-must be reviewed before entering a signing branch. All members with repository
-or signing access must use MFA.
+GNH is currently maintained by **[Siljo1](https://github.com/Siljo1)**.
+
+| Responsibility | GitHub account |
+| --- | --- |
+| Maintainer and committer | [Siljo1](https://github.com/Siljo1) |
+| Reviewer of external contributions | [Siljo1](https://github.com/Siljo1) |
+| Release and future signing approver | [Siljo1](https://github.com/Siljo1) |
+
+This is a single-maintainer project; no independent second reviewer is claimed.
+External contributions are reviewed by the maintainer before merging. When
+signing is enabled, each signing request requires manual approval by Siljo1.
+All accounts with repository or signing access must use MFA. This policy states
+the requirement; it does not assert that provider onboarding is complete.
 
 Official signing requests must originate from reviewed commits built on
 GitHub-hosted runners and stored as GitHub workflow artifacts. Signing requires

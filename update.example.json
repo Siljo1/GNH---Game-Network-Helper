@@ -1,0 +1,8 @@
+{
+  "version": "0.7.67",
+  "package_type": "nsis",
+  "notes": "GNH 0.7.067: native DOSBox IPX/NullModem launcher; remove redundant Open chat button.",
+  "pub_date": "2026-11-03T00:00:00Z",
+  "url": "https://www.siljo-planet.net/gnh/GNH-0.7.067-Setup.exe",
+  "sha256": "REPLACE_WITH_SHA256_OF_THE_FINAL_SETUP_EXE"
+}

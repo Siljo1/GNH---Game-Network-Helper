@@ -1,0 +1,6 @@
+Suggested repository name: GNH
+Description: Windows game networking helper with room codes, direct P2P, relay fallback, IPXWrapper, DOSBox and PCem support.
+Homepage: https://www.siljo-planet.net/forum/game-network-helper-gnh.6
+Topics: windows, gaming, multiplayer, lan, ipx, dosbox, pcem, p2p, tauri, rust, typescript
+Visibility: Public
+License: MIT (GNH-owned source; upstream licenses retained)

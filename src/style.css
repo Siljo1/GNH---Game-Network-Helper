@@ -1,0 +1,662 @@
+* { box-sizing: border-box; }
+:root { font-family: Inter, Segoe UI, Arial, sans-serif; color: #f5f7fb; background: #10131a; }
+html, body, #app { width: 100%; min-height: 100%; }
+body { margin: 0; min-width: 980px; min-height: 720px; overflow: hidden; background: radial-gradient(circle at top left, rgba(80,130,255,.22), transparent 34rem), radial-gradient(circle at bottom right, rgba(120,80,255,.18), transparent 30rem), #10131a; }
+button, input, select { font: inherit; }
+button:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.25); }
+.shell { padding: 22px; height: 100vh; overflow: auto; }
+.card { background: rgba(24,29,40,.88); border: 1px solid rgba(255,255,255,.09); border-radius: 18px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.hero { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 18px; }
+.stat-card { background: rgba(24,29,40,.72); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px 16px; min-width: 0; }
+.stat-card > span { display: block; color: #9faabd; font-size: 12px; text-transform: uppercase; letter-spacing: .11em; font-weight: 800; margin-bottom: 5px; }
+.stat-card strong { display: block; color: #f5f7fb; font-size: 21px; overflow: hidden; text-overflow: ellipsis; }
+.eyebrow { margin: 0 0 6px; color: #8fb2ff; text-transform: uppercase; letter-spacing: .13em; font-size: 12px; font-weight: 800; }
+h1, h2 { margin: 0; }
+h1 { font-size: 34px; }
+h2 { font-size: 18px; margin-bottom: 13px; }
+.muted, .help { color: #aab3c4; line-height: 1.45; }
+.help strong { color: #fff; }
+code { color: #d8e4ff; background: rgba(255,255,255,.07); border-radius: 6px; padding: 1px 5px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.wide { grid-column: 1 / -1; }
+.ip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.checks { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0 12px; }
+label { display: grid; gap: 7px; margin: 12px 0; color: #dfe6f5; font-weight: 650; }
+label.check { display: flex; align-items: center; gap: 10px; margin: 4px 0; font-weight: 650; }
+.strong-check { color: #ffe29a; }
+.danger-check { color: #ffb1b1; }
+input[type="checkbox"] { width: auto; }
+input, select { width: 100%; color: #f5f7fb; background: #0f1420; border: 1px solid rgba(255,255,255,.13); border-radius: 12px; padding: 11px 12px; outline: none; min-width: 0; }
+input:focus, select:focus { border-color: #7aa2ff; box-shadow: 0 0 0 3px rgba(122,162,255,.16); }
+button { cursor: pointer; border: 0; border-radius: 12px; padding: 11px 16px; color: white; background: linear-gradient(135deg,#4776ff,#805dff); font-weight: 800; white-space: nowrap; }
+button.secondary { background: #252d3d; border: 1px solid rgba(255,255,255,.12); }
+button.small { padding: 8px 12px; font-size: 13px; }
+button:hover:not(:disabled) { filter: brightness(1.08); }
+.button-row, .row, .path-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.path-row { flex-wrap: nowrap; }
+.path-row input { flex: 1; }
+.path-row button { flex: 0 0 auto; }
+.dosbox-action-row {
+  margin-top: 14px;
+  margin-bottom: 8px;
+}
+
+.row { justify-content: space-between; }
+.status-pill { padding: 9px 13px; border-radius: 999px; background: #273247; color: #dbe8ff; font-weight: 800; }
+.status-pill.ok { background: rgba(57,184,115,.16); color: #7dffb0; }
+.status-pill.warn { background: rgba(255,196,87,.16); color: #ffd889; }
+.status-pill.bad { background: rgba(255,84,84,.18); color: #ff9d9d; }
+pre { margin: 16px 0 0; min-height: 180px; max-height: 300px; overflow: auto; padding: 14px; border-radius: 14px; background: #090d14; color: #b8c7df; white-space: pre-wrap; }
+
+
+.button-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.small-note {
+  font-size: 12px;
+}
+
+
+.localhost-settings {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid rgba(127, 127, 127, 0.28);
+  border-radius: 10px;
+}
+
+.port-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 720px) {
+  .port-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* MVP12 connection mode UI */
+.backend-card { min-height: 240px; }
+.compact-row { align-items: flex-start; }
+.mode-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+.mode-tag.good { background: rgba(57,184,115,.16); color: #7dffb0; border: 1px solid rgba(125,255,176,.22); }
+.mode-tag.caution { background: rgba(255,196,87,.16); color: #ffd889; border: 1px solid rgba(255,216,137,.22); }
+.settings-panel {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid rgba(127,127,127,.28);
+  border-radius: 12px;
+  background: rgba(8,12,20,.25);
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 10px 0 12px;
+}
+.info-box {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(9,13,20,.48);
+  border: 1px solid rgba(255,255,255,.07);
+}
+.info-box strong { color: #f5f7fb; }
+.info-box span { color: #aab3c4; line-height: 1.42; font-size: 13px; }
+.warning-box {
+  margin: 8px 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,196,87,.28);
+  background: rgba(255,196,87,.09);
+  color: #ffe1a0;
+  line-height: 1.45;
+}
+.filter-checks { margin-top: 14px; }
+.mode-separation { margin-top: 16px; }
+.hint { color: #aab3c4; line-height: 1.45; }
+
+@media (max-width: 1050px) {
+  body { min-width: 760px; }
+  .stats { grid-template-columns: repeat(3, 1fr); }
+  .grid { grid-template-columns: 1fr; }
+  .wide { grid-column: auto; }
+  .info-grid { grid-template-columns: 1fr; }
+}
+
+/* MVP15 Direct IP Windows game tunnel */
+.direct-game-card {
+  border-color: rgba(125, 255, 176, .16);
+  background:
+    radial-gradient(circle at 88% 16%, rgba(57, 184, 115, .12), transparent 26rem),
+    rgba(24,29,40,.88);
+}
+
+.direct-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+.connection-box {
+  display: grid;
+  gap: 7px;
+  min-height: 66px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(125,255,176,.2);
+  background: rgba(57,184,115,.08);
+}
+
+.connection-box span {
+  color: #aab3c4;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.connection-box strong {
+  color: #7dffb0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+select:disabled {
+  opacity: .72;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1180px) {
+  .direct-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .direct-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* MVP15.4.1 profile catalog + Windows Firewall/hosts preflight */
+.firewall-panel {
+  margin-top: 18px;
+  border-color: rgba(122, 162, 255, .22);
+  background: rgba(12, 18, 30, .52);
+}
+
+.firewall-actions {
+  margin-top: 12px;
+}
+
+.firewall-summary {
+  margin: 12px 0 0;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.08);
+  background: rgba(9,13,20,.48);
+  color: #aab3c4;
+  line-height: 1.45;
+  font-size: 13px;
+}
+
+#directProfile option,
+#directProfile optgroup {
+  background: #0f1420;
+  color: #f5f7fb;
+}
+
+#directProfile optgroup {
+  font-weight: 850;
+}
+
+#directGameExe {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 13px;
+}
+
+.hosts-warning {
+  margin: 12px 0 16px;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.10);
+}
+
+.hosts-warning strong {
+  color: #fbbf24;
+}
+
+/* Room-code dialogs */
+.room-dialog {
+  width: min(520px, calc(100vw - 40px));
+  padding: 0;
+  border: 1px solid rgba(125, 255, 176, .24);
+  border-radius: 18px;
+  background: #171d29;
+  color: #f5f7fb;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+}
+
+.room-dialog::backdrop {
+  background: rgba(2, 6, 12, .76);
+  backdrop-filter: blur(4px);
+}
+
+.room-dialog form {
+  display: grid;
+  gap: 14px;
+  padding: 24px;
+}
+
+.room-dialog h2,
+.room-dialog p {
+  margin: 0;
+}
+
+.room-code-display {
+  padding: 18px;
+  border: 1px solid rgba(125, 255, 176, .28);
+  border-radius: 14px;
+  background: rgba(57, 184, 115, .10);
+  color: #7dffb0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: .18em;
+  text-align: center;
+}
+
+#joinRoomCodeInput {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 24px;
+  font-weight: 850;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.room-dialog-actions {
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.dialog-error {
+  color: #ff9b9b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* MVP16.8 modal busy overlay for firewall operations */
+body.busy-active {
+  overflow: hidden;
+}
+
+.busy-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(3, 7, 14, .78);
+  backdrop-filter: blur(5px) saturate(.75);
+}
+
+.busy-overlay-card {
+  width: min(440px, calc(100vw - 48px));
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px 30px;
+  border: 1px solid rgba(122, 162, 255, .28);
+  border-radius: 18px;
+  background: rgba(20, 27, 40, .97);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .58);
+  text-align: center;
+}
+
+.busy-overlay-card strong {
+  color: #f5f7fb;
+  font-size: 20px;
+}
+
+.busy-overlay-card span {
+  color: #b6c2d6;
+  line-height: 1.45;
+}
+
+.busy-spinner {
+  width: 46px;
+  height: 46px;
+  border: 4px solid rgba(143, 178, 255, .18);
+  border-top-color: #8fb2ff;
+  border-radius: 50%;
+  animation: busy-spin .8s linear infinite;
+}
+
+@keyframes busy-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busy-spinner { animation-duration: 1.8s; }
+}
+
+/* MVP16.8 compact executable + arguments rows */
+.program-config-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, .85fr);
+  gap: 14px;
+  align-items: end;
+  margin-top: 10px;
+}
+
+.program-path-block,
+.program-args-block {
+  min-width: 0;
+}
+
+.program-args-block {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.program-path-block > label,
+.program-args-block {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.program-args-block input {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 13px;
+}
+
+#directGameArguments,
+#directServerArguments {
+  min-width: 0;
+}
+
+@media (max-width: 1050px) {
+  .program-config-row {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+}
+
+/* hotfix134 game information panel */
+.game-info-card {
+  min-height: 360px;
+  align-self: stretch;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  border-color: rgba(122, 162, 255, .18);
+  background:
+    radial-gradient(circle at 78% 4%, rgba(122, 162, 255, .10), transparent 24rem),
+    rgba(24,29,40,.88);
+}
+
+.game-visual {
+  height: 230px;
+  min-height: 190px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(122,162,255,.18), transparent 12rem),
+    linear-gradient(145deg, rgba(12,18,30,.92), rgba(8,12,20,.76));
+}
+
+.game-visual img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 230px;
+  object-fit: contain;
+  padding: 10px;
+}
+
+/* DOSBox: keep the Direct-IP style visual panel, but cap the cover on its
+   longest side instead of forcing a 250 x 250 square. */
+.game-visual.dosbox-cover-visual {
+  height: 270px;
+  min-height: 270px;
+}
+
+.game-visual.dosbox-cover-visual img {
+  width: 250px;
+  height: 250px;
+  max-width: 250px;
+  max-height: 250px;
+  object-fit: contain;
+  padding: 0;
+}
+
+.game-visual-placeholder {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 22px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.055);
+  color: #dbe8ff;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: .06em;
+}
+
+.game-info-heading h2 {
+  margin-bottom: 0;
+}
+
+.game-info-description {
+  margin: 0;
+  color: #c1cad9;
+  line-height: 1.55;
+  font-size: 14px;
+}
+
+.game-info-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.game-info-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(122,162,255,.18);
+  background: rgba(122,162,255,.08);
+  color: #cfe0ff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.game-info-badge.upnp-off-badge {
+  border-color: rgba(245, 158, 11, .55);
+  background: rgba(245, 158, 11, .12);
+  color: #ffd477;
+}
+
+.game-info-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.game-info-footer > span {
+  flex: 1 1 220px;
+  min-width: 0;
+  color: #8f9aab;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+#pcGamingWikiBtn,
+#engineModBtn,
+#serverListBtn,
+#storeBtn {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 1050px) {
+  .game-info-card {
+    min-height: 0;
+  }
+}
+
+/* HOTFIX138 room visibility */
+.room-visibility-box {
+  margin: 12px 0 14px;
+  padding: 11px 13px;
+  border: 1px solid rgba(125, 255, 176, .20);
+  border-radius: 12px;
+  background: rgba(57, 184, 115, .07);
+}
+
+.room-visibility-box .room-visibility-check {
+  margin: 0 0 4px;
+  color: #dfffea;
+}
+
+.room-visibility-box .hint {
+  margin: 0;
+}
+
+
+/* h248 shared game search + separate Windows IPXWrapper category */
+.global-game-search {
+  margin: 14px 0 16px;
+  padding: 12px 13px;
+  border: 1px solid rgba(122, 162, 255, .18);
+  border-radius: 14px;
+  background: rgba(122, 162, 255, .055);
+}
+
+.global-game-search > label {
+  margin-top: 0;
+}
+
+.global-game-search-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.global-game-search-row input {
+  flex: 1 1 auto;
+}
+
+.global-game-search-row button {
+  flex: 0 0 auto;
+}
+
+.global-game-search-results {
+  margin-top: 10px;
+}
+
+.global-game-search-hint {
+  margin: 8px 0 0;
+}
+
+#globalGameSearchResults option,
+#globalGameSearchResults optgroup {
+  background: #0f1420;
+  color: #f5f7fb;
+}
+
+#globalGameSearchResults optgroup {
+  font-weight: 850;
+}
+
+.dosbox-profile-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 820px) {
+  .global-game-search-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .global-game-search-row button {
+    width: 100%;
+  }
+}
+.chat-overlay-settings {
+  display: grid;
+  grid-template-columns: auto minmax(180px, 1fr);
+  gap: 12px;
+  align-items: end;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--border, #334155);
+  border-radius: 12px;
+}
+.chat-overlay-settings[hidden] { display: none; }
+.chat-overlay-settings .chat-overlay-toggle { display: flex; align-items: center; gap: 8px; align-self: center; }
+.chat-overlay-settings input[type="checkbox"] { width: auto; }
+.chat-overlay-settings .hint { grid-column: 1 / -1; margin: 0; }
+
+
+
+.server-preset-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; align-items:center; min-width:0; width:100%; max-width:100%; }
+.server-preset-select { flex:1 1 100%; min-width:0; width:100%; max-width:100%; text-overflow:ellipsis; }
+.server-preset-row button { flex:0 0 auto; }
+.preset-dialog { color:#f5f7fb; background:#181d28; border:1px solid #38445b; border-radius:14px; padding:22px; width:min(430px,90vw); }
+.preset-dialog::backdrop { background:rgba(0,0,0,.5); }
+.preset-dialog label { display:grid; gap:8px; margin-bottom:16px; }
+
+html[data-theme="light"] .preset-dialog { color:#1f3047; background:#fff; border-color:#c8d7e6; }
+
+
+.server-preset-row { margin:0 0 7px; }
+.server-preset-select { display:block; margin-top:9px; }
+.server-argument-column { min-width:0; max-width:100%; display:block; }
+#dedicatedServerProgramRow > .program-path-block { align-self:center; }
+.server-argument-column > label { display:block; min-width:0; margin:0 0 7px; }
+
+.minecraft-dialog { width:min(780px,94vw); max-height:90vh; overflow:auto; background:#101722; color:#e7edf7; border:1px solid #354258; border-radius:14px; padding:24px; }
+.minecraft-dialog::backdrop { background:#0009; }
+.mc-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:16px 0; }
+.mc-grid label { min-width:0; display:grid; gap:6px; }
+.mc-grid label.check { display:flex; }
+.minecraft-dialog textarea { width:100%; box-sizing:border-box; resize:vertical; background:#0c121c; color:inherit; border:1px solid #354258; border-radius:8px; padding:10px; font:inherit; }
+.minecraft-dialog small { color:#b0bfd0; font-size:12px; font-weight:normal; }
+.mc-error { color:#ffb5af; white-space:pre-wrap; }
+.mc-console { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-top:20px; align-items:end; }
+.mc-console small { grid-column:1/-1; }
+@media (max-width:620px) { .mc-grid { grid-template-columns:1fr; } }
+html[data-theme="light"] .minecraft-dialog { color:#1f3047; background:#fff; border-color:#c8d7e6; }
+html[data-theme="light"] .minecraft-dialog textarea { color:#1f3047; background:#fff; border-color:#b9cce0; }
+html[data-theme="light"] .minecraft-dialog small { color:#52627a; }
+html[data-theme="light"] .mc-error { color:#9c2533; }

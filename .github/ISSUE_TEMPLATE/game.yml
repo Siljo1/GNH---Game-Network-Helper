@@ -1,0 +1,21 @@
+name: Game request
+description: Request a new profile
+title: "[Game] "
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Game title, edition and version
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Official links, networking mode and required mod
+      description: Link primary documentation where possible. Do not upload commercial game files.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Existing native LAN/direct IP test result

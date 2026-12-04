@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-capability",
+  "description": "Core IPC only; system operations are implemented in Rust commands.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

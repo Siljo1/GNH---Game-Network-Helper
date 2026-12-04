@@ -1,0 +1,33 @@
+# TEST MODE - plain HTTP only. No ACME/TLS and no production ports.
+{
+    admin off
+}
+
+:__TEST_HTTP_PORT__ {
+    encode zstd gzip
+
+    @pcem path /pcem /pcem/*
+    handle @pcem {
+        reverse_proxy 127.0.0.1:__NODE_PORT__
+    }
+
+    handle /relay-health {
+        rewrite * /health
+        reverse_proxy 127.0.0.1:__NODE_PORT__
+    }
+
+    handle /relay-activity {
+        rewrite * /activity
+        reverse_proxy 127.0.0.1:__NODE_PORT__
+    }
+
+    @relayAdmin path /relay-admin/health /relay-admin/healthz /relay-admin/status /relay-admin/api/health /relay-admin/start /relay-admin/stop /relay-admin/touch
+    handle @relayAdmin {
+        uri strip_prefix /relay-admin
+        reverse_proxy 127.0.0.1:__MANAGER_PORT__
+    }
+
+    handle {
+        respond "Relay Host TEST - online" 200
+    }
+}

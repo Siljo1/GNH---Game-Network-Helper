@@ -1,0 +1,78 @@
+MIT License
+
+Copyright (c) 2026 Siljo and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+GNH PRIVACY NOTICE
+
+# Privacy policy
+
+This policy describes the supplied GNH desktop and optional Relay Host source.
+It is not a policy for third-party games or hosting providers.
+
+## Network activity
+
+GNH loads the relay directory from the Siljo Planet service at startup. When
+enabled in settings, it also checks the configured update manifest. Game cards
+may request artwork from Siljo Planet. These requests expose ordinary connection
+information such as your public IP, requested URL and request time to that server.
+They are not a claim that the app is completely offline before Host/Join.
+
+Creating or joining a room connects to the selected relay/rendezvous service.
+That service receives room identifiers, profile/role and connection metadata.
+Public room information can be visible in the room list. Chat messages go to
+participants through the room service. Do not send sensitive information in chat.
+Peer connection establishment exchanges address/port candidates; peers and relays
+can see the IP addresses needed for the connection.
+
+Actual game traffic is handled by the selected transport. Direct connections
+send it to the peer; fallback sends it through the relay. The application does
+not promise end-to-end encryption for game payloads. Treat a relay operator as a
+party involved in forwarding that traffic. Game/mod services can make additional
+connections independently of GNH.
+
+Opening help, store, project and support links opens third-party pages in your
+browser. Optional runtime/update downloads contact the relevant upstream service
+or configured source. Minecraft account/administrator lookup can contact Mojang's
+account services when requested. Their own policies apply.
+
+## Local files
+
+GNH saves paths, launch arguments and HOST/JOIN choices in its local config.
+Session logging writes `gnh.log` beside GNH when enabled; it starts a new log at
+application startup. Logs can contain local paths, IPs, room codes, nicknames,
+process identifiers and game/network diagnostics. Review them before sharing.
+Relay Host keeps its configuration, downloaded runtimes, generated files and logs
+in its local data folder. Locally entered settings are not automatically uploaded
+as a configuration backup.
+
+## Choices and removal
+
+You can disable startup update checking and session logging in settings. Selecting
+a different relay changes the operator involved in room traffic. Close the room
+or app to stop its active player tunnels. Relay Host preparation and running a
+public relay are optional actions. Firewall/UPnP preparation and privileged game
+launching are described in the UI and can require Windows permission.
+
+Use the Windows uninstaller to remove an installed build. Review retained local
+data separately before deleting it; it can contain your saved server state.
+The project does not define retention periods for independently operated relays,
+upstream services or games. Contact their operators for those policies.

@@ -1,0 +1,46 @@
+{
+  "relay_url": "wss://www.siljo-planet.net/pcem",
+  "update_manifest_url": "https://www.siljo-planet.net/gnh/update-installer.json",
+  "update_check_on_startup": true,
+  "data_transport": "udp",
+  "udp_relay_host": "relay.siljo-planet.net",
+  "udp_relay_port": 3011,
+  "pcem_path": "D:\\DosBox\\PCem\\PCem.exe",
+  "bridge_backend": "pcap",
+  "helper_udp_port": 49000,
+  "pcem_udp_port": 49001,
+  "adapter_name": "",
+  "network_mode": "tcp",
+  "room_code": "",
+  "game_name": "",
+  "app_mode": "pcem",
+  "direct_role": "join",
+  "direct_profile": "quake3",
+  "direct_protocol": "udp",
+  "direct_udp_ports": "27960",
+  "direct_game_executables": {
+    "delta_force_bhd_coop": "D:\\Games\\Delta Force Black Hawk Down\\Coop\\Jointops_64Hz.exe"
+  },
+  "direct_local_base_port": 40000,
+  "direct_bind_ip": "127.0.0.1",
+  "direct_target_ip": "127.0.0.1",
+  "launch_pcem": true,
+  "launch_direct_game": true,
+  "pcem_ip": "10.77.0.10",
+  "peer_ip": "10.77.0.11",
+  "capture_ip": true,
+  "capture_arp": true,
+  "capture_ipx": true,
+  "forward_to_relay": true,
+  "inject_received": true,
+  "direct_server_executables": {},
+  "direct_server_arguments": {},
+  "direct_game_arguments": {},
+  "direct_use_dedicated_server": {
+    "hexen2": true,
+    "hexen2_portals": true
+  },
+  "direct_add_hosts_entries": {
+    "nfs_underground": false
+  }
+}

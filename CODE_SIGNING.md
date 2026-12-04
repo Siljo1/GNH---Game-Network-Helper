@@ -1,0 +1,62 @@
+# Code signing policy
+
+## Current status
+
+**Signing is not configured in this source snapshot.** No SignPath application
+has been submitted by these build scripts, and no certificate or sponsorship is
+claimed. The active Windows workflow produces clearly labelled unsigned artifacts.
+Publishing this repository is one step toward applying, not automatic approval.
+
+## Project responsibilities
+
+The project maintainer is **Siljo**. The repository owner must identify the actual
+GitHub accounts of committers, reviewers and signing approvers before applying.
+Initially these roles may be held by the maintainer; do not invent additional
+reviewers or imply independent review where there is none. Contributors' changes
+must be reviewed before entering a signing branch. All members with repository
+or signing access must use MFA.
+
+Official signing requests must originate from reviewed commits built on
+GitHub-hosted runners and stored as GitHub workflow artifacts. Signing requires
+manual approval by an authorized maintainer. Private credentials are stored in
+the provider and scoped GitHub Secrets, never checked into source or supplied to
+untrusted pull-request builds. Do not use `pull_request_target` to build PR code
+with signing credentials.
+
+## Signing coverage
+
+GNH-owned EXE/DLL files must use product name **Game Network Helper** and the same
+GNH product version for a release. This includes the six native helpers, both
+PCem shims and Relay Host. Native protocol versions remain unchanged.
+
+A complete signed release requires several stages: build native helpers and
+shims, sign those owned files before embedding; build/sign Relay Host before
+packaging it; build/sign the desktop executable; then create/sign the installer
+and its uninstaller with provider-approved integration. Rebuilding or changing a
+signed file invalidates its signature. An outer installer signature alone does
+not sign its embedded files.
+
+The example under `docs/examples/` submits a single owned desktop executable;
+it is intentionally not an automatic multi-stage NSIS signing implementation.
+Configure the remaining stages with the provider after approval. Keep the active
+unsigned workflow available for ordinary validation.
+
+Do not sign upstream DOSBox, SDL, SDL_net, Npcap, Node.js, Python, Caddy, game files
+or mod binaries under the GNH project identity. Preserve upstream signatures and
+licenses. These services/downloads have independent provenance.
+
+## After provider approval
+
+Only after approval, replace this pending status with the actual provider and
+policy, link real team accounts, and add the provider's required attribution:
+“Free code signing provided by SignPath.io, certificate by SignPath Foundation”.
+Keep a **Code signing policy** link on the project home and release pages.
+
+Code signing does not sign Rust compiler proc-macros during compilation or
+third-party game/mod DLLs loaded by a game. Windows Smart App Control and
+SmartScreen make separate decisions; this package does not disable them or
+promise every warning will disappear.
+
+See [privacy policy](PRIVACY.md), [application instructions](docs/SIGNPATH_APPLICATION.md),
+[SignPath conditions](https://signpath.org/terms) and
+[GitHub integration](https://docs.signpath.io/trusted-build-systems/github).

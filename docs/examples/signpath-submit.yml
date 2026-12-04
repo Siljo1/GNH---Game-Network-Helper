@@ -1,0 +1,30 @@
+# Example fragment only. Not an active workflow or a complete NSIS signing pipeline.
+# Add to a reviewed GitHub-hosted Windows build AFTER provider approval/configuration.
+# The raw owned app must already exist, with signed owned nested files embedded.
+steps:
+  - name: Read owned product version
+    id: product
+    shell: pwsh
+    run: |
+      $Version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+      "version=$Version" >> $env:GITHUB_OUTPUT
+  - name: Upload single owned desktop executable
+    id: unsigned-owned-app
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+    with:
+      name: gnh-owned-app-${{ github.run_number }}
+      path: src-tauri/target/x86_64-pc-windows-msvc/release/GNH-Pcem-Helper.exe
+      if-no-files-found: error
+  - name: Submit for manual signing approval
+    uses: SignPath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+    with:
+      api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+      project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+      signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+      artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_SLUG }}
+      github-artifact-id: ${{ steps.unsigned-owned-app.outputs.artifact-id }}
+      wait-for-completion: true
+      output-artifact-directory: signed-owned-app
+      parameters: |
+        version: ${{ toJSON(steps.product.outputs.version) }}

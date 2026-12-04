@@ -1,0 +1,17 @@
+{
+  "name": "siljo-pcem-relay",
+  "version": "3.5.0",
+  "private": true,
+  "description": "Siljo game relay with PCem Ethernet and Direct IP UDP/TCP tunneling",
+  "main": "pcem-relay-server.js",
+  "scripts": {
+    "start": "node pcem-relay-server.js",
+    "test": "node tests/room-lookup.test.cjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "license": "MIT",
+  "author": "Siljo",
+  "homepage": "https://www.siljo-planet.net/forum/game-network-helper-gnh.6"
+}

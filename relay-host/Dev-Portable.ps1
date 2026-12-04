@@ -1,0 +1,1 @@
+$ErrorActionPreference='Stop'\n$env:SILJO_RELAY_ROOT = $PSScriptRoot\nnpm run tauri:dev\n

@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            relay-host/package-lock.json
+            relay-host/payload/pcem-relay/package-lock.json
+      - run: npm ci
+      - run: npm run check:ci
+      - run: npm --prefix relay-host ci
+      - run: npm --prefix relay-host run build
+      - run: npm --prefix relay-host/payload/pcem-relay ci
+      - run: npm --prefix relay-host/payload/pcem-relay test
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.90.0 --profile minimal
+      - name: Rust core and owned process tests
+        run: cargo test --manifest-path tools/core-checks/Cargo.toml --locked --lib --target x86_64-unknown-linux-gnu
+      - name: Build portable DSJ test targets
+        run: |
+          cmake -S screenmirror-projects/DSJNetplay -B build-tests/dsj -DBUILD_TESTING=ON
+          cmake --build build-tests/dsj --target dsj-video-tests dsj-launcher-tests --parallel 2
+          ctest --test-dir build-tests/dsj --output-on-failure

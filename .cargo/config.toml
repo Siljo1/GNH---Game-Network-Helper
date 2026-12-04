@@ -1,0 +1,5 @@
+# GNH 0.7.018: keep the Windows helper 64-bit.
+# NFS Rivals/NFS14.exe is a native x64 process, while the legacy 32-bit game
+# hooks in GNH already use WOW64-aware process inspection from the x64 helper.
+[build]
+target = "x86_64-pc-windows-msvc"

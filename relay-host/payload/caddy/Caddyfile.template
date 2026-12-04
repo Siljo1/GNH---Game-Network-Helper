@@ -1,0 +1,34 @@
+# Generated/filled by Relay Host.
+{
+    admin off
+}
+
+# The hostname must be a DNS-only record pointing to this relay's public IP.
+__RELAY_HOSTNAME__ {
+    encode zstd gzip
+
+    @pcem path /pcem /pcem/*
+    handle @pcem {
+        reverse_proxy 127.0.0.1:__NODE_PORT__
+    }
+
+    handle /relay-health {
+        rewrite * /health
+        reverse_proxy 127.0.0.1:__NODE_PORT__
+    }
+
+    handle /relay-activity {
+        rewrite * /activity
+        reverse_proxy 127.0.0.1:__NODE_PORT__
+    }
+
+    @relayAdmin path /relay-admin/health /relay-admin/healthz /relay-admin/status /relay-admin/api/health /relay-admin/start /relay-admin/stop /relay-admin/touch
+    handle @relayAdmin {
+        uri strip_prefix /relay-admin
+        reverse_proxy 127.0.0.1:__MANAGER_PORT__
+    }
+
+    handle {
+        respond "Relay Host - online" 200
+    }
+}

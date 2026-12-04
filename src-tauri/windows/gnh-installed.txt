@@ -1,0 +1,3 @@
+Game Network Helper installer-managed installation.
+Settings: config.json beside the installed executable (default C:\GNH\config.json).
+The installer grants read/write access to config.json only.

@@ -1,0 +1,8 @@
+[
+  { "profile": "rise_of_the_triad_ludicrous", "protocol": "udp", "port": 5069, "observed_family": "IPv6", "evidence": "ROTT JOIN sent CRANTIME connection attempts to UDP 5069; HOST circular capture starts after these attempts." },
+  { "profile": "turok2_remastered", "protocol": "udp", "port": 5069, "observed_family": "IPv4", "evidence": "HOST/JOIN CRANTIME discovery, admission and gameplay; client game source 51820." },
+  { "profile": "blood_refreshed_supply", "protocol": "udp", "port": 5069, "observed_family": "IPv4", "evidence": "HOST/JOIN CRANTIME discovery, admission and gameplay; client game source 51808." },
+  { "profile": "outlaws_remastered", "protocol": "udp", "port": 5069, "observed_family": "IPv4", "evidence": "HOST/JOIN CRANTIME discovery, admission and gameplay; client game source 51610." },
+  { "profile": "sin_gold", "protocol": "udp", "port": 27015, "observed_family": "IPv4", "evidence": "Native info/getchallenge/connect/client_connect and game packets; client source 22441." },
+  { "profile": "sin_reloaded", "protocol": "udp", "port": 28010, "observed_family": "IPv4", "evidence": "Native getinfo/infoResponse/getchallenge/connect/client_connect and game packets; client source 22441." }
+]

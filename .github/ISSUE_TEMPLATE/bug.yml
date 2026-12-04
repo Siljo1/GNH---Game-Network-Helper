@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible GNH problem
+title: "[Bug] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: GNH version and Windows build
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game/profile and game/mod version
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected behavior and actual result
+      description: Include HOST/JOIN roles and the address entered in the game.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs from both computers
+      description: Remove private paths, IPs, room codes or other sensitive information before posting.

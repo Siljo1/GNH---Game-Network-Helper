@@ -1,0 +1,39 @@
+{
+  "downloads": [
+    {
+      "name": "npcap-sdk-1.15.zip",
+      "url": "https://npcap.com/dist/npcap-sdk-1.15.zip",
+      "sha256": "52c7b9fb4abee3ad9fe739bb545c3efe77b731c8e127122bdf328eafdae3ed4f",
+      "kind": "sdk"
+    },
+    {
+      "name": "DOSBox0.74-3-win32-installer.exe",
+      "url": "https://downloads.sourceforge.net/project/dosbox/dosbox/0.74-3/DOSBox0.74-3-win32-installer.exe",
+      "sha256": "a9e270217d12867c2609d9423d1b2ed83fcf7cd08aeeee3ab09a4afdf9e9418e",
+      "kind": "payload"
+    },
+    {
+      "name": "dosbox-0.74-3.tar.gz",
+      "url": "https://downloads.sourceforge.net/project/dosbox/dosbox/0.74-3/dosbox-0.74-3.tar.gz",
+      "sha256": "c0d13dd7ed2ed363b68de615475781e891cd582e8162b5c3669137502222260a",
+      "kind": "source"
+    },
+    {
+      "name": "SDL-1.2.13.tar.gz",
+      "url": "https://www.libsdl.org/release/SDL-1.2.13.tar.gz",
+      "sha256": "94f99df1d60f296b57f4740650a71b6425da654044ca30f8f0ce34934429e132",
+      "kind": "source"
+    },
+    {
+      "name": "SDL_net-1.2.7.tar.gz",
+      "url": "https://www.libsdl.org/projects/SDL_net/release/SDL_net-1.2.7.tar.gz",
+      "sha256": "2ce7c84e62ff8117b9f205758bcce68ea603e08bc9d6936ded343735b8b77c53",
+      "kind": "source"
+    }
+  ],
+  "dosbox_files": {
+    "DOSBox.exe": "dcfd46fa521f5ce89dce3bf026056f3a1d15533f80321ee887403e30d7949f5e",
+    "SDL.dll": "69037ebc43755296c0cc292d57d560028d7f2265f7b86ca84e714835c19bbd58",
+    "SDL_net.dll": "2f39dc04acbecf47efa45034891602b6ea7bf6fd2f27b5c0a5ca8d7fb155c929"
+  }
+}

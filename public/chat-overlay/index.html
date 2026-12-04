@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GNH Chat Overlay</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="windowControls"><button id="exitBtn" type="button" title="Close chat overlay" aria-label="Close chat overlay">×</button></div>
+  <div id="hud">
+
+    <div id="sessionLabel" aria-live="polite"></div>
+    <div id="feed" role="log" aria-live="polite"></div>
+    <form id="joinWrap">
+      <label>Room<input id="room" maxlength="6" placeholder="ROOM" autocomplete="off" /></label>
+      <label>Name<input id="nick" maxlength="20" placeholder="NAME" autocomplete="nickname" /></label>
+      <button id="joinBtn" type="submit">JOIN</button>
+    </form>
+    <div id="inputWrap" class="hidden">
+      <div id="inputBar"><div id="prompt">CHAT</div><input id="chatInput" maxlength="200" placeholder="Type message..." autocomplete="off" /></div>
+      <div id="hint">Enter to send · Escape to return to the game</div>
+    </div>
+  </div>
+  <script type="module" src="./renderer.js"></script>
+</body>
+</html>

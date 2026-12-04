@@ -1,0 +1,49 @@
+name: Windows build (unsigned)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-unsigned-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  installer:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      GNH_CI: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+      - name: Install pinned Rust toolchain
+        shell: pwsh
+        run: rustup toolchain install 1.90.0 --profile minimal --target x86_64-pc-windows-msvc
+      - name: Prepare verified SDK, DOSBox payload and exact upstream sources
+        shell: pwsh
+        run: ./tools/prepare-windows-deps.ps1
+      - name: Build native helpers, Relay Host and installer from source
+        shell: cmd
+        run: build-installer_helper.bat
+      - name: Assemble unsigned distribution and checksums
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist-release | Out-Null
+          Copy-Item src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe dist-release/
+          Copy-Item LICENSE,PRIVACY.md,CODE_SIGNING.md,THIRD_PARTY.md dist-release/
+          Copy-Item -Recurse third_party/generated-notices dist-release/dependency-notices
+          Copy-Item -Recurse third_party/sources dist-release/sources
+          Set-Content -Path dist-release/UNSIGNED.txt -Value "Unsigned source build. Commit: $env:GITHUB_SHA. Signing is not configured. See CODE_SIGNING.md."
+          $RootPath = (Resolve-Path dist-release).Path
+          Get-ChildItem dist-release -Recurse -File | Where-Object Name -ne 'SHA256SUMS.txt' | Sort-Object FullName | ForEach-Object {
+            $Relative = $_.FullName.Substring($RootPath.Length + 1).Replace('\','/')
+            '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $Relative
+          } | Set-Content -Encoding utf8NoBOM dist-release/SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: GNH-windows-unsigned-${{ github.run_number }}
+          path: dist-release/
+          if-no-files-found: error
+          retention-days: 30

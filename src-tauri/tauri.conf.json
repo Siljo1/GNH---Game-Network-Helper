@@ -1,0 +1,64 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Game Network Helper",
+  "version": "0.7.120",
+  "identifier": "com.jure.pcem-helper",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build && npm run build:relay-host",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Game Network Helper",
+        "width": 1180,
+        "height": 820,
+        "minWidth": 1040,
+        "minHeight": 700,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "publisher": "Siljo",
+    "resources": {
+      "windows/gnh-installed.txt": "gnh-installed.txt",
+      "windows/relay-host-bundle/": "relay-host/",
+      "../LICENSE": "docs/LICENSE.txt",
+      "../PRIVACY.md": "docs/PRIVACY.md",
+      "../THIRD_PARTY.md": "docs/THIRD_PARTY.md",
+      "../third_party/generated-notices/": "docs/dependency-notices/"
+    },
+    "windows": {
+      "allowDowngrades": false,
+      "nsis": {
+        "installMode": "perMachine",
+        "template": "windows/installer.nsi",
+        "installerHooks": "windows/hooks.nsh",
+        "compression": "lzma",
+        "languages": [
+          "English"
+        ],
+        "displayLanguageSelector": false
+      }
+    },
+    "licenseFile": "../docs/INSTALLER_NOTICE.txt"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "name": "GNH-Pcem-Helper",
+  "private": true,
+  "version": "0.7.120",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node tools/remove-retired-files.cjs --fpc-only && tsc && vite build",
+    "build:relay-host": "node tools/build-relay-host.cjs",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "check:room-profile": "node tools/check-room-profile-join.cjs",
+    "check:games": "node tools/audit-game-catalog.cjs",
+    "check:chat": "node tools/check-chat-overlay.cjs",
+    "check:dosbox": "node tools/check-dosbox-launcher.cjs",
+    "check:screenmirror": "node tools/check-screen-mirror.cjs",
+    "build:screenmirror": "node tools/build-screen-mirror.cjs",
+    "check:screenmirror-upnp": "node tools/check-screen-mirror-upnp.cjs",
+    "check:p2p-reliable": "node tools/check-p2p-reliable.cjs",
+    "check:game-additions": "node tools/check-game-additions.cjs",
+    "check:native-lan": "node tools/check-native-lan.cjs",
+    "check:road-rash-launch": "node tools/check-road-rash-launch.cjs",
+    "check:lobby-route": "node tools/check-lobby-route.cjs",
+    "check:relay-access": "node tools/check-relay-access.cjs",
+    "cleanup:retired": "node tools/remove-retired-files.cjs",
+    "check:crysis-coop": "node tools/check-crysis-coop.cjs",
+    "check:relay-build": "node tools/check-relay-build-cache.cjs",
+    "check:bomber-minecraft": "node tools/check-bomber-minecraft.cjs",
+    "check:server-presets": "node tools/check-server-presets.cjs",
+    "check:new-games": "node tools/check-new-games-117.cjs",
+    "check:minecraft-core": "cargo test --manifest-path tools/core-checks/Cargo.toml --locked --lib",
+    "check:profile-cleanup": "node tools/check-profile-cleanup-118.cjs",
+    "check:prey": "node tools/check-prey-coop.cjs",
+    "check:publication": "node tools/check-publication.cjs",
+    "generate:notices": "node tools/generate-notices.cjs",
+    "check:ci": "npm run check:publication && npm run build && npm run check:games && npm run check:game-additions && npm run check:prey && npm run check:bomber-minecraft && npm run check:new-games && npm run check:profile-cleanup && npm run check:server-presets && npm run check:room-profile && npm run check:chat && npm run check:screenmirror && npm run check:relay-build"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.0.0",
+    "@tauri-apps/plugin-dialog": "^2.0.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.11.4",
+    "typescript": "~5.6.2",
+    "vite": "^6.0.0",
+    "jsdom": "26.1.0"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
+  },
+  "license": "MIT",
+  "author": "Siljo",
+  "homepage": "https://www.siljo-planet.net/forum/game-network-helper-gnh.6",
+  "engines": {
+    "node": ">=22"
+  }
+}

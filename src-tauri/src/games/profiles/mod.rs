@@ -1,0 +1,359 @@
+//! One module per non-IPXWrapper game profile.
+
+pub mod zed_online;
+pub mod stunt_rally;
+pub mod prey_2017_coop;
+pub mod revolt_rvgl;
+pub mod wargus;
+pub mod openclonk;
+pub mod timeshift;
+pub mod darkwood;
+pub mod skyrim_together_reborn;
+pub mod cultures2;
+pub mod alien_nations;
+pub mod gforce;
+pub mod hidden_dangerous2;
+pub mod amnesia_dark_descent;
+pub mod jericho;
+pub mod crysis;
+pub mod bmw_m3_challenge;
+pub mod zero_ad;
+pub mod juiced;
+pub mod fear2;
+pub mod daikatana;
+pub mod delta_force_bhd;
+pub mod delta_force_bhd_coop;
+pub mod midnight_club2;
+pub mod toca_race_driver2;
+pub mod toca_race_driver3;
+pub mod vampire_redemption;
+pub mod cnc_generals;
+pub mod cnc_generals_zero_hour;
+pub mod battlefield_1942;
+pub mod battlefield_vietnam;
+pub mod gta_3_gtac;
+pub mod gta_vice_city_gtac;
+pub mod gta_san_andreas_gtac;
+pub mod gta_4_gtac;
+pub mod codename_eagle;
+pub mod flatout2;
+pub mod quake2;
+pub mod quake3;
+pub mod ut99;
+pub mod age_of_mythology;
+pub mod age_of_mythology_titans;
+pub mod battlezone;
+pub mod battlefield_2;
+pub mod call_of_duty;
+pub mod call_of_duty2;
+pub mod descent3;
+pub mod empire_earth_aoc;
+pub mod hexen2;
+pub mod hexen2_portals;
+pub mod jedi_academy;
+pub mod kingpin;
+pub mod midtown_madness;
+pub mod midtown_madness2;
+pub mod mohaa;
+pub mod nfs2;
+pub mod nfs3;
+pub mod nfs_high_stakes;
+pub mod nfs_porsche;
+pub mod nfs_hp2;
+pub mod nfs_underground;
+pub mod nfs_underground2;
+pub mod nfs_most_wanted;
+pub mod nfs_prostreet;
+pub mod nfs_shift;
+pub mod nfs_rivals;
+pub mod quake;
+pub mod revolt;
+pub mod rtcw;
+pub mod rune;
+pub mod serious_sam_fe;
+pub mod serious_sam_se;
+pub mod soldier_of_fortune;
+pub mod starcraft;
+pub mod tribes;
+pub mod tribes2;
+pub mod unreal;
+pub mod ut2004;
+pub mod wolf_et;
+pub mod aliens_vs_predator2;
+pub mod deus_ex;
+pub mod half_life;
+pub mod half_life_blue_shift;
+pub mod half_life_opposing_force;
+pub mod igi2;
+pub mod medal_of_honor_spearhead;
+pub mod medal_of_honor_breakthrough;
+pub mod nolf;
+pub mod nolf2;
+pub mod soldier_of_fortune2;
+pub mod age_of_empires;
+pub mod age_of_empires2;
+pub mod dungeon_keeper2;
+pub mod motocross_madness;
+pub mod motocross_madness2;
+pub mod sega_rally2;
+pub mod toca2;
+pub mod carmageddon2;
+pub mod forsaken;
+pub mod heroes3;
+pub mod interstate76;
+pub mod interstate76_nitro;
+pub mod interstate82;
+pub mod diablo2;
+pub mod star_trek_away_team;
+pub mod star_wars_gb;
+pub mod star_wars_gb_clone_campaigns;
+pub mod stronghold_crusader;
+pub mod total_annihilation;
+pub mod commandos;
+pub mod commandos_bcd;
+pub mod blood2;
+pub mod blood2_nightmare;
+pub mod carmageddon_tdr2000;
+pub mod colin_mcrae_rally2;
+pub mod outlaws;
+pub mod swat3;
+pub mod road_rash_30th_anniversary;
+pub mod rise_of_the_triad_ludicrous;
+pub mod sin_gold;
+pub mod sin_reloaded;
+pub mod blood_refreshed_supply;
+pub mod turok2_remastered;
+pub mod outlaws_remastered;
+pub mod terraria;
+pub mod worms_world_party_remastered;
+pub mod road_rash;
+pub mod claw;
+pub mod crimson_skies;
+pub mod mechwarrior3;
+pub mod mechwarrior4;
+pub mod myth3;
+pub mod wheel_of_time;
+pub mod swat4_stetchkov_syndicate;
+pub mod far_cry;
+pub mod far_cry_2;
+pub mod painkiller_black;
+pub mod sacred_gold;
+pub mod sacred_2_gold;
+pub mod guns_gore_cannoli_2;
+pub mod openttd;
+pub mod atomic_bomberman_fan_remake;
+pub mod minecraft_java;
+pub mod atomic_bomberman_andrei_ace;
+pub mod atomic_bomberman_elraro;
+pub mod open_atomic_bomberman_97;
+pub mod battle_city;
+pub mod knights_and_merchants;
+pub mod rollercoaster_tycoon_2;
+pub mod simcity_4;
+pub mod simpsons_hit_and_run;
+pub mod lego_racers_steponit;
+pub mod jazz_jackrabbit_2;
+pub mod black_and_white_ultimate;
+pub mod keeperfx;
+pub mod devilutionx;
+pub mod morrowind_tes3mp;
+pub mod call_of_juarez_bound_in_blood;
+pub mod call_of_juarez;
+pub mod brothers_in_arms_earned_in_blood;
+pub mod sm64coopdx;
+pub mod srb2;
+pub mod insane;
+pub mod settlers4;
+pub mod settlers3;
+pub mod settlers2_rttr;
+pub mod xiii;
+pub mod directplay_generic;
+pub mod custom;
+
+pub fn resolve(profile: &str) -> Option<super::GameSpec> {
+    match profile {
+        zed_online::PROFILE => Some(zed_online::SPEC),
+        stunt_rally::PROFILE => Some(stunt_rally::SPEC),
+        prey_2017_coop::PROFILE => Some(prey_2017_coop::SPEC),
+        revolt_rvgl::PROFILE => Some(revolt_rvgl::SPEC),
+        wargus::PROFILE => Some(wargus::SPEC),
+        openclonk::PROFILE => Some(openclonk::SPEC),
+        timeshift::PROFILE => Some(timeshift::SPEC),
+        darkwood::PROFILE => Some(darkwood::SPEC),
+        skyrim_together_reborn::PROFILE => Some(skyrim_together_reborn::SPEC),
+        cultures2::PROFILE => Some(cultures2::SPEC),
+        alien_nations::PROFILE => Some(alien_nations::SPEC),
+        gforce::PROFILE => Some(gforce::SPEC),
+        hidden_dangerous2::PROFILE => Some(hidden_dangerous2::SPEC),
+        amnesia_dark_descent::PROFILE => Some(amnesia_dark_descent::SPEC),
+        jericho::PROFILE => Some(jericho::SPEC),
+        crysis::PROFILE => Some(crysis::SPEC),
+
+        bmw_m3_challenge::PROFILE => Some(bmw_m3_challenge::SPEC),
+        zero_ad::PROFILE => Some(zero_ad::SPEC),
+        juiced::PROFILE => Some(juiced::SPEC),
+        fear2::PROFILE => Some(fear2::SPEC),
+        daikatana::PROFILE => Some(daikatana::SPEC),
+        delta_force_bhd::PROFILE => Some(delta_force_bhd::SPEC),
+        delta_force_bhd_coop::PROFILE => Some(delta_force_bhd_coop::SPEC),
+        midnight_club2::PROFILE => Some(midnight_club2::SPEC),
+        toca_race_driver2::PROFILE => Some(toca_race_driver2::SPEC),
+        toca_race_driver3::PROFILE => Some(toca_race_driver3::SPEC),
+        vampire_redemption::PROFILE => Some(vampire_redemption::SPEC),
+
+        emulator_mesen::PROFILE => Some(emulator_mesen::SPEC),
+        emulator_mesen_s::PROFILE => Some(emulator_mesen_s::SPEC),
+        emulator_project64::PROFILE => Some(emulator_project64::SPEC),
+        emulator_dolphin::PROFILE => Some(emulator_dolphin::SPEC),
+        emulator_kega_fusion::PROFILE => Some(emulator_kega_fusion::SPEC),
+        cnc_generals::PROFILE => Some(cnc_generals::SPEC),
+        cnc_generals_zero_hour::PROFILE => Some(cnc_generals_zero_hour::SPEC),
+        battlefield_1942::PROFILE => Some(battlefield_1942::SPEC),
+        battlefield_vietnam::PROFILE => Some(battlefield_vietnam::SPEC),
+        gta_3_gtac::PROFILE => Some(gta_3_gtac::SPEC),
+        gta_vice_city_gtac::PROFILE => Some(gta_vice_city_gtac::SPEC),
+        gta_san_andreas_gtac::PROFILE => Some(gta_san_andreas_gtac::SPEC),
+        gta_4_gtac::PROFILE => Some(gta_4_gtac::SPEC),
+        codename_eagle::PROFILE => Some(codename_eagle::SPEC),
+        flatout2::PROFILE => Some(flatout2::SPEC),
+        quake2::PROFILE => Some(quake2::SPEC),
+        quake3::PROFILE => Some(quake3::SPEC),
+        ut99::PROFILE => Some(ut99::SPEC),
+        age_of_mythology::PROFILE => Some(age_of_mythology::SPEC),
+        age_of_mythology_titans::PROFILE => Some(age_of_mythology_titans::SPEC),
+        battlezone::PROFILE => Some(battlezone::SPEC),
+        battlefield_2::PROFILE => Some(battlefield_2::SPEC),
+        call_of_duty::PROFILE => Some(call_of_duty::SPEC),
+        call_of_duty2::PROFILE => Some(call_of_duty2::SPEC),
+        descent3::PROFILE => Some(descent3::SPEC),
+        empire_earth_aoc::PROFILE => Some(empire_earth_aoc::SPEC),
+        hexen2::PROFILE => Some(hexen2::SPEC),
+        hexen2_portals::PROFILE => Some(hexen2_portals::SPEC),
+        jedi_academy::PROFILE => Some(jedi_academy::SPEC),
+        kingpin::PROFILE => Some(kingpin::SPEC),
+        midtown_madness::PROFILE => Some(midtown_madness::SPEC),
+        midtown_madness2::PROFILE => Some(midtown_madness2::SPEC),
+        mohaa::PROFILE => Some(mohaa::SPEC),
+        nfs2::PROFILE => Some(nfs2::SPEC),
+        nfs3::PROFILE => Some(nfs3::SPEC),
+        nfs_high_stakes::PROFILE => Some(nfs_high_stakes::SPEC),
+        nfs_porsche::PROFILE => Some(nfs_porsche::SPEC),
+        nfs_hp2::PROFILE => Some(nfs_hp2::SPEC),
+        nfs_underground::PROFILE => Some(nfs_underground::SPEC),
+        nfs_underground2::PROFILE => Some(nfs_underground2::SPEC),
+        nfs_most_wanted::PROFILE => Some(nfs_most_wanted::SPEC),
+        nfs_prostreet::PROFILE => Some(nfs_prostreet::SPEC),
+        nfs_shift::PROFILE => Some(nfs_shift::SPEC),
+        nfs_rivals::PROFILE => Some(nfs_rivals::SPEC),
+        quake::PROFILE => Some(quake::SPEC),
+        revolt::PROFILE => Some(revolt::SPEC),
+        rtcw::PROFILE => Some(rtcw::SPEC),
+        rune::PROFILE => Some(rune::SPEC),
+        serious_sam_fe::PROFILE => Some(serious_sam_fe::SPEC),
+        serious_sam_se::PROFILE => Some(serious_sam_se::SPEC),
+        soldier_of_fortune::PROFILE => Some(soldier_of_fortune::SPEC),
+        starcraft::PROFILE => Some(starcraft::SPEC),
+        tribes::PROFILE => Some(tribes::SPEC),
+        tribes2::PROFILE => Some(tribes2::SPEC),
+        unreal::PROFILE => Some(unreal::SPEC),
+        ut2004::PROFILE => Some(ut2004::SPEC),
+        wolf_et::PROFILE => Some(wolf_et::SPEC),
+        aliens_vs_predator2::PROFILE => Some(aliens_vs_predator2::SPEC),
+        deus_ex::PROFILE => Some(deus_ex::SPEC),
+        half_life::PROFILE => Some(half_life::SPEC),
+        half_life_blue_shift::PROFILE => Some(half_life_blue_shift::SPEC),
+        half_life_opposing_force::PROFILE => Some(half_life_opposing_force::SPEC),
+        igi2::PROFILE => Some(igi2::SPEC),
+        medal_of_honor_spearhead::PROFILE => Some(medal_of_honor_spearhead::SPEC),
+        medal_of_honor_breakthrough::PROFILE => Some(medal_of_honor_breakthrough::SPEC),
+        nolf::PROFILE => Some(nolf::SPEC),
+        nolf2::PROFILE => Some(nolf2::SPEC),
+        soldier_of_fortune2::PROFILE => Some(soldier_of_fortune2::SPEC),
+        age_of_empires::PROFILE => Some(age_of_empires::SPEC),
+        age_of_empires2::PROFILE => Some(age_of_empires2::SPEC),
+        dungeon_keeper2::PROFILE => Some(dungeon_keeper2::SPEC),
+        motocross_madness::PROFILE => Some(motocross_madness::SPEC),
+        motocross_madness2::PROFILE => Some(motocross_madness2::SPEC),
+        sega_rally2::PROFILE => Some(sega_rally2::SPEC),
+        toca2::PROFILE => Some(toca2::SPEC),
+        carmageddon2::PROFILE => Some(carmageddon2::SPEC),
+        forsaken::PROFILE => Some(forsaken::SPEC),
+        heroes3::PROFILE => Some(heroes3::SPEC),
+        interstate76::PROFILE => Some(interstate76::SPEC),
+        interstate76_nitro::PROFILE => Some(interstate76_nitro::SPEC),
+        interstate82::PROFILE => Some(interstate82::SPEC),
+        diablo2::PROFILE => Some(diablo2::SPEC),
+        star_trek_away_team::PROFILE => Some(star_trek_away_team::SPEC),
+        star_wars_gb::PROFILE => Some(star_wars_gb::SPEC),
+        star_wars_gb_clone_campaigns::PROFILE => Some(star_wars_gb_clone_campaigns::SPEC),
+        stronghold_crusader::PROFILE => Some(stronghold_crusader::SPEC),
+        total_annihilation::PROFILE => Some(total_annihilation::SPEC),
+        commandos::PROFILE => Some(commandos::SPEC),
+        commandos_bcd::PROFILE => Some(commandos_bcd::SPEC),
+        blood2::PROFILE => Some(blood2::SPEC),
+        blood2_nightmare::PROFILE => Some(blood2_nightmare::SPEC),
+        carmageddon_tdr2000::PROFILE => Some(carmageddon_tdr2000::SPEC),
+        colin_mcrae_rally2::PROFILE => Some(colin_mcrae_rally2::SPEC),
+        outlaws::PROFILE => Some(outlaws::SPEC),
+        swat3::PROFILE => Some(swat3::SPEC),
+        road_rash_30th_anniversary::PROFILE => Some(road_rash_30th_anniversary::SPEC),
+        rise_of_the_triad_ludicrous::PROFILE => Some(rise_of_the_triad_ludicrous::SPEC),
+        sin_gold::PROFILE => Some(sin_gold::SPEC),
+        sin_reloaded::PROFILE => Some(sin_reloaded::SPEC),
+        blood_refreshed_supply::PROFILE => Some(blood_refreshed_supply::SPEC),
+        turok2_remastered::PROFILE => Some(turok2_remastered::SPEC),
+        outlaws_remastered::PROFILE => Some(outlaws_remastered::SPEC),
+        terraria::PROFILE => Some(terraria::SPEC),
+        worms_world_party_remastered::PROFILE => Some(worms_world_party_remastered::SPEC),
+        road_rash::PROFILE => Some(road_rash::SPEC),
+        claw::PROFILE => Some(claw::SPEC),
+        crimson_skies::PROFILE => Some(crimson_skies::SPEC),
+        mechwarrior3::PROFILE => Some(mechwarrior3::SPEC),
+        mechwarrior4::PROFILE => Some(mechwarrior4::SPEC),
+        myth3::PROFILE => Some(myth3::SPEC),
+        wheel_of_time::PROFILE => Some(wheel_of_time::SPEC),
+        swat4_stetchkov_syndicate::PROFILE => Some(swat4_stetchkov_syndicate::SPEC),
+        far_cry::PROFILE => Some(far_cry::SPEC),
+        far_cry_2::PROFILE => Some(far_cry_2::SPEC),
+        painkiller_black::PROFILE => Some(painkiller_black::SPEC),
+        sacred_gold::PROFILE => Some(sacred_gold::SPEC),
+        sacred_2_gold::PROFILE => Some(sacred_2_gold::SPEC),
+        guns_gore_cannoli_2::PROFILE => Some(guns_gore_cannoli_2::SPEC),
+        openttd::PROFILE => Some(openttd::SPEC),
+        atomic_bomberman_fan_remake::PROFILE => Some(atomic_bomberman_fan_remake::SPEC),
+        minecraft_java::PROFILE => Some(minecraft_java::SPEC),
+        atomic_bomberman_andrei_ace::PROFILE => Some(atomic_bomberman_andrei_ace::SPEC),
+        atomic_bomberman_elraro::PROFILE => Some(atomic_bomberman_elraro::SPEC),
+        open_atomic_bomberman_97::PROFILE => Some(open_atomic_bomberman_97::SPEC),
+        battle_city::PROFILE => Some(battle_city::SPEC),
+        knights_and_merchants::PROFILE => Some(knights_and_merchants::SPEC),
+        rollercoaster_tycoon_2::PROFILE => Some(rollercoaster_tycoon_2::SPEC),
+        simcity_4::PROFILE => Some(simcity_4::SPEC),
+        simpsons_hit_and_run::PROFILE => Some(simpsons_hit_and_run::SPEC),
+        lego_racers_steponit::PROFILE => Some(lego_racers_steponit::SPEC),
+        jazz_jackrabbit_2::PROFILE => Some(jazz_jackrabbit_2::SPEC),
+        black_and_white_ultimate::PROFILE => Some(black_and_white_ultimate::SPEC),
+        keeperfx::PROFILE => Some(keeperfx::SPEC),
+        devilutionx::PROFILE => Some(devilutionx::SPEC),
+        morrowind_tes3mp::PROFILE => Some(morrowind_tes3mp::SPEC),
+        call_of_juarez_bound_in_blood::PROFILE => Some(call_of_juarez_bound_in_blood::SPEC),
+        call_of_juarez::PROFILE => Some(call_of_juarez::SPEC),
+        brothers_in_arms_earned_in_blood::PROFILE => Some(brothers_in_arms_earned_in_blood::SPEC),
+        sm64coopdx::PROFILE => Some(sm64coopdx::SPEC),
+        srb2::PROFILE => Some(srb2::SPEC),
+        insane::PROFILE => Some(insane::SPEC),
+        settlers4::PROFILE => Some(settlers4::SPEC),
+        settlers3::PROFILE => Some(settlers3::SPEC),
+        settlers2_rttr::PROFILE => Some(settlers2_rttr::SPEC),
+        xiii::PROFILE => Some(xiii::SPEC),
+        directplay_generic::PROFILE => Some(directplay_generic::SPEC),
+        custom::PROFILE => Some(custom::SPEC),
+        _ => None,
+    }
+}
+
+pub mod emulator_mesen;
+pub mod emulator_mesen_s;
+pub mod emulator_project64;
+pub mod emulator_dolphin;
+pub mod emulator_kega_fusion;

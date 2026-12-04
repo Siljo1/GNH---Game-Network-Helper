@@ -1,0 +1,100 @@
+{
+  "npm:saxes@6.0.0": [
+    {
+      "path": "third_party/licenses/upstream/npm-saxes-6.0.0-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/lddubeau/saxes/211fa0ebec9b628affc09219199639887174bfc3/LICENSE",
+      "sha256": "0fac2374380621b22e6b50451057721a9c52935b02d16d106a9f04897f061d0e"
+    }
+  ],
+  "cargo:alloc-stdlib@0.2.4": [
+    {
+      "path": "third_party/licenses/upstream/cargo-alloc-stdlib-0.2.4-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/dropbox/rust-alloc-no-stdlib/ae42d22078b98549e987d2f03d12df7b984fde47/LICENSE",
+      "sha256": "c0c56f26d9c051cac4d200c34c84e7ae9aaa853e01a982a1df08b09931e518ae"
+    }
+  ],
+  "cargo:selectors@0.36.1": [
+    {
+      "path": "third_party/licenses/upstream/cargo-selectors-0.36.1-index.txt.txt",
+      "url": "https://www.mozilla.org/MPL/2.0/index.txt",
+      "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+    }
+  ],
+  "cargo:tauri-plugin@2.6.3": [
+    {
+      "path": "third_party/licenses/upstream/cargo-tauri-plugin-2.6.3-LICENSE_MIT.txt",
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/6f6ab1207bb3923c2721fbc67d2fdb1c8deb0c7a/LICENSE_MIT",
+      "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d"
+    }
+  ],
+  "cargo:unic-char-property@0.9.0": [
+    {
+      "path": "third_party/licenses/upstream/cargo-unic-char-property-0.9.0-LICENSE-MIT.txt",
+      "url": "https://raw.githubusercontent.com/open-i18n/rust-unic/5878605364af97a3358368a6eaef02104af2e016/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+  ],
+  "cargo:unic-char-range@0.9.0": [
+    {
+      "path": "third_party/licenses/upstream/cargo-unic-char-range-0.9.0-LICENSE-MIT.txt",
+      "url": "https://raw.githubusercontent.com/open-i18n/rust-unic/5878605364af97a3358368a6eaef02104af2e016/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+  ],
+  "cargo:unic-common@0.9.0": [
+    {
+      "path": "third_party/licenses/upstream/cargo-unic-common-0.9.0-LICENSE-MIT.txt",
+      "url": "https://raw.githubusercontent.com/open-i18n/rust-unic/5878605364af97a3358368a6eaef02104af2e016/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+  ],
+  "cargo:unic-ucd-ident@0.9.0": [
+    {
+      "path": "third_party/licenses/upstream/cargo-unic-ucd-ident-0.9.0-LICENSE-MIT.txt",
+      "url": "https://raw.githubusercontent.com/open-i18n/rust-unic/8a6ce83063d90b91ae2ce59eddb803edd393fca9/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+  ],
+  "cargo:unic-ucd-version@0.9.0": [
+    {
+      "path": "third_party/licenses/upstream/cargo-unic-ucd-version-0.9.0-LICENSE-MIT.txt",
+      "url": "https://raw.githubusercontent.com/open-i18n/rust-unic/5878605364af97a3358368a6eaef02104af2e016/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+  ],
+  "cargo:webview2-com@0.38.2": [
+    {
+      "path": "third_party/licenses/upstream/cargo-webview2-com-0.38.2-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/wravery/webview2-rs/b74dc5e2b394044bea5191052868ce7a106c202c/LICENSE",
+      "sha256": "0dcf41516e608bbcb6cdc5229feb7b86fe4a643b85e7df251133c93408fdac73"
+    }
+  ],
+  "cargo:webview2-com-macros@0.8.1": [
+    {
+      "path": "third_party/licenses/upstream/cargo-webview2-com-macros-0.8.1-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/wravery/webview2-rs/dffa41a8a46d3f5565eefbff2de57d38d399f158/LICENSE",
+      "sha256": "0dcf41516e608bbcb6cdc5229feb7b86fe4a643b85e7df251133c93408fdac73"
+    }
+  ],
+  "cargo:webview2-com-sys@0.38.2": [
+    {
+      "path": "third_party/licenses/upstream/cargo-webview2-com-sys-0.38.2-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/wravery/webview2-rs/b74dc5e2b394044bea5191052868ce7a106c202c/LICENSE",
+      "sha256": "0dcf41516e608bbcb6cdc5229feb7b86fe4a643b85e7df251133c93408fdac73"
+    }
+  ],
+  "cargo:windows_x86_64_msvc@0.36.1": [
+    {
+      "path": "third_party/licenses/upstream/cargo-windows_x86_64_msvc-0.36.1-license-mit.txt",
+      "url": "https://raw.githubusercontent.com/microsoft/windows-rs/9deec0ee3b51a9a540f6dfe984ee34e2409ed355/.github/license-mit",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    }
+  ],
+  "cargo:defmt-parser@1.0.0": [
+    {
+      "path": "third_party/licenses/upstream/cargo-defmt-parser-1.0.0-LICENSE-MIT.txt",
+      "url": "https://raw.githubusercontent.com/knurling-rs/defmt/4a8cdb44891ed57b8ff5a023b6bec7137c48708f/LICENSE-MIT",
+      "sha256": "2710a622a896bba67356913d4d0492cab5465f61b2ecce6d880aeb483834fb50"
+    }
+  ]
+}

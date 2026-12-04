@@ -1,0 +1,30 @@
+#pragma once
+#include <cstdint>
+#include <functional>
+#include <string>
+#include <atomic>
+#include <thread>
+
+struct RemoteInputState { uint32_t mask=0; uint32_t seq=0; };
+
+class RemoteInputHost {
+public:
+    bool start(uint16_t port,std::function<void(uint32_t)> on_state);
+    void stop();
+    ~RemoteInputHost(){stop();}
+private:
+    std::atomic<bool> run_{false}; std::thread th_;
+};
+
+class RemoteInputJoin {
+public:
+    bool start(const std::string& host,uint16_t port);
+    void set_mask(uint32_t mask);
+    void stop();
+    ~RemoteInputJoin(){stop();}
+private:
+    std::atomic<bool> run_{false}; std::atomic<uint32_t> mask_{0}; std::thread th_; std::string host_; uint16_t port_{};
+};
+
+enum InputBits : uint32_t { B_UP=1<<0,B_DOWN=1<<1,B_LEFT=1<<2,B_RIGHT=1<<3,B_B1=1<<4,B_B2=1<<5,B_B3=1<<6,B_ENTER=1<<7,B_CTRL=1<<8,B_F9=1<<9 };
+uint32_t vk_to_input_bit(uint16_t vk);

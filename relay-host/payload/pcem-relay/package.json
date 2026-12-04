@@ -9,7 +9,7 @@
     "test": "node tests/room-lookup.test.cjs"
   },
   "dependencies": {
-    "ws": "^8.18.0"
+    "ws": "^8.23.1"
   },
   "license": "MIT",
   "author": "Siljo",

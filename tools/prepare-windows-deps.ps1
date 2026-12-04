@@ -14,7 +14,7 @@ function Get-VerifiedInput($Entry) {
     if (-not (Test-Path -LiteralPath $File)) {
         $Partial = $File + '.partial'
         try {
-            Invoke-WebRequest -Uri $Entry.url -OutFile $Partial -UseBasicParsing
+            Invoke-WebRequest -Uri $Entry.url -OutFile $Partial -UseBasicParsing -UserAgent 'curl/8.7.1' -Uri $Entry.url -OutFile $Partial -UseBasicParsing
             $Hash = (Get-FileHash -LiteralPath $Partial -Algorithm SHA256).Hash.ToLowerInvariant()
             if ($Hash -ne $Entry.sha256) { throw "SHA-256 mismatch: $($Entry.name)" }
             Move-Item -LiteralPath $Partial -Destination $File -Force

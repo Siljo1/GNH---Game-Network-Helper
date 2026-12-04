@@ -1,6 +1,2 @@
-# Add the real maintainer GitHub account before configuring required reviews.
-# Example syntax (replace ACCOUNT with an account you control):
-# * @ACCOUNT
-# /.github/ @ACCOUNT
-# /tools/ @ACCOUNT
-# /CODE_SIGNING.md @ACCOUNT
+# GNH maintainer and reviewer of external contributions.
+* @Siljo1

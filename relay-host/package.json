@@ -12,7 +12,7 @@
     "tauri:dev:portable": "powershell -ExecutionPolicy Bypass -File ./Dev-Portable.ps1"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.0.0"
+    "@tauri-apps/api": "^2.13.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.0.0",

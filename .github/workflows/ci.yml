@@ -30,6 +30,12 @@ jobs:
       - run: npm --prefix relay-host/payload/pcem-relay test
       - name: Install pinned Rust toolchain
         run: rustup toolchain install 1.90.0 --profile minimal
+      - name: Native routes and saved-config migration checks
+        run: npm run check:native-lan
+      - name: Longbow continuous timing and transport checks
+        run: npm run check:longbow2-timing
+      - name: Longbow delayed and lost ACK regression checks
+        run: npm run check:longbow2-wan
       - name: Rust core and owned process tests
         run: cargo test --manifest-path tools/core-checks/Cargo.toml --locked --lib --target x86_64-unknown-linux-gnu
       - name: Build portable DSJ test targets

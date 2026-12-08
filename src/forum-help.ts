@@ -5,6 +5,11 @@ const directForum = "/forum/game-network-helper-gnh.6";
 const legacyForum = "/forum/games-web-lobby-and-servers.3";
 
 const directThreads: Record<string, string> = {
+  "longbow2": "/thread/guide-jane-s-longbow-2.906",
+  "gothic_coop": "/thread/guide-gothic.902",
+  "gothic2_coop": "/thread/guide-gothic-ii.903",
+  "penumbra_overture": "/thread/guide-penumbra-overture.904",
+  "thief2_metal_age": "/thread/guide-thief-ii-the-metal-age.905",
   "prey_2017_coop": "/thread/guide-prey.897",
   "zed_online": "/thread/guide-zed-online.901",
   "stunt_rally": "/thread/guide-stunt-rally.899",

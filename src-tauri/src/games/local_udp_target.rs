@@ -3,7 +3,7 @@
 //! Resolve that existing listener instead of sending a second LAN copy/probe.
 use std::{collections::HashMap, io, net::{Ipv4Addr, SocketAddrV4}, sync::{Mutex, OnceLock}, time::{Duration, Instant}};
 
-pub fn enabled(route: u16) -> bool { matches!(route, 55019 | 55020 | 55022) }
+pub fn enabled(route: u16) -> bool { matches!(route, 55019 | 55020 | 55022 | 55027) }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Process { pid: u32, created: u64 }

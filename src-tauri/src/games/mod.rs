@@ -7,6 +7,8 @@
 
 pub mod ipxwrapper;
 pub mod profiles;
+pub mod longbow2_ping;
+pub mod longbow2_channel_ping;
 pub mod udp_flow_diag;
 pub mod route_contract;
 pub mod captured_lan;
@@ -26,6 +28,11 @@ pub mod overlapped_udp;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GameId {
+    Longbow2,
+    PenumbraOverture,
+    Thief2MetalAge,
+    GothicCoop,
+    Gothic2Coop,
     ZedOnline,
     StuntRally,
     Prey2017Coop,
@@ -354,3 +361,29 @@ pub fn resolve(profile: &str) -> ResolvedGame {
 }
 
 pub mod openclonk_reference;
+
+#[cfg(test)]
+mod four_games_121_tests {
+    use super::*;
+    #[test]
+    fn new_games_have_separate_identities_exact_contracts_and_no_legacy_policy_leak() {
+        let profiles = [
+            ("penumbra_overture", GameId::PenumbraOverture, 40000, 7777),
+            ("thief2_metal_age", GameId::Thief2MetalAge, 40000, 5198),
+            ("gothic_coop", GameId::GothicCoop, 1234, 1234),
+            ("gothic2_coop", GameId::Gothic2Coop, 1234, 1234),
+        ];
+        let mut ids = std::collections::HashSet::new();
+        for (profile, id, base, port) in profiles {
+            let game = resolve(profile); assert_eq!(game.id, id); assert!(ids.insert(id));
+            assert!(route_contract::validate(id, "udp", base, &[port]).is_ok());
+            assert!(route_contract::validate(id, "tcp", base, &[port]).is_err());
+            assert!(route_contract::validate(id, "udp", base, &[port + 1]).is_err());
+            assert!(!game.policy.lithtech_family && !game.policy.directplay_local_interface_host);
+            let flow = udp_flow_diag::UdpFlowDiagnostics::for_profile(profile, false); assert!(flow.is_some());
+        }
+        assert_eq!(batch_lan::resolve(GameId::Thief2MetalAge).unwrap().key, 55027);
+        assert!(batch_lan::resolve(GameId::GothicCoop).is_none());
+        assert!(batch_lan::resolve(GameId::Gothic2Coop).is_none());
+    }
+}

@@ -248,7 +248,7 @@ fn bind_dp8_host_socket(
     source_port: u16,
     target: SocketAddrV4,
 ) -> io::Result<UdpSocket> {
-    if !matches!(route, 55019 | 55020) {
+    if !super::dp8_session::enabled(route) {
         return UdpSocket::bind((peer_ip, source_port));
     }
     // Match the unmodified native HOST listener's adapter. The parent bridge

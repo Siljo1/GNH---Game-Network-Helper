@@ -20,7 +20,7 @@ mod game_elevation {
 mod games {
     pub struct Game {pub id:u8} pub fn resolve(_: &str)->Game{Game{id:1}}
     pub mod captured_lan {pub struct Route{pub game_port:u16}pub fn resolve(_:u8)->Option<Route>{Some(Route{game_port:5069})}}
-    #[derive(Clone,Copy)] pub enum GameId { WormsWorldPartyRemastered, BmwM3Challenge, Juiced, Fear2, Daikatana, DeltaForceBhd, DeltaForceBhdCoop, MidnightClub2, TocaRaceDriver2, TocaRaceDriver3,Cultures2,HiddenDangerous2,Timeshift,Jericho,Crysis }
+    #[derive(Clone,Copy)] pub enum GameId { Thief2MetalAge, WormsWorldPartyRemastered, BmwM3Challenge, Juiced, Fear2, Daikatana, DeltaForceBhd, DeltaForceBhdCoop, MidnightClub2, TocaRaceDriver2, TocaRaceDriver3,Cultures2,HiddenDangerous2,Timeshift,Jericho,Crysis }
     /* BATCH_ROUTE */
     pub struct GamePolicy; impl GamePolicy { pub const GENERIC: Self = Self; }
     pub struct GameSpec { pub id:GameId, pub profile:&'static str, pub policy:GamePolicy }

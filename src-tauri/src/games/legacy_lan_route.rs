@@ -1,4 +1,4 @@
-//! Route signatures for the three newly added 32-bit LAN titles.
+//! Route signatures for supported 32-bit LAN titles, including Longbow flight.
 //! BiA uses 7778 as a private dispatch key, so Unreal/UT's 7777 route stays intact.
 //! No packet payloads or files in the game directory are modified.
 
@@ -16,6 +16,9 @@ pub fn native_ports(route: u16) -> Option<&'static [u16]> {
     match route {
         super::profiles::black_and_white_ultimate::ROUTE_PORT => Some(super::profiles::black_and_white_ultimate::NATIVE_PORTS),
         BIA_ROUTE_PORT => Some(&[7777, 7778, BIA_DISCOVERY_PORT]),
+        // Longbow lobby TCP and mission UDP share this native destination.
+        // JOIN UDP is ephemeral; only the remote destination is redirected.
+        26210 => Some(&[26210]),
         // PC1's live HOST binds 26100. Keep the earlier 26000 preset as a
         // separate channel; sorted native ports map to helper base/base+1.
         26000 => Some(&[26000, 26100]),
@@ -45,7 +48,8 @@ pub fn matches(label: &str, route: u16) -> bool {
         return super::profiles::black_and_white_ultimate::is_game_name(label);
     }
     matches!((label.trim(), route),
-        ("Brothers in Arms: Earned in Blood", BIA_ROUTE_PORT)
+        ("Jane's Longbow 2", 26210)
+        | ("Brothers in Arms: Earned in Blood", BIA_ROUTE_PORT)
         | ("Call of Juarez", 26000)
         | ("Call of Juarez: Bound in Blood", 27632))
 }

@@ -1,5 +1,8 @@
 # Game Network Helper (GNH)
 
+Trenutna izvorna različica: **0.7.127**.
+[Novosti](docs/RELEASE_0.7.127.md) · [Longbow 2: Patch](docs/LONGBOW2_0.7.127_SL.md).
+
 GNH poveže podprte igre prek kode sobe. Pripravi lokalni naslov igre, poskusi
 neposredno povezavo med igralci in ohrani relay kot rezervno pot.
 

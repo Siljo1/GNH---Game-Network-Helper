@@ -6,6 +6,11 @@ use super::GameId;
 
 pub fn validate(id: GameId, protocol: &str, local_base: u16, native_ports: &[u16]) -> Result<(), String> {
     let (name, expected, base, required): (&str, &str, Option<u16>, &[u16]) = match id {
+        GameId::Longbow2 => ("Jane's Longbow 2", "mixed", Some(super::profiles::longbow2::LOCAL_BASE_PORT), &[super::profiles::longbow2::PORT]),
+        GameId::PenumbraOverture => ("Penumbra: Overture", "udp", Some(super::profiles::penumbra_overture::LOCAL_BASE_PORT), &[super::profiles::penumbra_overture::PORT]),
+        GameId::Thief2MetalAge => ("Thief 2 - The Metal Age", "udp", Some(super::profiles::thief2_metal_age::LOCAL_BASE_PORT), &[super::profiles::thief2_metal_age::PORT]),
+        GameId::GothicCoop => ("Gothic", "udp", Some(super::profiles::gothic_coop::LOCAL_BASE_PORT), &[super::profiles::gothic_coop::PORT]),
+        GameId::Gothic2Coop => ("Gothic 2", "udp", Some(super::profiles::gothic2_coop::LOCAL_BASE_PORT), &[super::profiles::gothic2_coop::PORT]),
         GameId::ZedOnline => ("Zed Online", "tcp", Some(8000), &[8000,8001,8002,8003,8004,8005,8006,8007,8008,8009]),
         GameId::StuntRally => ("Stunt Rally", "udp", Some(40000), &[4243]),
         GameId::Prey2017Coop => ("Prey (2017)", "udp", Some(super::profiles::prey_2017_coop::LOCAL_BASE_PORT), &[super::profiles::prey_2017_coop::PORT]),
@@ -63,6 +68,19 @@ pub fn validate(id: GameId, protocol: &str, local_base: u16, native_ports: &[u16
     Ok(())
 }
 
+/// Validate the same helper range passed to the native LAN launch command.
+pub fn validate_helper_port_range(native_count: usize, bind_ports: &[u16], helper_base: u16) -> Result<(), String> {
+    let last_offset = native_count.checked_sub(1).and_then(|n| u16::try_from(n).ok())
+        .ok_or_else(|| "Legacy LAN route has no valid native port range.".to_string())?;
+    if helper_base == 0 { return Err("Direct IP route-hook ports must be non-zero.".to_string()); }
+    let end = helper_base.checked_add(last_offset)
+        .ok_or_else(|| "Legacy LAN helper port range exceeds 65535.".to_string())?;
+    if bind_ports.iter().any(|port| (helper_base..=end).contains(port)) {
+        return Err("Choose helper ports separate from the game's native LAN ports.".to_string());
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -70,6 +88,7 @@ mod tests {
     #[test]
     fn every_session_requires_the_right_transport_and_all_native_channels() {
         let cases: &[(GameId,&str,u16,&[u16])] = &[
+            (GameId::Longbow2,"mixed",40000,&[26210]),
             (GameId::Prey2017Coop,"udp",40000,&[27015]),
             (GameId::Cultures2,"udp",40000,&super::super::batch_lan::CULTURES_PORTS),
             (GameId::HiddenDangerous2,"udp",40000,&[2302,31567,31568,31569,31570]),

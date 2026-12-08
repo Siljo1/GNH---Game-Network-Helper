@@ -146,3 +146,42 @@ fn hd2_completes_the_four_port_native_block_without_changing_custom_settings() {
     for key in ["hidden_dangerous2:host","hidden_dangerous2:join"] {assert_eq!(cfg.direct_game_ports[key],"2302,31567-31570");}
     assert_eq!(cfg.direct_game_ports["custom:host"],"54321");assert_eq!(cfg.direct_game_arguments,args);assert_eq!(cfg.direct_game_executables,paths);
 }
+
+#[test]
+fn longbow_saved_tcp_lobby_profile_migrates_without_touching_game_files_or_other_profiles() {
+    for (saved,old_base) in [("tcp",26210),("mixed",26210),("mixed",40000)] {
+        let mut cfg = old_config("longbow2", "26210");
+        cfg.direct_protocol = saved.into();
+        cfg.direct_local_base_port = old_base;
+        let paths=cfg.direct_game_executables.clone();
+        let arguments=cfg.direct_game_arguments.clone();
+        normalize_captured_lan_config(&mut cfg);
+        assert_eq!(cfg.direct_protocol, "mixed");
+        assert_eq!(cfg.direct_udp_ports, "26210");
+        assert_eq!(cfg.direct_local_base_port, 40000);
+        assert_eq!(cfg.direct_bind_ip, "127.0.0.1");
+        assert_eq!(cfg.direct_target_ip, "127.0.0.1");
+        assert_eq!(cfg.direct_game_executables, paths);
+        assert_eq!(cfg.direct_game_arguments, arguments);
+        assert!(games::route_contract::validate(games::GameId::Longbow2,"tcp",26210,&[26210]).is_err());
+        assert!(games::route_contract::validate(games::GameId::Longbow2,"mixed",40000,&[26210]).is_ok());
+    }
+}
+
+#[test]
+fn longbow_launch_preflight_accepts_separate_ports_and_rejects_the_125_collision() {
+    use games::{profiles::longbow2,route_contract};
+    route_contract::validate_helper_port_range(1,&[longbow2::PORT],longbow2::LOCAL_BASE_PORT).unwrap();
+    assert!(route_contract::validate_helper_port_range(1,&[longbow2::PORT],26210).unwrap_err().contains("Choose helper ports separate"));
+    assert_eq!(longbow2::tcp_join_listener_port(Some("LONGBOW2"),26210),40000);
+    for adapter in [None,Some("JAZZ2"),Some("B&W")] {assert_eq!(longbow2::tcp_join_listener_port(adapter,26210),26210);}
+    assert_eq!(longbow2::tcp_join_listener_port(Some("LONGBOW2"),7777),7777);
+    assert!(route_contract::validate(games::GameId::Longbow2,"mixed",26210,&[26210]).is_err());
+}
+#[test]
+fn native_launch_port_guard_keeps_other_game_ranges_and_overflows_rejected() {
+    use games::route_contract::validate_helper_port_range as check;
+    check(3,&[7777,7778,8777,9777],40000).unwrap();
+    assert!(check(3,&[7777,7778,8777,9777],7776).is_err());
+    assert!(check(3,&[7777,7778],65535).is_err());assert!(check(1,&[26210],0).is_err());assert!(check(0,&[],40000).is_err());
+}

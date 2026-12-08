@@ -3251,7 +3251,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "siljo-relay-host"
-version = "0.7.120"
+version = "0.7.127"
 dependencies = [
  "rand 0.8.8",
  "reqwest 0.12.28",

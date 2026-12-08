@@ -428,7 +428,12 @@ const defaultConfig: AppConfig = {
     "openclonk": "D:\\Games\\OpenClonk\\openclonk.exe",
     "prey_2017_coop": "D:\\Games\\Prey\\Chairloader\\ChairManager.exe",
     "directplay_generic": "",
-    "custom": ""
+    "custom": "",
+    "penumbra_overture": "D:\\Games\\Penumbra Overture\\overture.exe",
+    "thief2_metal_age": "D:\\Games\\Thief 2 - The Metal Age\\Thief2MP.exe",
+    "gothic_coop": "D:\\Games\\Gothic\\system\\GothicMod.exe",
+    "gothic2_coop": "D:\\Games\\Gothic 2 Gold\\system\\Gothic2.exe",
+    "longbow2": "D:\\Games\\Longbow2\\Longbow2x64.exe"
   },
   "direct_game_arguments": {
     "devilutionx": "",
@@ -778,7 +783,17 @@ const defaultConfig: AppConfig = {
     "gta_4_gtac:ingame:host": "",
     "gta_4_gtac:dedicated:host": "",
     "call_of_duty:dedicated:host": "",
-    "call_of_duty2:host": ""
+    "call_of_duty2:host": "",
+    "penumbra_overture:host": "",
+    "penumbra_overture:join": "",
+    "thief2_metal_age:host": "",
+    "thief2_metal_age:join": "",
+    "gothic_coop:host": "",
+    "gothic_coop:join": "",
+    "gothic2_coop:host": "",
+    "gothic2_coop:join": "",
+    "longbow2:host": "",
+    "longbow2:join": ""
   },
   "direct_game_auto_launch": {
     "hidden_dangerous:host": true,
@@ -822,7 +837,17 @@ const defaultConfig: AppConfig = {
     "openclonk:host": true,
     "openclonk:join": true,
     "prey_2017_coop:host": true,
-    "prey_2017_coop:join": true
+    "prey_2017_coop:join": true,
+    "penumbra_overture:host": true,
+    "penumbra_overture:join": true,
+    "thief2_metal_age:host": true,
+    "thief2_metal_age:join": true,
+    "gothic_coop:host": true,
+    "gothic_coop:join": true,
+    "gothic2_coop:host": true,
+    "gothic2_coop:join": true,
+    "longbow2:host": true,
+    "longbow2:join": true
   },
   "direct_game_ports": {
     "hidden_dangerous": "",
@@ -845,7 +870,12 @@ const defaultConfig: AppConfig = {
     "revolt_rvgl": "2310",
     "wargus": "6660",
     "openclonk": "11111,11112",
-    "prey_2017_coop": "27015"
+    "prey_2017_coop": "27015",
+    "penumbra_overture": "7777",
+    "thief2_metal_age": "5198",
+    "gothic_coop": "1234",
+    "gothic2_coop": "1234",
+    "longbow2": "26210"
   },
   "direct_iso_images": {
     "dark_colony": "D:\\Games\\Dark_Colony\\DarkColony.iso",
@@ -927,7 +957,12 @@ const defaultConfig: AppConfig = {
     "wargus": "",
     "openclonk": "",
     "prey_2017_coop": "",
-    "terraria": "D:\\Games\\Terraria\\TerrariaServer.exe"
+    "terraria": "D:\\Games\\Terraria\\TerrariaServer.exe",
+    "penumbra_overture": "",
+    "thief2_metal_age": "",
+    "gothic_coop": "",
+    "gothic2_coop": "",
+    "longbow2": ""
   },
   "direct_server_arguments": {
     "devilutionx": "",
@@ -1147,7 +1182,12 @@ const defaultConfig: AppConfig = {
     "wargus": "",
     "openclonk": "",
     "prey_2017_coop": "",
-    "terraria": "-config serverconfig.txt -port 7777"
+    "terraria": "-config serverconfig.txt -port 7777",
+    "penumbra_overture": "",
+    "thief2_metal_age": "",
+    "gothic_coop": "",
+    "gothic2_coop": "",
+    "longbow2": ""
   },
   "direct_use_dedicated_server": {
     "devilutionx": false,
@@ -1377,7 +1417,17 @@ const defaultConfig: AppConfig = {
     "prey_2017_coop:join": false,
     "terraria:host": true,
     "simcity_4:host": true,
-    "battlefield_2:host": true
+    "battlefield_2:host": true,
+    "penumbra_overture:host": false,
+    "penumbra_overture:join": false,
+    "thief2_metal_age:host": false,
+    "thief2_metal_age:join": false,
+    "gothic_coop:host": false,
+    "gothic_coop:join": false,
+    "gothic2_coop:host": false,
+    "gothic2_coop:join": false,
+    "longbow2:host": false,
+    "longbow2:join": false
   },
   "direct_add_hosts_entries": {
     "nfs_underground": false,
@@ -1420,7 +1470,12 @@ const defaultConfig: AppConfig = {
     "revolt_rvgl": false,
     "wargus": false,
     "openclonk": false,
-    "prey_2017_coop": false
+    "prey_2017_coop": false,
+    "penumbra_overture": false,
+    "thief2_metal_age": false,
+    "gothic_coop": false,
+    "gothic2_coop": false,
+    "longbow2": false
   },
   "direct_upnp_enabled": {
     "devilutionx": false,
@@ -1638,7 +1693,12 @@ const defaultConfig: AppConfig = {
     "revolt_rvgl": false,
     "wargus": false,
     "openclonk": false,
-    "prey_2017_coop": false
+    "prey_2017_coop": false,
+    "penumbra_overture": false,
+    "thief2_metal_age": false,
+    "gothic_coop": false,
+    "gothic2_coop": false,
+    "longbow2": false
   },
   "direct_local_base_port": 2300,
   "direct_bind_ip": "127.0.0.1",
@@ -1806,6 +1866,63 @@ function isRoadRashProfile(profileId: string): boolean {
 }
 
 const directProfiles: Record<string, DirectProfile> = {
+  longbow2: {
+    ...mixed("Jane's Longbow 2", "26210"),
+    support: "tested",
+    localBasePort: 40000, connectAddress: "127.0.0.1:26210", tunnelReady: true,
+    inGameHostOnly: true, roleSpecificGameArguments: true,
+    defaultHostGameArguments: "", defaultJoinGameArguments: "",
+    hostGameArgumentsHint: "HOST: launch through GNH, then create a TCP/IP multiplayer game. GNH isolates native TCP and UDP 26210 on localhost. Both PCs require 0.7.127 or later.",
+    joinGameArgumentsHint: "JOIN: enter the GNH room code, then choose TCP/IP and connect to 127.0.0.1 in the game. Keep both game/mod versions identical.",
+    note: "Locally tested shared-cockpit setup: matching Longbow2x64 runtime and supported 2.09F game files, with Patch applied on both PCs. Patch adds low-ping TCP changes and the tested 16 Hz helicopter updates; it recognizes original, low-ping-only, TEST4-only and combined files. Stop the room and close the game before clicking it. Both games must be launched through GNH; JOIN enters 127.0.0.1 in the TCP/IP menu. TCP is used for the lobby and UDP for flight. CHANNEL RTT describes the TCP lobby path, not flight latency. Two-player local shared flight is confirmed; other versions and remote networks need their own test.",
+  },
+
+  penumbra_overture: {
+    ...udp("Penumbra: Overture", "7777", "tested"),
+    localBasePort: 40000,
+    connectAddress: "127.0.0.1:40000",
+    tunnelReady: true,
+    inGameHostOnly: true,
+    roleSpecificGameArguments: true,
+    defaultHostGameArguments: "",
+    defaultJoinGameArguments: "",
+    note: "Install the same Penumbra: Overture Co-op build and character files on both PCs. HOST: start GNH, load a campaign, then use Multiplayer > Host or F11 on UDP 7777. JOIN: enter the GNH room code, then Direct connect to 127.0.0.1:40000 (or F10 after loading a level). GNH prepares multiplayer.cfg for this role while keeping player names, character, passwords and gameplay options. The native Internet/LAN browsers are separate from this direct-IP session. Leave game arguments empty.",
+  },
+  thief2_metal_age: {
+    ...udp("Thief 2 - The Metal Age", "5198", "tested"),
+    localBasePort: 40000,
+    connectAddress: "127.0.0.1",
+    tunnelReady: true,
+    inGameHostOnly: true,
+    roleSpecificGameArguments: true,
+    defaultHostGameArguments: "",
+    defaultJoinGameArguments: "",
+    lanRoutePort: 55027,
+    note: "Use matching NewDark Thief2MP.exe builds and missions, with the multiplayer files installed; T2Fix is the game patcher. HOST: start GNH, then create a multiplayer game on UDP 5198. JOIN: enter the GNH room code and open Multiplayer > Join; enter 127.0.0.1 if an address is requested. GNH routes DirectPlay 8 discovery and Connect to its local IPv4 helper. Let GNH launch both games and leave arguments empty. GlobalServer is only a master/server browser, not a headless campaign server.",
+  },
+  gothic_coop: {
+    ...udp("Gothic", "1234", "tested"),
+    localBasePort: 1234,
+    connectAddress: "127.0.0.1:1234",
+    tunnelReady: true,
+    inGameHostOnly: true,
+    roleSpecificGameArguments: true,
+    defaultHostGameArguments: "",
+    defaultJoinGameArguments: "",
+    note: "Install GothicCoop G1 and its Union requirements on both PCs. Keep matching game/mod versions and worlds. HOST: start GNH, load a game, then press F1 to start the co-op server on UDP 1234. JOIN: in system/GothicCoopConfig.json set server to 127.0.0.1; keep port 1234 (the default when omitted). Enter the GNH room code, load the game and press F2. Use your configured keys if changed from the defaults. GNH keeps the mod config and saves unchanged; leave game arguments empty unless required by your installation.",
+  },
+  gothic2_coop: {
+    ...udp("Gothic 2", "1234", "tested"),
+    localBasePort: 1234,
+    connectAddress: "127.0.0.1:1234",
+    tunnelReady: true,
+    inGameHostOnly: true,
+    roleSpecificGameArguments: true,
+    defaultHostGameArguments: "",
+    defaultJoinGameArguments: "",
+    note: "Install GothicCoop G2A for Gothic II Gold / Night of the Raven and its Union requirements on both PCs. Keep matching game/mod versions and worlds. HOST: start GNH, load a game and press F1; the mod listens on UDP 1234. JOIN: set server to 127.0.0.1 in system/GothicCoopConfig.json, keeping port 1234 (the default when omitted). Enter the GNH room code, load the game and press F2. Use your configured keys if changed. This room is separate from Gothic 1. GNH keeps the mod config and saves unchanged.",
+  },
+
 
   prey_2017_coop: {
     ...udp("Prey (2017)", "27015"),
@@ -3446,6 +3563,11 @@ const upnpOffProfiles = new Set<string>([
 ]);
 
 const gameDescriptions: Record<string, string> = {
+  longbow2: "Fly the AH-64D Apache Longbow and coordinate helicopter missions in Jane's Longbow 2. Longbow2x64 provides a modern Windows graphics and input runtime while retaining the original TCP/IP multiplayer.",
+  penumbra_overture: "Explore a deserted mine, solve physical puzzles and survive its creatures. The Penumbra: Overture Co-op mod adds a shared campaign with a player-hosted world.",
+  thief2_metal_age: "Sneak through the industrial city as Garrett, steal valuables and avoid guards. The NewDark Thief2MP build enables cooperative missions with matching game files on every PC.",
+  gothic_coop: "Enter the penal colony inside the magical barrier, choose a camp and develop the nameless hero. GothicCoop adds cooperative exploration through its Union plugin.",
+  gothic2_coop: "Continue the nameless hero\u2019s journey around Khorinis in Gothic II: Gold Edition. The GothicCoop G2A Union plugin enables cooperative exploration with a player hosting the world.",
   prey_2017_coop: "Explore the Talos I space station as Morgan Yu in this science-fiction immersive sim. Prey Co-op adds shared campaign play, with one player hosting the world and friends joining the adventure.",
   zed_online: "Zed Online recreates the classic real-time strategy game Z: command robot squads, capture territories and factories, and battle for control of the map.",
   stunt_rally: "Stunt Rally is a rally driving game with winding tracks, jumps, loops and a built-in track editor. Race on varied terrain with community cars and tracks.",
@@ -3747,7 +3869,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <div><p class="eyebrow">www.siljo-planet.net</p><h1>Game Network Helper</h1></div>
         </div>
         <p class="muted">
-          Game Network Helper multiplayer 0.7.120 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
+          Game Network Helper multiplayer 0.7.127 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
         </p>
       </div>
       <div class="hero-actions">
@@ -3862,7 +3984,6 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <button id="engineModBtn" class="secondary" type="button" hidden>Engine / Mod ↗</button>
           <button id="chairloaderBtn" class="secondary" type="button" hidden>Chairloader ↗</button>
           <button id="storeBtn" class="secondary" type="button" disabled>Retail</button>
-          <button id="ggc2PatchBtn" class="secondary" type="button" hidden>Patch LAN module</button>
         </div>
       </div>
 
@@ -3998,7 +4119,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       <div class="card wide direct-game-card" id="directGameCard" hidden>
         <div class="row compact-row">
           <div>
-            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.120 · Direct IP / DirectPlay / Native</p>
+            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.127 · Direct IP / DirectPlay / Native</p>
             <h2 id="windowsGameTitle">Direct IP / DirectPlay / Native Windows games</h2>
           </div>
           <span class="mode-tag good" id="directRoleBadge">JOIN</span>
@@ -4046,7 +4167,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           </div>
           <div class="info-box">
             <strong>Current scope</strong>
-            <span>GNH 0.7.120 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
+            <span>GNH 0.7.127 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
           </div>
         </div>
 
@@ -4137,6 +4258,8 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
             <button id="checkFirewallBtn" class="secondary">Check firewall</button>
             <button id="repairFirewallBtn">Check and repair (UAC)</button>
             <button id="serverListBtn" class="secondary" type="button" hidden>Add server list</button>
+            <button id="ggc2PatchBtn" class="secondary" type="button" hidden>Patch LAN module</button>
+            <button id="longbow2PatchBtn" class="secondary" type="button" hidden title="Apply low-ping and helicopter update patches">Patch</button>
           </div>
 
           <p class="firewall-summary" id="firewallSummary">
@@ -4164,7 +4287,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <button id="checkUpdateBtn" class="secondary" type="button">Check now</button>
           <button id="installUpdateBtn" type="button" disabled>Download &amp; install</button>
         </div>
-        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.120 · Latest: not checked</p>
+        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.127 · Latest: not checked</p>
         <p class="hint small-note" id="updateNotes" hidden></p>
       </div>
 
@@ -4295,6 +4418,7 @@ const el = {
   serverListBtn: document.querySelector<HTMLButtonElement>("#serverListBtn")!,
   storeBtn: document.querySelector<HTMLButtonElement>("#storeBtn")!,
   ggc2PatchBtn: document.querySelector<HTMLButtonElement>("#ggc2PatchBtn")!,
+  longbow2PatchBtn: document.querySelector<HTMLButtonElement>("#longbow2PatchBtn")!,
   chairloaderBtn: document.querySelector<HTMLButtonElement>("#chairloaderBtn")!,
   directProfile: document.querySelector<HTMLSelectElement>("#directProfile")!,
   chatOverlaySettings: document.querySelector<HTMLDivElement>("#chatOverlaySettings")!,
@@ -4444,6 +4568,11 @@ const emulatorDescriptions: Record<string, string> = {
 };
 
 const pcGamingWikiUrls: Record<string, string> = {
+  longbow2: "https://www.pcgamingwiki.com/wiki/Jane%27s_Longbow_2",
+  penumbra_overture: "https://www.pcgamingwiki.com/wiki/Penumbra:_Overture",
+  thief2_metal_age: "https://www.pcgamingwiki.com/wiki/Thief_II:_The_Metal_Age",
+  gothic_coop: "https://www.pcgamingwiki.com/wiki/Gothic",
+  gothic2_coop: "https://www.pcgamingwiki.com/wiki/Gothic_II",
   prey_2017_coop: "https://www.pcgamingwiki.com/wiki/Prey_(2017)",
   zed_online: "https://www.pcgamingwiki.com/wiki/Z",
   stunt_rally: "https://www.pcgamingwiki.com/wiki/Stunt_Rally",
@@ -4711,6 +4840,11 @@ type GameStoreLink = { label: string; url: string };
 const retailStoreLink: GameStoreLink = { label: "Retail", url: "" };
 
 const directEngineModLinks: Record<string, GameStoreLink> = {
+  longbow2: {"label": "Longbow2x64", "url": "https://github.com/amalahama/Longbow2x64-Release"},
+  penumbra_overture: {"label": "Co-op mod", "url": "https://github.com/QuasiInteractive/penumbra-overture-coop"},
+  thief2_metal_age: {"label": "T2Fix / NewDark", "url": "https://github.com/Xanfre/T2Fix"},
+  gothic_coop: {"label": "Co-op mod", "url": "https://github.com/Gothic-Workshop/GothicCoop"},
+  gothic2_coop: {"label": "Co-op mod", "url": "https://github.com/Gothic-Workshop/GothicCoop"},
   prey_2017_coop: { label: "Co-op mod", url: "https://github.com/x0rp01s0n/prey-coop/releases/tag/v0.2.3-protocol247" },
   zed_online: {label:"Official project", url:"https://sourceforge.net/projects/zedonline/"},
   stunt_rally: {label:"Official project", url:"https://github.com/stuntrally/stuntrally3"},
@@ -4774,6 +4908,7 @@ const directEngineModLinks: Record<string, GameStoreLink> = {
 
 function setEngineModButton(link: GameStoreLink | null) {
   el.ggc2PatchBtn.hidden = true;
+  el.longbow2PatchBtn.hidden = true;
   el.chairloaderBtn.hidden = true;
   const visible = Boolean(link?.url);
   el.engineModBtn.hidden = !visible;
@@ -4794,6 +4929,11 @@ function setServerListButton(profileId: string) {
 // Only link the classic release, or a current package that explicitly includes the
 // classic/original game. If that cannot be verified, keep the neutral Retail button.
 const directStoreLinks: Record<string, GameStoreLink> = {
+  longbow2: retailStoreLink,
+  penumbra_overture: {"label": "GOG", "url": "https://www.gog.com/en/game/the_penumbra_collection"},
+  thief2_metal_age: {"label": "GOG", "url": "https://www.gog.com/en/game/thief_2_the_metal_age"},
+  gothic_coop: {"label": "GOG", "url": "https://www.gog.com/en/game/gothic"},
+  gothic2_coop: {"label": "GOG", "url": "https://www.gog.com/en/game/gothic_2_gold_edition"},
   prey_2017_coop: { label: "GOG", url: "https://www.gog.com/en/game/prey" },
   revolt_rvgl: {label:"GOG",url:"https://www.gog.com/en/game/revolt"},
   openttd: {label:"GOG",url:"https://www.gog.com/en/game/transport_tycoon_deluxe"},
@@ -5280,6 +5420,11 @@ async function installMissingDosboxProfiles(showResult = true) {
 const gameThumbBaseUrl = "https://www.siljo-planet.net/ab/public/assets/game_thumbs/gnh";
 
 const gameThumbAliases: Record<string, string> = {
+  longbow2: "longbow2",
+  penumbra_overture: "overture",
+  thief2_metal_age: "thief2",
+  gothic_coop: "gothic1",
+  gothic2_coop: "gothic2",
   prey_2017_coop: "prey",
   zed_online: "ZedOnline",
   stunt_rally: "StuntRally",
@@ -5457,6 +5602,7 @@ function refreshGameInfo() {
   refreshGameHelp();
   setDosboxGameVisualSizing(false);
   el.ggc2PatchBtn.hidden = true;
+  el.longbow2PatchBtn.hidden = true;
   if (activeAppMode() === "pcem") {
     el.gameInfoTitle.textContent = "PCem";
     el.gameInfoDescription.textContent = emulatorDescriptions.pcem;
@@ -5494,6 +5640,7 @@ function refreshGameInfo() {
   setEngineModButton(directEngineModLinks[profileId] || null);
   setServerListButton(profileId);
   el.ggc2PatchBtn.hidden = profileId !== "guns_gore_cannoli_2";
+  el.longbow2PatchBtn.hidden = profileId !== "longbow2";
   el.chairloaderBtn.hidden = profileId !== "prey_2017_coop";
   void refreshGameVisual(profileId, profile);
 }
@@ -6618,7 +6765,7 @@ function resetFirewallUi(message = "Not checked for this profile.") {
 }
 
 function simpleDirectPlayerInstructions(profileId: string, profile: DirectProfile, dedicatedEnabled: boolean): string {
-  if (profileId === "prey_2017_coop") return profile.note;
+  if (["longbow2", "prey_2017_coop", "penumbra_overture", "thief2_metal_age", "gothic_coop", "gothic2_coop"].includes(profileId)) return profile.note;
   if (["timeshift", "darkwood", "skyrim_together_reborn", "cultures2", "hidden_dangerous2"].includes(profileId)) return profile.note;
   if (profileId === "crysis") return "HOST: create a co-op campaign and share its co-op code. JOIN: enter the GNH room code, then Co-op game → Join a friend and enter the HOST co-op code. Keep GNH running on both PCs.";
   if (profileId === "terraria") {
@@ -6970,7 +7117,7 @@ function updateAppModeUi() {
   if (windowsGame) {
     el.windowsGameEyebrow.textContent = ipxwrapper
       ? "Windows legacy LAN · IPXWrapper"
-      : "GNH 0.7.120 · Direct IP / DirectPlay / Native";
+      : "GNH 0.7.127 · Direct IP / DirectPlay / Native";
     el.windowsGameTitle.textContent = ipxwrapper
       ? "Windows IPXWrapper games"
       : emulator ? "Emulator Multiplayer" : "Direct IP / DirectPlay / Native Windows games";
@@ -7169,7 +7316,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (errorMessage) {
     el.updateBadge.textContent = "Check failed";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = `Current: GNH 0.7.120 · Update check failed`;
+    el.updateStatusText.textContent = `Current: GNH 0.7.127 · Update check failed`;
     el.updateNotes.hidden = false;
     el.updateNotes.textContent = errorMessage;
     el.installUpdateBtn.disabled = true;
@@ -7179,7 +7326,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (!result) {
     el.updateBadge.textContent = "Not checked";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = "Current: GNH 0.7.120 · Latest: not checked";
+    el.updateStatusText.textContent = "Current: GNH 0.7.127 · Latest: not checked";
     el.updateNotes.hidden = true;
     el.updateNotes.textContent = "";
     el.installUpdateBtn.disabled = true;
@@ -7759,7 +7906,7 @@ async function launchDirectPrograms(role: "host" | "join") {
     }
     gameExe = resolvedOpenRct2;
   }
-  if (gameExe && ["alien_nations", "gforce", "crysis", "delta_force_bhd_coop"].includes(el.directProfile.value)) {
+  if (gameExe && ["alien_nations", "gforce", "crysis", "delta_force_bhd_coop", "penumbra_overture"].includes(el.directProfile.value)) {
     gameExe = await invoke<string>("prepare_captured_game_launch", {
       profile: el.directProfile.value, path: gameExe, host: role === "host", helperPort: directLocalBasePort(),
     });
@@ -8035,12 +8182,12 @@ async function launchDirectPrograms(role: "host" | "join") {
         forceElevated: Boolean(getDirectProfile().forceElevatedGameLaunch),
       });
       log(message);
-    } else if (["black_and_white_ultimate", "call_of_juarez", "call_of_juarez_bound_in_blood", "brothers_in_arms_earned_in_blood"].includes(el.directProfile.value)) {
+    } else if (["longbow2", "black_and_white_ultimate", "call_of_juarez", "call_of_juarez_bound_in_blood", "brothers_in_arms_earned_in_blood"].includes(el.directProfile.value)) {
       // BiA's dispatch key is 7778, separate from Unreal/UT's 7777 hook.
       // Native 7777/7778/8777 map to helper base/base+1/base+2. HOST
       // isolates both beacon 8777 and its own browser 9777; JOIN also isolates 9777.
       const blackWhite = el.directProfile.value === "black_and_white_ultimate";
-      const gamePort = blackWhite ? 2611 : el.directProfile.value === "brothers_in_arms_earned_in_blood" ? 7778
+      const gamePort = el.directProfile.value === "longbow2" ? 26210 : blackWhite ? 2611 : el.directProfile.value === "brothers_in_arms_earned_in_blood" ? 7778
         : el.directProfile.value === "call_of_juarez" ? 26000 : 27632;
       const message = await invoke<string>("launch_ut2004_join_program", {
         path: gameExe, label: "Game", args: gameArgs,
@@ -9650,4 +9797,14 @@ el.ggc2PatchBtn.addEventListener("click", () => {
   if (bridgeRunning || sessionTransitioning) { log("Stop the GNH session and close Guns, Gore & Cannoli 2 before patching its LAN module."); return; }
   const path=el.directGameExe.value.trim();
   void withBusyOverlay("Patching the selected GGC2 LAN module; the original DLL is backed up…",async()=>{log(await invoke<string>("patch_ggc2_module",{path}));}).catch(e=>log(`GGC2 patch failed: ${e}`));
+});
+
+// Opt-in only: normal Host, Join and game launch never modify Longbow files.
+el.longbow2PatchBtn.addEventListener("click", () => {
+  if (el.directProfile.value !== "longbow2") return;
+  if (bridgeRunning || sessionTransitioning) { log("Stop the GNH session and close Longbow 2 before patching."); return; }
+  const path = el.directGameExe.value.trim();
+  void withBusyOverlay("Checking Longbow 2 patches and saving backups…", async () => {
+    log(await invoke<string>("patch_longbow2", {path}));
+  }).catch(error => log(`Longbow 2 patch failed: ${error}`));
 });

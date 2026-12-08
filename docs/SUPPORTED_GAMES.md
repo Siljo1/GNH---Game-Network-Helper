@@ -1,7 +1,11 @@
 # Game and emulator profiles
 
-Generated from the actual 0.7.120 catalog. `tested` records reported profile tests;
+Generated from the actual 0.7.127 catalog. `tested` records reported profile tests;
 it does not certify every game version, mod or network. Install games separately.
+
+Longbow 2 shared-cockpit play is locally tested with GNH TCP+UDP routing,
+low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
+**Patch** action with the supported 2.09F files. See [0.7.127 notes](LONGBOW2_0.7.127_SL.md).
 
 | Profile | Name | Protocol | Ports | Status | Guide |
 | --- | --- | --- | --- | --- | --- |
@@ -81,6 +85,8 @@ it does not certify every game version, mod or network. Install games separately
 | `gforce` | G-Force | udp | 44139 | tested | [Help](https://www.siljo-planet.net/thread/guide-g-force.882) |
 | `directplay_generic` | Generic DirectPlay 4 game | directplay | 2300-2400 | alpha | [Help](https://www.siljo-planet.net/forum/game-network-helper-gnh.6) |
 | `get_medieval` | Get Medieval | ipxwrapper | profile-specific | tested | [Help](https://www.siljo-planet.net/forum/games-web-lobby-and-servers.3) |
+| `gothic_coop` | Gothic | udp | 1234 | tested | [Help](https://www.siljo-planet.net/thread/guide-gothic.902) |
+| `gothic2_coop` | Gothic 2 | udp | 1234 | tested | [Help](https://www.siljo-planet.net/thread/guide-gothic-ii.903) |
 | `gta2` | Grand Theft Auto 2 | ipxwrapper | profile-specific | tested | [Help](https://www.siljo-planet.net/thread/help-grand-theft-auto-2.301) |
 | `gta_3_gtac` | Grand Theft Auto III | mixed | 22000-22010 | alpha | [Help](https://www.siljo-planet.net/thread/guide-grand-theft-auto-3.728) |
 | `gta_4_gtac` | Grand Theft Auto IV: Complete Edition | mixed | 22000-22010 | alpha | [Help](https://www.siljo-planet.net/thread/guide-grand-theft-auto-4.729) |
@@ -104,6 +110,7 @@ it does not certify every game version, mod or network. Install games separately
 | `interstate76` | Interstate '76 | udp | 21157 | tested | [Help](https://www.siljo-planet.net/thread/guide-interstate-76.739) |
 | `interstate76_nitro` | Interstate '76: Nitro Pack | udp | 21157 | tested | [Help](https://www.siljo-planet.net/thread/guide-interstate-76-nitro-pack.740) |
 | `interstate82` | Interstate '82 | directplay | 2300-2400 | alpha | [Help](https://www.siljo-planet.net/thread/guide-interstate-82.741) |
+| `longbow2` | Jane's Longbow 2 | mixed | 26210 | tested | [Help](https://www.siljo-planet.net/thread/guide-jane-s-longbow-2.906) |
 | `jazz_jackrabbit_2` | Jazz Jackrabbit 2 | tcp | 10052 | tested | [Help](https://www.siljo-planet.net/thread/guide-jazz-jackrabbit-2.819) |
 | `juiced` | Juiced | udp | 8666,8667 | tested | [Help](https://www.siljo-planet.net/thread/guide-juiced.884) |
 | `kingpin` | Kingpin: Life of Crime | udp | 31510 | tested | [Help](https://www.siljo-planet.net/thread/guide-kingpin-life-of-crime.742) |
@@ -159,6 +166,7 @@ it does not certify every game version, mod or network. Install games separately
 | `outlaws` | Outlaws (Classic) | directplay | 2300-2400 | alpha | [Help](https://www.siljo-planet.net/thread/guide-outlaws.768) |
 | `outlaws_remastered` | Outlaws + Handful of Missions: Remaster | udp | 5069 | alpha | [Help](https://www.siljo-planet.net/thread/guide-outlaws-plus-handful-of-missions-remaster.831) |
 | `painkiller_black` | Painkiller Black Edition | udp | 3455 | alpha | [Help](https://www.siljo-planet.net/thread/guide-painkiller-black-edition.769) |
+| `penumbra_overture` | Penumbra: Overture | udp | 7777 | tested | [Help](https://www.siljo-planet.net/thread/guide-penumbra-overture.904) |
 | `postal` | POSTAL: Classic and Uncut | ipxwrapper | profile-specific | tested | [Help](https://www.siljo-planet.net/thread/help-postal-classic-and-uncut.664) |
 | `prey_2017_coop` | Prey (2017) | udp | 27015 | tested | [Help](https://www.siljo-planet.net/thread/guide-prey.897) |
 | `quake` | Quake | udp | 26000 | alpha | [Help](https://www.siljo-planet.net/thread/guide-quake.770) |
@@ -217,6 +225,7 @@ it does not certify every game version, mod or network. Install games separately
 | `settlers4` | The Settlers IV: Gold Edition | mixed | 3000,3105 | tested | [Help](https://www.siljo-planet.net/thread/guide-the-settlers-iv-gold-edition.817) |
 | `simpsons_hit_and_run` | The Simpsons: Hit & Run / SHAR MP | udp | 7777 | alpha | [Help](https://www.siljo-planet.net/thread/guide-the-simpsons-hit-run.797) |
 | `wheel_of_time` | The Wheel of Time | udp | 7777,7778,8777 | tested | [Help](https://www.siljo-planet.net/thread/guide-the-wheel-of-time.798) |
+| `thief2_metal_age` | Thief 2 - The Metal Age | udp | 5198 | tested | [Help](https://www.siljo-planet.net/thread/guide-thief-ii-the-metal-age.905) |
 | `timeshift` | TimeShift | udp | 7777 | alpha | [Help](https://www.siljo-planet.net/thread/guide-timeshift.889) |
 | `toca2_ipx` | TOCA 2 Touring Cars | ipxwrapper | profile-specific | tested | [Help](https://www.siljo-planet.net/forum/games-web-lobby-and-servers.3) |
 | `toca2` | TOCA 2 Touring Cars | directplay | 2300-2400 | alpha | [Help](https://www.siljo-planet.net/thread/guide-toca-2-touring-cars.799) |

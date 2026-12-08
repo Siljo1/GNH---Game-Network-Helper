@@ -46,7 +46,7 @@ const retired = [
 ].filter(entry => !process.argv.includes('--fpc-only') || entry.path === 'src-tauri/src/games/profiles/atomic_bomberman_remake_2.rs');
 try {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  if (pkg.name !== 'GNH-Pcem-Helper' || !['0.7.105','0.7.106','0.7.107','0.7.118','0.7.119','0.7.120'].includes(pkg.version)) throw Error('Run this cleanup from the patched GNH 0.7.120 project after copying the patch.');
+  if (pkg.name !== 'GNH-Pcem-Helper' || !['0.7.105','0.7.106','0.7.107','0.7.118','0.7.119','0.7.120','0.7.121','0.7.122','0.7.123','0.7.124','0.7.125','0.7.126','0.7.127'].includes(pkg.version)) throw Error('Run this cleanup from the patched GNH 0.7.127 project after copying the patch.');
   const remove = [];
   for (const entry of retired) {
     const file = path.join(root, entry.path);

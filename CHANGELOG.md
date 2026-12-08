@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.7.127 — Longbow 2 combined patch and cumulative game additions
+
+- Replace the Longbow 2 Patch low ping action with **Patch**: apply the existing
+  low-ping deltas and the four-byte TEST4 16 Hz native player update together.
+  Detect all four supported FLIGHT3 states and mixed low-ping file sets.
+- Preserve legacy backups and use verified pre-patch snapshots keyed by source
+  SHA-256. Validate the complete file set before any game write and roll back
+  attempted writes on failure. Patching remains opt-in with the game closed.
+- Carry TCP lobby and UDP flight independently; keep native 26210 separate from
+  helper 40000, migrate old saved settings, and enable actual flight UDP counters.
+- Include continuous TCP delivery timing, stale native ping ages and scoped
+  delayed/lost ACK handling from the intermediate Longbow releases.
+- Include Penumbra: Overture, Thief II: The Metal Age, Gothic, Gothic II and
+  Jane's Longbow 2, with direct Help / Forum links. Preserve tested local play
+  status with the specific game-version/network limits in the profile notes.
+- Keep the already merged Relay Host TypeScript CSS type declaration fix and
+  align public owned product metadata with 0.7.127. Signing remains pending.
+
 ## 0.7.120 — public source preparation
 
 - Preserve the supplied 0.7.120 game catalog, forum links, per-role defaults and

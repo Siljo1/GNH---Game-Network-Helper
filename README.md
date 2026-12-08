@@ -1,5 +1,8 @@
 # Game Network Helper (GNH)
 
+Current source version: **0.7.127**. [Release notes](docs/RELEASE_0.7.127.md) ·
+[Longbow 2 Patch instructions](docs/LONGBOW2_0.7.127_SL.md).
+
 ![Siljo Planet](public/branding/siljo-planet.webp)
 
 **Play supported PC games together using a room code.** GNH prepares local
@@ -15,7 +18,7 @@ and keeps a compatible relay available as fallback.
 
 - Direct IP UDP/TCP game profiles, with separate HOST and JOIN settings.
 - IPXWrapper profiles, DOSBox IPX and PCem networking modes.
-- A catalog of 235 profiles, plus the embedded DOSBox game catalog, with
+- A catalog of 240 profiles, plus the embedded DOSBox game catalog, with
   executable paths, launch arguments and links to individual game guides.
 - Game-specific LAN discovery and routing where supported; no VPN adapter is
   required for the local tunnel modes.

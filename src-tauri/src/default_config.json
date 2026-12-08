@@ -293,7 +293,12 @@
     "openclonk": "D:\\Games\\OpenClonk\\openclonk.exe",
     "prey_2017_coop": "D:\\Games\\Prey\\Chairloader\\ChairManager.exe",
     "directplay_generic": "",
-    "custom": ""
+    "custom": "",
+    "penumbra_overture": "D:\\Games\\Penumbra Overture\\overture.exe",
+    "thief2_metal_age": "D:\\Games\\Thief 2 - The Metal Age\\Thief2MP.exe",
+    "gothic_coop": "D:\\Games\\Gothic\\system\\GothicMod.exe",
+    "gothic2_coop": "D:\\Games\\Gothic 2 Gold\\system\\Gothic2.exe",
+    "longbow2": "D:\\Games\\Longbow2\\Longbow2x64.exe"
   },
   "direct_game_arguments": {
     "devilutionx": "",
@@ -643,7 +648,17 @@
     "gta_4_gtac:ingame:host": "",
     "gta_4_gtac:dedicated:host": "",
     "call_of_duty:dedicated:host": "",
-    "call_of_duty2:host": ""
+    "call_of_duty2:host": "",
+    "penumbra_overture:host": "",
+    "penumbra_overture:join": "",
+    "thief2_metal_age:host": "",
+    "thief2_metal_age:join": "",
+    "gothic_coop:host": "",
+    "gothic_coop:join": "",
+    "gothic2_coop:host": "",
+    "gothic2_coop:join": "",
+    "longbow2:host": "",
+    "longbow2:join": ""
   },
   "direct_game_auto_launch": {
     "hidden_dangerous:host": true,
@@ -687,7 +702,17 @@
     "openclonk:host": true,
     "openclonk:join": true,
     "prey_2017_coop:host": true,
-    "prey_2017_coop:join": true
+    "prey_2017_coop:join": true,
+    "penumbra_overture:host": true,
+    "penumbra_overture:join": true,
+    "thief2_metal_age:host": true,
+    "thief2_metal_age:join": true,
+    "gothic_coop:host": true,
+    "gothic_coop:join": true,
+    "gothic2_coop:host": true,
+    "gothic2_coop:join": true,
+    "longbow2:host": true,
+    "longbow2:join": true
   },
   "direct_game_ports": {
     "hidden_dangerous": "",
@@ -710,7 +735,12 @@
     "revolt_rvgl": "2310",
     "wargus": "6660",
     "openclonk": "11111,11112",
-    "prey_2017_coop": "27015"
+    "prey_2017_coop": "27015",
+    "penumbra_overture": "7777",
+    "thief2_metal_age": "5198",
+    "gothic_coop": "1234",
+    "gothic2_coop": "1234",
+    "longbow2": "26210"
   },
   "direct_iso_images": {
     "dark_colony": "D:\\Games\\Dark_Colony\\DarkColony.iso",
@@ -792,7 +822,12 @@
     "wargus": "",
     "openclonk": "",
     "prey_2017_coop": "",
-    "terraria": "D:\\Games\\Terraria\\TerrariaServer.exe"
+    "terraria": "D:\\Games\\Terraria\\TerrariaServer.exe",
+    "penumbra_overture": "",
+    "thief2_metal_age": "",
+    "gothic_coop": "",
+    "gothic2_coop": "",
+    "longbow2": ""
   },
   "direct_server_arguments": {
     "devilutionx": "",
@@ -1012,7 +1047,12 @@
     "wargus": "",
     "openclonk": "",
     "prey_2017_coop": "",
-    "terraria": "-config serverconfig.txt -port 7777"
+    "terraria": "-config serverconfig.txt -port 7777",
+    "penumbra_overture": "",
+    "thief2_metal_age": "",
+    "gothic_coop": "",
+    "gothic2_coop": "",
+    "longbow2": ""
   },
   "direct_use_dedicated_server": {
     "devilutionx": false,
@@ -1242,7 +1282,17 @@
     "prey_2017_coop:join": false,
     "terraria:host": true,
     "simcity_4:host": true,
-    "battlefield_2:host": true
+    "battlefield_2:host": true,
+    "penumbra_overture:host": false,
+    "penumbra_overture:join": false,
+    "thief2_metal_age:host": false,
+    "thief2_metal_age:join": false,
+    "gothic_coop:host": false,
+    "gothic_coop:join": false,
+    "gothic2_coop:host": false,
+    "gothic2_coop:join": false,
+    "longbow2:host": false,
+    "longbow2:join": false
   },
   "direct_add_hosts_entries": {
     "nfs_underground": false,
@@ -1285,7 +1335,12 @@
     "revolt_rvgl": false,
     "wargus": false,
     "openclonk": false,
-    "prey_2017_coop": false
+    "prey_2017_coop": false,
+    "penumbra_overture": false,
+    "thief2_metal_age": false,
+    "gothic_coop": false,
+    "gothic2_coop": false,
+    "longbow2": false
   },
   "direct_upnp_enabled": {
     "devilutionx": false,
@@ -1503,7 +1558,12 @@
     "revolt_rvgl": false,
     "wargus": false,
     "openclonk": false,
-    "prey_2017_coop": false
+    "prey_2017_coop": false,
+    "penumbra_overture": false,
+    "thief2_metal_age": false,
+    "gothic_coop": false,
+    "gothic2_coop": false,
+    "longbow2": false
   },
   "direct_local_base_port": 2300,
   "direct_bind_ip": "127.0.0.1",

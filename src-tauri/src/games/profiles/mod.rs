@@ -1,4 +1,9 @@
 //! One module per non-IPXWrapper game profile.
+pub mod longbow2;
+pub mod penumbra_overture;
+pub mod thief2_metal_age;
+pub mod gothic_coop;
+pub mod gothic2_coop;
 
 pub mod zed_online;
 pub mod stunt_rally;
@@ -172,6 +177,11 @@ pub mod custom;
 
 pub fn resolve(profile: &str) -> Option<super::GameSpec> {
     match profile {
+        longbow2::PROFILE => Some(longbow2::SPEC),
+        penumbra_overture::PROFILE => Some(penumbra_overture::SPEC),
+        thief2_metal_age::PROFILE => Some(thief2_metal_age::SPEC),
+        gothic_coop::PROFILE => Some(gothic_coop::SPEC),
+        gothic2_coop::PROFILE => Some(gothic2_coop::SPEC),
         zed_online::PROFILE => Some(zed_online::SPEC),
         stunt_rally::PROFILE => Some(stunt_rally::SPEC),
         prey_2017_coop::PROFILE => Some(prey_2017_coop::SPEC),

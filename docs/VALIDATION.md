@@ -46,3 +46,30 @@ installer from the public tree. Ordinary Linux CI does not replace it.
 This preparation does not retest games or certify every network packet. Existing
 profile status reflects the supplied project's tests. No signing request was
 submitted, no certificate was issued and no release was pushed by this preparation.
+
+## Longbow 2 update, 2026-12-08
+
+0.7.127 incorporates the tested 0.7.126 separate-port routing and combines the
+low-ping patch with TEST4. The maintainer reported successful local two-player
+shared-cockpit flight for the same byte changes. Earlier alpha notes in the
+0.7.125 document describe the situation before that test.
+
+Validation for 0.7.127 is recorded in [the patch notes](LONGBOW2_0.7.127_SL.md).
+
+### Checks for this source update
+
+- Uspešna produkcijska gradnja TypeScript/Vite za GNH in Relay Host.
+- Javni `npm run check:ci`: preverjeni katalog 240 profilov, novi profili,
+  ročni gumb in blokada ob aktivni sobi, poti, argumenti in povezave.
+- 19 uspešnih Rust core testov; dodatni test z dejanskimi igralnimi datotekami
+  je bil zagnan ločeno in je uspešen za vsa štiri stanja FLIGHT3 ter ponovni klik.
+  Datoteke igre za ta test niso vključene v repozitorij ali paket.
+- 114 testov poti in migracije nastavitev; 16 preverjanj TCP/UDP in meritev;
+  8 preverjanj zakasnelih/izgubljenih potrditev TCP prenosa.
+- 53 izvedb dejanskih x86 Winsock rut v emulaciji procesorja.
+- Uspešno preverjanje tipov/metadata celotne Windows x64 Rust aplikacije z
+  zaklenjenimi odvisnostmi. Uporabljen je bil ločen adapter za vire v Linux
+  okolju; produkcijski `build.rs` je ohranjen. To ni gradnja Windows EXE/NSIS.
+
+Končni Windows installer zgradi lokalno ali z GitHub workflowom
+**Windows build (unsigned)**; nato preveri gumb in igro na obeh računalnikih.

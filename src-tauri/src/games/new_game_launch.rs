@@ -1,4 +1,4 @@
-//! Narrow pre-launch setup for the captured R2P launcher and G-Force mod.
+//! Narrow pre-launch setup for individual game mods and their launchers.
 use std::{fs, io::Write, net::Ipv4Addr, path::{Path, PathBuf}};
 
 fn ini_value<'a>(text: &'a str, section: &str, key: &str) -> Option<&'a str> {
@@ -125,6 +125,10 @@ pub fn prepare(profile: &str, selected: &Path, host: bool, helper_port: u16) -> 
     if !selected.is_file() { return Err(format!("Game executable not found: {}", selected.display())); }
     let directory = selected.parent().ok_or("The game executable has no parent folder.")?;
     match profile {
+        "penumbra_overture" => {
+            super::profiles::penumbra_overture::prepare(selected, host, helper_port)?;
+            Ok(selected.into())
+        }
         "delta_force_bhd_coop" => {
             let desired=if host {"Jointops_64Hz.exe"} else {"Jointops.exe"};
             let standard=selected.file_name().is_some_and(|name|name.eq_ignore_ascii_case("Jointops.exe")||name.eq_ignore_ascii_case("Jointops_64Hz.exe"));

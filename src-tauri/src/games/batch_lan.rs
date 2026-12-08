@@ -8,7 +8,7 @@ pub const CULTURES_PORTS: [u16;99] = { let mut p=[0;99]; let mut i=0; while i<99
 pub const VIRTUAL_HOST_IP: Ipv4Addr = Ipv4Addr::new(127, 0, 0, 2);
 
 /// Private dispatch keys are independent of native port numbers.
-pub fn repaired_route(key: u16) -> bool { (55010..=55017).contains(&key) || (55019..=55024).contains(&key) || key == 55026 }
+pub fn repaired_route(key: u16) -> bool { (55010..=55017).contains(&key) || (55019..=55024).contains(&key) || matches!(key, 55026 | 55027) }
 
 /// Separate a JOIN game's own local identity from the virtual HOST (.2).
 /// These games compare their bound local address with advertised server addresses.
@@ -124,6 +124,7 @@ pub fn join_payload(key: u16, port: u16, payload: &[u8]) -> Cow<'_, [u8]> {
 pub struct Route { pub key: u16, pub udp: &'static [u16], pub tcp: &'static [u16], pub discovery: &'static [u16] }
 pub fn resolve(id: GameId) -> Option<Route> {
     let (key, udp, tcp, discovery): (u16, &'static [u16], &'static [u16], &'static [u16]) = match id {
+        GameId::Thief2MetalAge => (55027, &[5198], &[], &[]),
         GameId::BmwM3Challenge => (55010, &[34297,34298], &[34347], &[]),
         GameId::Juiced => (55011, &[8666,8667], &[], &[8666]),
         GameId::Fear2 => (55012, &[27888], &[], &[]),
@@ -147,13 +148,13 @@ pub fn by_key(key: u16) -> Option<Route> {
     // Retain the old bytecode dispatch for regression fixtures, never for the new Crysis profile.
     if key == 55022 { return Some(Route {key,udp:&[64087],tcp:&[],discovery:&[]}); }
     if key == 55018 { return Some(Route {key,udp:&[4994,27960],tcp:&[],discovery:&[]}); }
-    [GameId::BmwM3Challenge, GameId::Juiced, GameId::Fear2, GameId::Daikatana,
+    [GameId::Thief2MetalAge, GameId::BmwM3Challenge, GameId::Juiced, GameId::Fear2, GameId::Daikatana,
      GameId::DeltaForceBhd, GameId::DeltaForceBhdCoop, GameId::MidnightClub2, GameId::TocaRaceDriver2, GameId::TocaRaceDriver3,
      GameId::Cultures2, GameId::HiddenDangerous2, GameId::Jericho, GameId::Timeshift, GameId::Crysis]
       .into_iter().filter_map(resolve).find(|route| route.key == key)
 }
 pub fn matches(label: &str, key: u16) -> bool {
-    matches!((label.trim(),key), ("BMW M3 Challenge",55010) | ("Juiced",55011) | ("Juiced (retail)",55011)
+    matches!((label.trim(),key), ("Thief 2 - The Metal Age",55027) | ("BMW M3 Challenge",55010) | ("Juiced",55011) | ("Juiced (retail)",55011)
         | ("F.E.A.R. 2: Project Origin",55012) | ("Daikatana",55013) | ("Delta Force: Black Hawk Down",55014)
         | ("Midnight Club II",55015) | ("Midnight Club II (retail)",55015) | ("TOCA Race Driver 2",55016) | ("TOCA Race Driver 2 (retail)",55016) | ("TOCA Race Driver 3",55017) | ("TOCA Race Driver 3 (retail)",55017)
         | ("TimeShift",55024) | ("Cultures 2",55019) | ("Hidden & Dangerous 2",55020) | ("Clive Barker's Jericho",55021) | ("Crysis",55022) | ("Delta Force: Black Hawk Down Coop",55023))

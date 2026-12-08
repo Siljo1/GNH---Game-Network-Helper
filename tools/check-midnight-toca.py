@@ -22,7 +22,7 @@ def production_stubs(temp, extra_stubs=""):
     code='#![allow(dead_code)]\n'
     for name in ['append_u32_le','append_x86_jcc_rel32_placeholder','patch_x86_jcc_rel32','patch_nfs_mw_short_jumps']:
         code+=function(name)+'\n'
-    code+='mod games {#[derive(Clone,Copy)]pub enum GameId{BmwM3Challenge,Juiced,Fear2,Daikatana,DeltaForceBhd,DeltaForceBhdCoop,MidnightClub2,TocaRaceDriver2,TocaRaceDriver3,Cultures2,HiddenDangerous2,Timeshift,Jericho,Crysis,Other}\n'
+    code+='mod games {#[derive(Clone,Copy)]pub enum GameId{Thief2MetalAge,BmwM3Challenge,Juiced,Fear2,Daikatana,DeltaForceBhd,DeltaForceBhdCoop,MidnightClub2,TocaRaceDriver2,TocaRaceDriver3,Cultures2,HiddenDangerous2,Timeshift,Jericho,Crysis,Other}\n'
     code+='pub mod profiles{pub mod black_and_white_ultimate{pub const ROUTE_PORT:u16=55000;pub const NATIVE_PORTS:&[u16]=&[1234];pub fn is_game_name(_: &str)->bool{false}}}\n'
     for name in ['batch_lan','legacy_lan_route','overlapped_udp','dp8_route']:
         code+='#'+'[path='+json.dumps(str(ROOT/'src-tauri/src/games'/f'{name}.rs'))+']pub mod '+name+';\n'

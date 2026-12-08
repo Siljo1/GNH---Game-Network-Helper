@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod games;
+mod longbow2_patch;
 mod dosbox_profiles;
 mod room_identity;
 mod room_lookup;
@@ -513,6 +514,15 @@ fn config_from_value(v: Value) -> AppConfig {
 }
 
 fn normalize_captured_lan_config(cfg: &mut AppConfig) {
+    // Longbow 2 changes transport when entering FLIGHT3: TCP lobby -> UDP
+    // gameplay. Repair old saved TCP-only profiles before either worker starts.
+    if cfg.direct_profile == "longbow2" {
+        cfg.direct_protocol = "mixed".into();
+        cfg.direct_udp_ports = "26210".into();
+        cfg.direct_local_base_port = games::profiles::longbow2::LOCAL_BASE_PORT;
+        cfg.direct_bind_ip = "127.0.0.1".into();
+        cfg.direct_target_ip = "127.0.0.1".into();
+    }
     if cfg.direct_profile == "cultures2" && cfg.direct_udp_ports.trim() == "2302" { cfg.direct_udp_ports="2302-2400".into(); }
     for key in ["cultures2","cultures2:host","cultures2:join"] {
         if cfg.direct_game_ports.get(key).is_some_and(|p|p.trim()=="2302") { cfg.direct_game_ports.insert(key.into(),"2302-2400".into()); }
@@ -3850,7 +3860,7 @@ fn launch_dosbox_screen_mirror(
         let logging = settings.logging_enabled;
         let journal_path = helper_dir.join(format!("gnh-screenmirror-{role}-supervisor.log"));
         let mut journal = screen_mirror::Journal::open(&journal_path, logging)?;
-        journal.record(&format!("GNH 0.7.120 LAUNCH REQUEST: room={} profile={} role={role} host={advertised_host} input=UDP {input} video=TCP {} helper={}", session.code, profile.key, input.saturating_add(1), helper.display()));
+        journal.record(&format!("GNH 0.7.127 LAUNCH REQUEST: room={} profile={} role={role} host={advertised_host} input=UDP {input} video=TCP {} helper={}", session.code, profile.key, input.saturating_add(1), helper.display()));
         let mut command = Command::new(&helper);
         command.current_dir(&helper_dir).env("GNH_NETPLAY_LOGS", if logging { "1" } else { "0" });
         if role == "host" {
@@ -6920,7 +6930,22 @@ fn gnh_p2p_note_rtt(peer: &mut GnhP2pPeer, sample_ms: u64) {
     peer.last_rtt_ms = Some(sample_ms);
 }
 
-fn gnh_p2p_retransmit_timeout(peer: &GnhP2pPeer, adaptive_direct_ip: bool) -> Duration {
+fn gnh_p2p_longbow_wan_policy(namespace: &str, role: Option<&str>) -> bool {
+    namespace.eq_ignore_ascii_case("DIRECT-TCP-longbow2")
+        && matches!(role, Some("host" | "join"))
+}
+
+fn gnh_p2p_retransmit_timeout(peer: &GnhP2pPeer, adaptive_direct_ip: bool, longbow_wan: bool) -> Duration {
+    if adaptive_direct_ip && longbow_wan {
+        // Longbow's original 200ms ceiling can be shorter than one real WAN
+        // round trip. Until RTT is known, allow a full second for its first ACK.
+        let millis = match (peer.srtt_ms, peer.rttvar_ms) {
+            (Some(srtt), Some(rttvar)) => srtt.saturating_add(rttvar.saturating_mul(4))
+                .max(peer.last_rtt_ms.unwrap_or(srtt)),
+            _ => 1_000,
+        }.clamp(15, 5_000);
+        return Duration::from_millis(millis);
+    }
     if adaptive_direct_ip {
         let millis = match (peer.srtt_ms, peer.rttvar_ms) {
             (Some(srtt), Some(rttvar)) => srtt.saturating_add(rttvar.saturating_mul(4)),
@@ -6935,6 +6960,21 @@ fn gnh_p2p_retransmit_timeout(peer: &GnhP2pPeer, adaptive_direct_ip: bool) -> Du
         .unwrap_or(100)
         .clamp(60, 300);
     Duration::from_millis(millis)
+}
+
+fn gnh_p2p_reliable_retry_delay(
+    peer: &GnhP2pPeer, adaptive_direct_ip: bool, longbow_wan: bool, retries: u8,
+) -> Duration {
+    let base = gnh_p2p_retransmit_timeout(peer, adaptive_direct_ip, longbow_wan);
+    if adaptive_direct_ip && longbow_wan {
+        // Apply the same per-frame backoff to timer AND ACK-gap repairs.
+        // A burst of later ACKs must not spend five retries in a few milliseconds.
+        base.saturating_mul(1_u32 << retries.min(5)).min(Duration::from_secs(5))
+    } else { base }
+}
+
+fn gnh_p2p_fast_repair_wait(retry_delay: Duration, longbow_wan: bool) -> Duration {
+    if longbow_wan { retry_delay } else { Duration::from_millis(2) }
 }
 
 fn gnh_p2p_payload_channel(payload: &[u8]) -> Option<u32> {
@@ -7157,6 +7197,7 @@ fn spawn_gnh_p2p_lane(
         .filter(|role| matches!(*role, "host" | "join"))
         .map(str::to_string);
     let adaptive_direct_ip = local_role.is_some();
+    let longbow_wan_retries = gnh_p2p_longbow_wan_policy(&namespace, local_role.as_deref());
     let namespace_thread = namespace.clone();
     let direct_game_outbound_thread = direct_game_outbound.clone();
     let direct_game_inbound_thread = direct_game_inbound.clone();
@@ -7167,7 +7208,7 @@ fn spawn_gnh_p2p_lane(
                 emit_bridge_simple(
                     &app,
                     "warning",
-                    format!("GNH 0.7.120 P2P {namespace_thread}: UDP socket failed ({error}); relay fallback remains active."),
+                    format!("GNH 0.7.127 P2P {namespace_thread}: UDP socket failed ({error}); relay fallback remains active."),
                 );
                 return;
             }
@@ -7176,7 +7217,7 @@ fn spawn_gnh_p2p_lane(
             emit_bridge_simple(
                 &app,
                 "warning",
-                format!("GNH 0.7.120 P2P {namespace_thread}: nonblocking setup failed ({error}); relay fallback remains active."),
+                format!("GNH 0.7.127 P2P {namespace_thread}: nonblocking setup failed ({error}); relay fallback remains active."),
             );
             return;
         }
@@ -7199,7 +7240,7 @@ fn spawn_gnh_p2p_lane(
             &app,
             "status",
             format!(
-                "GNH 0.7.120 P2P {namespace_thread}: rendezvous active; direct UDP hole punching is starting and relay stays on standby."
+                "GNH 0.7.127 P2P {namespace_thread}: rendezvous active; direct UDP hole punching is starting and relay stays on standby."
             ),
         );
 
@@ -7313,12 +7354,12 @@ fn spawn_gnh_p2p_lane(
             }
 
             for peer in peers.values_mut() {
-                let timeout = gnh_p2p_retransmit_timeout(peer, adaptive_direct_ip);
                 let Some(addr) = peer.active_addr else { continue; };
                 let pending_ids = peer
                     .pending_reliable
                     .iter()
                     .filter_map(|(id, pending)| {
+                        let timeout = gnh_p2p_reliable_retry_delay(peer, adaptive_direct_ip, longbow_wan_retries, pending.retries);
                         if pending.last_sent.elapsed() >= timeout {
                             Some(*id)
                         } else {
@@ -7330,6 +7371,11 @@ fn spawn_gnh_p2p_lane(
                     let mut deactivate = false;
                     if let Some(pending) = peer.pending_reliable.get_mut(&id) {
                         if pending.retries >= GNH_P2P_RELIABLE_MAX_RETRIES {
+                            if longbow_wan_retries {
+                                emit_bridge_simple(&app,"warning",format!(
+                                    "GNH LONGBOW2 P2P RETRY LIMIT: reliable frame {id} remained unacknowledged after RTT-based backoff; the direct path is resetting. This is a carrier failure, not a game-loading diagnosis."
+                                ));
+                            }
                             deactivate = true;
                         } else if gnh_p2p_send_payload(
                             &socket,
@@ -7384,19 +7430,19 @@ fn spawn_gnh_p2p_lane(
                     "status",
                     if mesh_ready {
                         format!(
-                            "GNH 0.7.120 DIRECT P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; relay is standby only."
+                            "GNH 0.7.127 DIRECT P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; relay is standby only."
                         )
                     } else if expected_remote > 0 && adaptive_direct_ip && active_count > 0 {
                         format!(
-                            "GNH 0.7.120 PARTIAL P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; known Direct IP channels stay DIRECT per peer and only unresolved/offline peer paths use relay fallback."
+                            "GNH 0.7.127 PARTIAL P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; known Direct IP channels stay DIRECT per peer and only unresolved/offline peer paths use relay fallback."
                         )
                     } else if expected_remote > 0 {
                         format!(
-                            "GNH 0.7.120 P2P [{namespace_thread}] direct mesh not ready ({active_count}/{expected_remote}); relay fallback is active while hole punching continues."
+                            "GNH 0.7.127 P2P [{namespace_thread}] direct mesh not ready ({active_count}/{expected_remote}); relay fallback is active while hole punching continues."
                         )
                     } else {
                         format!(
-                            "GNH 0.7.120 P2P [{namespace_thread}] waiting for another player; relay/rendezvous remains ready."
+                            "GNH 0.7.127 P2P [{namespace_thread}] waiting for another player; relay/rendezvous remains ready."
                         )
                     },
                 );
@@ -7501,7 +7547,7 @@ fn spawn_gnh_p2p_lane(
                                             &app,
                                             "status",
                                             format!(
-                                                "GNH 0.7.120 RELIABLE FRAME RETAINED [{namespace_thread}]: id={id} bytes={} fragments={}; initial UDP send was incomplete. The full frame remains queued for the existing retry/ACK path. Incomplete initial sends={reliable_initial_send_failures}.",
+                                                "GNH 0.7.127 RELIABLE FRAME RETAINED [{namespace_thread}]: id={id} bytes={} fragments={}; initial UDP send was incomplete. The full frame remains queued for the existing retry/ACK path. Incomplete initial sends={reliable_initial_send_failures}.",
                                                 outgoing.payload.len(),
                                                 (outgoing.payload.len() + GNH_P2P_FRAGMENT_PAYLOAD - 1) / GNH_P2P_FRAGMENT_PAYLOAD,
                                             ),
@@ -7597,10 +7643,14 @@ fn spawn_gnh_p2p_lane(
                                     .filter(|pending_id| pcem_p2p_frame_id_before(*pending_id, id))
                                     .max_by_key(|pending_id| id.wrapping_sub(*pending_id));
                                 if let Some(fast_id) = fast_id {
-                                    let adaptive_timeout = gnh_p2p_retransmit_timeout(peer, true);
+                                    let adaptive_timeout = gnh_p2p_retransmit_timeout(peer, true, longbow_wan_retries);
+                                    let retry_delay = peer.pending_reliable.get(&fast_id)
+                                        .map(|pending| gnh_p2p_reliable_retry_delay(peer,true,longbow_wan_retries,pending.retries))
+                                        .unwrap_or(adaptive_timeout);
+                                    let fast_wait = gnh_p2p_fast_repair_wait(retry_delay,longbow_wan_retries);
                                     if let Some(pending) = peer.pending_reliable.get_mut(&fast_id) {
                                         if pending.retries < GNH_P2P_RELIABLE_MAX_RETRIES
-                                            && pending.last_sent.elapsed() >= Duration::from_millis(2)
+                                            && pending.last_sent.elapsed() >= fast_wait
                                             && gnh_p2p_send_payload(
                                                 &socket,
                                                 source,
@@ -7615,11 +7665,17 @@ fn spawn_gnh_p2p_lane(
                                             pending.last_sent = Instant::now();
                                             if !fast_repair_announced {
                                                 fast_repair_announced = true;
+                                                if longbow_wan_retries {
+                                                    emit_bridge_simple(&app,"status",format!(
+                                                        "GNH LONGBOW2 WAN RETRY: helper RTT={} ms; base RTO={} ms; current frame retry wait={} ms. Timer and ACK-gap retries share per-frame backoff; game bytes and native ping fields are unchanged.",
+                                                        peer.last_rtt_ms.unwrap_or(0),adaptive_timeout.as_millis(),fast_wait.as_millis()
+                                                    ));
+                                                }
                                                 emit_bridge_simple(
                                                     &app,
                                                     "status",
                                                     format!(
-                                                        "GNH 0.7.120 Direct IP TCP ACK-gap fast repair active [{namespace_thread}]: direct RTT={} ms, smoothed RTT={} ms, adaptive retry timeout={} ms.",
+                                                        "GNH 0.7.127 Direct IP TCP ACK-gap fast repair active [{namespace_thread}]: direct RTT={} ms, smoothed RTT={} ms, adaptive retry timeout={} ms.",
                                                         peer.last_rtt_ms.unwrap_or(0),
                                                         peer.srtt_ms.unwrap_or(peer.last_rtt_ms.unwrap_or(0)),
                                                         adaptive_timeout.as_millis()
@@ -13487,7 +13543,7 @@ fn spawn_swat3_udp_thread(
                                         &counters,
                                         "connected",
                                         format!(
-                                            "GNH 0.7.120 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X} [SWAT 3 LAN/P2P bridge]",
+                                            "GNH 0.7.127 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X} [SWAT 3 LAN/P2P bridge]",
                                             role.to_uppercase(),
                                             room_code.trim().to_uppercase(),
                                             udp_peers,
@@ -13546,7 +13602,7 @@ fn spawn_swat3_udp_thread(
         }
 
         let _ = direct_udp_send_with_p2p(&relay_socket, p2p_lane.as_ref(), &unregister);
-        emit_bridge(&app, &counters, "stopped", "GNH 0.7.120 SWAT 3 UDP bridge stopped.".to_string());
+        emit_bridge(&app, &counters, "stopped", "GNH 0.7.127 SWAT 3 UDP bridge stopped.".to_string());
     })
 }
 
@@ -14866,7 +14922,7 @@ fn spawn_step_on_it_udp_thread(
                                         &app,
                                         &counters,
                                         "connected",
-                                        format!("GNH 0.7.120 Step On It UDP/WebRTC tunnel registered. role={} room={} peers={} channel={channel_id:08X}", role.to_uppercase(), room_code.trim().to_uppercase(), udp_peers),
+                                        format!("GNH 0.7.127 Step On It UDP/WebRTC tunnel registered. role={} room={} peers={} channel={channel_id:08X}", role.to_uppercase(), room_code.trim().to_uppercase(), udp_peers),
                                     );
                                 }
                             } else if kind == "error" {
@@ -15182,7 +15238,7 @@ fn spawn_direct_game_udp_thread(
         let mut lobby_join_flows = lobby_route::JoinFlows::new(channel_id);
         let mut batch_host_udp = match (is_host, batch_route, batch_peers.clone()) {
             (true, Some(route), Some(peers)) if games::batch_lan::repaired_route(route.key) =>
-                Some(games::batch_udp::HostUdp::new(route, peers, if matches!(route.key, 55019 | 55020) {
+                Some(games::batch_udp::HostUdp::new(route, peers, if games::dp8_session::enabled(route.key) {
                     relay_socket.local_addr().ok().and_then(|address| match address.ip() {
                         std::net::IpAddr::V4(ip) if !ip.is_unspecified() && !ip.is_loopback() => Some(ip),
                         _ => None,
@@ -16725,7 +16781,7 @@ fn spawn_direct_game_udp_thread(
         // stop/error, without allowing an old room to remove a newer room's IP.
         let _dp8_join_endpoint = match (dp8_join_route, dp8_join_ip) {
             (Some(route), Some(ip)) => {
-                let remote_port = if route.key == 55019 { 2302 } else { 31567 };
+                let remote_port = games::dp8_session::native_control_port(route.key).expect("registered DirectPlay route");
                 let expected = games::dp8_session::control_port(route.key, local_base_port)
                     .map(|port| SocketAddr::V4(std::net::SocketAddrV4::new(ip, port)));
                 let expected = expected.ok();
@@ -24816,7 +24872,7 @@ fn spawn_direct_game_udp_thread(
                                         &counters,
                                         "connected",
                                         format!(
-                                            "GNH 0.7.120 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X}",
+                                            "GNH 0.7.127 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X}",
                                             role.to_uppercase(),
                                             room_code.trim().to_uppercase(),
                                             udp_peers,
@@ -25014,7 +25070,7 @@ fn spawn_direct_game_udp_thread(
             }
         }
         let _ = direct_udp_send_with_p2p(&relay_socket, p2p_lane.as_ref(), &unregister);
-        emit_bridge(&app, &counters, "stopped", "GNH 0.7.120 Direct IP UDP tunnel stopped.".to_string());
+        emit_bridge(&app, &counters, "stopped", "GNH 0.7.127 Direct IP UDP tunnel stopped.".to_string());
     })
 }
 
@@ -25026,6 +25082,7 @@ const DIRECT_TCP_OPEN_OK: u8 = 2;
 const DIRECT_TCP_DATA: u8 = 3;
 const DIRECT_TCP_CLOSE: u8 = 4;
 const DIRECT_TCP_OPEN_REVERSE: u8 = 5;
+const DIRECT_TCP_LONGBOW_TIMING: u8 = games::longbow2_channel_ping::FRAME_KIND;
 const DIRECT_TCP_HEADER_LEN: usize = 16;
 const DIRECT_TCP_MAX_PAYLOAD: usize = 32 * 1024;
 const NFSU_GAMEPLAY_PORT: u16 = 3658;
@@ -26080,6 +26137,7 @@ fn read_nfs_mw_server_cfg_addr(game_executable: &str) -> Result<Option<(Ipv4Addr
 
 enum DirectTcpCommand {
     Data(Vec<u8>),
+    LongbowTiming(games::longbow2_channel_ping::Control),
     Close,
 }
 
@@ -26204,10 +26262,17 @@ fn decode_direct_tcp_frame(data: &[u8]) -> Option<(u8, u32, u32, u16, &[u8])> {
             | DIRECT_TCP_DATA
             | DIRECT_TCP_CLOSE
             | DIRECT_TCP_OPEN_REVERSE
+            | DIRECT_TCP_LONGBOW_TIMING
     ) {
         return None;
     }
 
+    if kind == DIRECT_TCP_LONGBOW_TIMING
+        && (port != games::longbow2_channel_ping::PORT
+            || games::longbow2_channel_ping::Control::decode(payload).is_none())
+    {
+        return None;
+    }
     Some((kind, sender, channel, port, payload))
 }
 
@@ -26287,6 +26352,7 @@ async fn run_direct_tcp_stream(
     nfs_mw_trace_host_side: Option<bool>,
     turok_trace_host_side: Option<bool>,
     openclonk_reference: bool,
+    longbow_report: Option<(AppHandle, Arc<Mutex<BridgeCounters>>, bool)>,
 ) {
     if let Some(ready_rx) = ready_rx {
         match tokio::time::timeout(Duration::from_secs(15), ready_rx).await {
@@ -26305,6 +26371,14 @@ async fn run_direct_tcp_stream(
         }
     }
 
+    let mut longbow_diag = longbow_report.as_ref().map(|(_,_,host)| {
+        let seed = ((make_direct_channel_id() as u64) << 32) | make_direct_channel_id() as u64;
+        games::longbow2_ping::Diagnostics::new(*host,channel,seed)
+    });
+    let mut longbow_clock = tokio::time::interval_at(
+        tokio::time::Instant::now() + Duration::from_secs(1), Duration::from_secs(1),
+    );
+    longbow_clock.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     let (mut reader, mut writer) = stream.into_split();
     let mut buffer = vec![0_u8; DIRECT_TCP_MAX_PAYLOAD];
     let mut openclonk_rewriter = openclonk_reference.then(games::openclonk_reference::Reference::default);
@@ -26339,6 +26413,17 @@ async fn run_direct_tcp_stream(
 
     loop {
         tokio::select! {
+            _ = longbow_clock.tick(), if longbow_diag.is_some() => {
+                if let (Some(diag),Some((app,counters,_))) = (longbow_diag.as_mut(),longbow_report.as_ref()) {
+                    let (request,logs) = diag.tick();
+                    if let Some(request) = request {
+                        if outbound_tx.send(DirectTcpOutbound::Frame(encode_direct_tcp_frame(
+                            DIRECT_TCP_LONGBOW_TIMING,local_sender,channel,port,&request.encode(),
+                        ))).is_err() { break; }
+                    }
+                    for message in logs { emit_bridge(app,counters,"status",message); }
+                }
+            }
             read = reader.read(&mut buffer) => {
                 match read {
                     Ok(0) => {
@@ -26424,6 +26509,9 @@ async fn run_direct_tcp_stream(
                             }
                         }
 
+                        if let (Some(diag),Some((app,counters,_))) = (longbow_diag.as_mut(),longbow_report.as_ref()) {
+                            for message in diag.observe(true,payload) { emit_bridge(app,counters,"status",message); }
+                        }
                         if outbound_tx.send(DirectTcpOutbound::Frame(encode_direct_tcp_frame(
                             DIRECT_TCP_DATA,
                             local_sender,
@@ -26642,10 +26730,30 @@ async fn run_direct_tcp_stream(
                             close_reason = format!("local TCP write error: {error}");
                             break;
                         }
+                        if let (Some(diag),Some((app,counters,_))) = (longbow_diag.as_mut(),longbow_report.as_ref()) {
+                            for message in diag.observe(false,&payload) { emit_bridge(app,counters,"status",message); }
+                            // A barrier may arrive before its data while the carrier
+                            // changes path. Acknowledge only AFTER write_all succeeds.
+                            if let Some(reply) = diag.reply_after_write() {
+                                let _ = outbound_tx.send(DirectTcpOutbound::Frame(encode_direct_tcp_frame(
+                                    DIRECT_TCP_LONGBOW_TIMING,local_sender,channel,port,&reply.encode(),
+                                )));
+                            }
+                        }
                         bump(&counters, |c| c.injected += 1);
                         if !traffic_observed {
                             traffic_observed = true;
                             let _ = outbound_tx.send(DirectTcpOutbound::TrafficObserved(port));
+                        }
+                    }
+                    Some(DirectTcpCommand::LongbowTiming(control)) => {
+                        // Control frames never reach writer/the native game parser.
+                        if let Some(diag) = longbow_diag.as_mut() {
+                            if let Some(reply) = diag.receive_control(control) {
+                                let _ = outbound_tx.send(DirectTcpOutbound::Frame(encode_direct_tcp_frame(
+                                    DIRECT_TCP_LONGBOW_TIMING,local_sender,channel,port,&reply.encode(),
+                                )));
+                            }
                         }
                     }
                     Some(DirectTcpCommand::Close) => {
@@ -26663,6 +26771,9 @@ async fn run_direct_tcp_stream(
         }
     }
 
+    if let (Some(diag),Some((app,counters,_))) = (longbow_diag.as_ref(),longbow_report.as_ref()) {
+        for message in diag.finish() { emit_bridge(app,counters,"status",message); }
+    }
     let _ = writer.shutdown().await;
     if notify_remote {
         let _ = outbound_tx.send(DirectTcpOutbound::Frame(encode_direct_tcp_frame(
@@ -27772,7 +27883,7 @@ fn spawn_swat3_tcp_thread(
                                             Ok(Ok(stream)) => {
                                                 let (command_tx, command_rx) = mpsc::unbounded_channel();
                                                 connections.insert(channel, (port, command_tx));
-                                                tokio::spawn(run_direct_tcp_stream(stream, channel, port, local_sender, counters.clone(), outbound_tx.clone(), command_rx, None, None, None, None, None, None, false));
+                                                tokio::spawn(run_direct_tcp_stream(stream, channel, port, local_sender, counters.clone(), outbound_tx.clone(), command_rx, None, None, None, None, None, None, false, None,));
                                                 let ok = encode_direct_tcp_frame(DIRECT_TCP_OPEN_OK, local_sender, channel, port, &[]);
                                                 let _ = swat3_tcp_send_binary!(ok);
                                                 emit_bridge(&app, &counters, "status", format!("SWAT 3 JOIN->HOST TCP channel {channel} connected to local game {target_ip}:{SWAT3_GAME_TCP_PORT}."));
@@ -27795,7 +27906,7 @@ fn spawn_swat3_tcp_thread(
                                             Ok(Ok(stream)) => {
                                                 let (command_tx, command_rx) = mpsc::unbounded_channel();
                                                 connections.insert(channel, (port, command_tx));
-                                                tokio::spawn(run_direct_tcp_stream(stream, channel, port, local_sender, counters.clone(), outbound_tx.clone(), command_rx, None, None, None, None, None, None, false));
+                                                tokio::spawn(run_direct_tcp_stream(stream, channel, port, local_sender, counters.clone(), outbound_tx.clone(), command_rx, None, None, None, None, None, None, false, None,));
                                                 let ok = encode_direct_tcp_frame(DIRECT_TCP_OPEN_OK, local_sender, channel, port, &[]);
                                                 let _ = swat3_tcp_send_binary!(ok);
                                                 emit_bridge(&app, &counters, "status", format!("SWAT 3 HOST->JOIN reverse TCP channel {channel} connected to local game {target_ip}:{SWAT3_GAME_TCP_PORT}."));
@@ -27888,7 +27999,7 @@ fn spawn_swat3_tcp_thread(
                             None,
                             None,
                             None,
-                         false, ));
+                         false,  None,));
                         let open = encode_direct_tcp_frame(
                             accepted_open_kind,
                             local_sender,
@@ -27969,7 +28080,7 @@ fn spawn_swat3_tcp_thread(
                 let _ = command_tx.send(DirectTcpCommand::Close);
             }
             listener_handle.abort();
-            emit_bridge(&app, &counters, "stopped", "GNH 0.7.120 SWAT 3 TCP bridge stopped.".to_string());
+            emit_bridge(&app, &counters, "stopped", "GNH 0.7.127 SWAT 3 TCP bridge stopped.".to_string());
         });
     })
 }
@@ -27998,6 +28109,7 @@ fn spawn_direct_game_tcp_thread(
     p2p_lane: Option<GnhP2pLane>,
     native_game_adapter: Option<&'static str>,
     batch_peers: Option<games::batch_lan::HostPeers>,
+    longbow_executable: Option<String>,
 ) -> JoinHandle<()> {
     let vampire_tcp = join_info.as_ref().is_some_and(|info| info.game_key == "vampire_redemption");
     std::thread::spawn(move || {
@@ -28101,7 +28213,7 @@ fn spawn_direct_game_tcp_thread(
             let mode_name = if is_host { "direct-tcp-host" } else { "direct-tcp-join" };
             // NFS Most Wanted JOIN owns localhost TCP 9900 while UDP discovery/gameplay
             // use private localhost proxies 9998 (host 9999) and 3657 (host 3658).
-            let effective_bind_ip = bind_ip;
+            let effective_bind_ip = if native_game_adapter == Some("LONGBOW2") { Ipv4Addr::LOCALHOST } else { bind_ip };
             let (mut write, mut read) = ws.split();
             macro_rules! tcp_send_binary {
                 ($payload:expr) => {{
@@ -28267,7 +28379,10 @@ fn spawn_direct_game_tcp_thread(
                 }));
             } else if !is_host {
                 for port in ports.iter().copied() {
-                    let address = std::net::SocketAddrV4::new(effective_bind_ip, port);
+                    // Only the Longbow JOIN listener is remapped. Wire OPEN/DATA
+                    // and the owned HOST listener still address native 26210.
+                    let listener_port = games::profiles::longbow2::tcp_join_listener_port(native_game_adapter, port);
+                    let address = std::net::SocketAddrV4::new(effective_bind_ip, listener_port);
                     let listener = match TcpListener::bind(address).await {
                         Ok(value) => value,
                         Err(error) => {
@@ -28280,7 +28395,7 @@ fn spawn_direct_game_tcp_thread(
                             return;
                         }
                     };
-                    emit_bridge(&app, &counters, "status", format!("Direct TCP listener ready: {effective_bind_ip}:{port} -> host TCP {port}."));
+                    emit_bridge(&app, &counters, "status", format!("Direct TCP listener ready: {effective_bind_ip}:{listener_port} -> host TCP {port}."));
                     let accepted_tx = accepted_tx.clone();
                     let stop_for_listener = stop.clone();
                     let app_for_listener = app.clone();
@@ -28293,6 +28408,7 @@ fn spawn_direct_game_tcp_thread(
                             }
                             match tokio::time::timeout(Duration::from_millis(250), listener.accept()).await {
                                 Ok(Ok((stream, peer))) => {
+                                    if native_game_adapter == Some("LONGBOW2") { let _ = stream.set_nodelay(true); }
                                     if sacred_tcp_diag_for_listener {
                                         emit_bridge(
                                             &app_for_listener,
@@ -28330,6 +28446,8 @@ fn spawn_direct_game_tcp_thread(
                 );
             } else if is_host {
                 emit_bridge(&app, &counters, "status", format!("Direct TCP HOST tunnel ready. Local game/server target: {target_ip}; TCP port(s): {ports_text}."));
+            } else if native_game_adapter == Some("LONGBOW2") {
+                emit_bridge(&app, &counters, "status", format!("Longbow TCP JOIN tunnel ready. GNH-launched game connects to 127.0.0.1:26210; socket routing delivers it to helper {effective_bind_ip}:{} -> HOST TCP 26210.", games::profiles::longbow2::LOCAL_BASE_PORT));
             } else if directplay {
                 emit_bridge(&app, &counters, "status", format!("DirectPlay TCP JOIN bridge ready. LAN discovery is automatic; manual address: {DIRECTPLAY_PROXY_IP}."));
             } else if nfs_mw_redirect {
@@ -28423,6 +28541,8 @@ fn spawn_direct_game_tcp_thread(
             let mut peers = 0_u64;
             let mut connections: HashMap<u32, (u16, mpsc::UnboundedSender<DirectTcpCommand>)> = HashMap::new();
             let mut pending_ready: HashMap<u32, oneshot::Sender<()>> = HashMap::new();
+            // Longbow timing and data belong to the same admitted helper peer.
+            let mut longbow_channel_peers: HashMap<u32,u32> = HashMap::new();
             let mut pending_directplay_reverse_channels: HashSet<u32> = HashSet::new();
             let mut traffic_confirmed_tcp_ports: HashSet<u16> = HashSet::new();
             let mut nfs_rivals_identity_announced: HashSet<u32> = HashSet::new();
@@ -28452,15 +28572,38 @@ fn spawn_direct_game_tcp_thread(
                                 }
                                 bump(&counters, |c| c.relay_rx += 1);
 
+                                if native_game_adapter == Some("LONGBOW2")
+                                    && !matches!(kind,DIRECT_TCP_OPEN | DIRECT_TCP_OPEN_OK)
+                                    && (longbow_channel_peers.get(&channel) != Some(&sender)
+                                        || !connections.get(&channel).is_some_and(|(p,_)| *p == port))
+                                {
+                                    continue;
+                                }
                                 match kind {
                                     DIRECT_TCP_OPEN if is_host => {
+                                        if native_game_adapter == Some("LONGBOW2") {
+                                            if let Some(peer) = longbow_channel_peers.get(&channel) {
+                                                if *peer == sender && connections.get(&channel).is_some_and(|(p,_)| *p == port) {
+                                                    let _ = tcp_send_binary!(encode_direct_tcp_frame(DIRECT_TCP_OPEN_OK,local_sender,channel,port,&[]));
+                                                }
+                                                continue;
+                                            }
+                                        }
                                         if !ports.contains(&port) {
                                             let close = encode_direct_tcp_frame(DIRECT_TCP_CLOSE, local_sender, channel, port, &[]);
                                             let _ = tcp_send_binary!(close);
                                             emit_bridge(&app, &counters, "error", format!("Rejected TCP channel {channel}: port {port} is not in this profile."));
                                             continue;
                                         }
-                                        let target = if nfs_mw_redirect && port == NFSMW_SERVER_PORT {
+                                        let longbow_target = if native_game_adapter == Some("LONGBOW2") {
+                                            let result = longbow_executable.as_deref().ok_or_else(|| std::io::Error::other("Longbow 2 game path is unavailable."))
+                                                .and_then(|path| games::profiles::longbow2::host_target(std::path::Path::new(path),port));
+                                            match result {
+                                                Ok(target) => { emit_bridge(&app,&counters,"status",format!("GNH LONGBOW2 HOST TCP ROUTE: channel={channel} -> selected game's owned listener {target}; local adapter lookup, no LAN probes.")); Some(target) },
+                                                Err(error) => { let _ = tcp_send_binary!(encode_direct_tcp_frame(DIRECT_TCP_CLOSE,local_sender,channel,port,&[])); emit_bridge(&app,&counters,"error",format!("Longbow 2 HOST listener unavailable: {error}")); continue; },
+                                            }
+                                        } else { None };
+                                        let target = if let Some(target) = longbow_target { target } else if nfs_mw_redirect && port == NFSMW_SERVER_PORT {
                                             // server.dll's HOST bind hook makes 9900 listen on all local IPv4
                                             // addresses. Connecting through localhost gives the relayed player
                                             // a connection identity distinct from the HOST's real LAN address.
@@ -28627,6 +28770,7 @@ fn spawn_direct_game_tcp_thread(
                                         };
                                         match connected {
                                             Ok((stream, local_target_port)) => {
+                                                if native_game_adapter == Some("LONGBOW2") { let _ = stream.set_nodelay(true); }
                                                 if (game_name.trim().eq_ignore_ascii_case("Diablo II") && matches!(port, 4000 | 6112))
                                                     || (game_name.trim().eq_ignore_ascii_case("Need for Speed: Underground") && matches!(port, 10800 | 10900 | 10901 | 10980))
                                                     || (game_name.trim().eq_ignore_ascii_case("The Settlers II: Return to the Roots") && port == 3665)
@@ -28682,6 +28826,7 @@ fn spawn_direct_game_tcp_thread(
                                                 let nfs_mw_sku_identity = None;
                                                 let (command_tx, command_rx) = mpsc::unbounded_channel();
                                                 connections.insert(channel, (port, command_tx));
+                                                if native_game_adapter == Some("LONGBOW2") { longbow_channel_peers.insert(channel,sender); }
                                                 if sacred_tcp_diag {
                                                     sacred_tcp_stats.insert(channel, (port, 0, 0, false));
                                                     emit_bridge(
@@ -28728,7 +28873,7 @@ fn spawn_direct_game_tcp_thread(
                                                     } else {
                                                         None
                                                     },
-                                                 false, ));
+                                                 false,  if native_game_adapter == Some("LONGBOW2") { Some((app.clone(), counters.clone(), is_host)) } else { None },));
                                                 let ok = encode_direct_tcp_frame(DIRECT_TCP_OPEN_OK, local_sender, channel, port, &[]);
                                                 if tcp_send_binary!(ok).is_ok() {
                                                     bump(&counters, |c| c.relay_tx += 1);
@@ -28952,7 +29097,7 @@ fn spawn_direct_game_tcp_thread(
                                                     None,
                                                     None,
                                                     None,
-                                                 false, ));
+                                                 false,  None,));
                                                 let ok = encode_direct_tcp_frame(DIRECT_TCP_OPEN_OK, local_sender, channel, port, &[]);
                                                 if tcp_send_binary!(ok).is_ok() {
                                                     bump(&counters, |c| c.relay_tx += 1);
@@ -28999,6 +29144,11 @@ fn spawn_direct_game_tcp_thread(
                                         }
                                     }
                                     DIRECT_TCP_OPEN_OK => {
+                                        if native_game_adapter == Some("LONGBOW2") {
+                                            if !connections.get(&channel).is_some_and(|(p,_)| *p == port)
+                                                || !pending_ready.contains_key(&channel) { continue; }
+                                            longbow_channel_peers.insert(channel,sender);
+                                        }
                                         if let Some(ready_tx) = pending_ready.remove(&channel) {
                                             let _ = ready_tx.send(());
                                             emit_bridge(&app, &counters, "status", format!("TCP channel {channel} connected through the local helper transport on port {port} (DIRECT P2P when active; relay fallback otherwise)."));
@@ -29059,7 +29209,15 @@ fn spawn_direct_game_tcp_thread(
                                             bump(&counters, |c| c.dropped += 1);
                                         }
                                     }
+                                    DIRECT_TCP_LONGBOW_TIMING if native_game_adapter == Some("LONGBOW2") => {
+                                        if let (Some((_,command_tx)),Some(control)) = (
+                                            connections.get(&channel),games::longbow2_channel_ping::Control::decode(payload),
+                                        ) {
+                                            let _ = command_tx.send(DirectTcpCommand::LongbowTiming(control));
+                                        }
+                                    }
                                     DIRECT_TCP_CLOSE => {
+                                        longbow_channel_peers.remove(&channel);
                                         pending_ready.remove(&channel);
                                         pending_directplay_reverse_channels.remove(&channel);
                                         if let Some((_, command_tx)) = connections.remove(&channel) {
@@ -29182,7 +29340,7 @@ fn spawn_direct_game_tcp_thread(
                                     None,
                                     None,
                                     None,
-                                 false, ));
+                                 false,  None,));
                                 let ok = encode_direct_tcp_frame(DIRECT_TCP_OPEN_OK, local_sender, channel, port, &[]);
                                 if tcp_send_binary!(ok).is_ok() {
                                     bump(&counters, |c| c.relay_tx += 1);
@@ -29296,7 +29454,7 @@ fn spawn_direct_game_tcp_thread(
                             } else {
                                 None
                             },
-                         game_name.trim() == "OpenClonk" && !is_host && port == 11111, ));
+                         game_name.trim() == "OpenClonk" && !is_host && port == 11111,  if native_game_adapter == Some("LONGBOW2") { Some((app.clone(), counters.clone(), is_host)) } else { None },));
                         let frame = encode_direct_tcp_frame(accepted.open_kind, local_sender, channel, port, &[]);
                         if tcp_send_binary!(frame).is_ok() {
                             bump(&counters, |c| c.relay_tx += 1);
@@ -29999,6 +30157,7 @@ fn spawn_direct_game_tcp_thread(
                                 );
                             }
                             DirectTcpOutbound::Closed(channel) => {
+                                longbow_channel_peers.remove(&channel);
                                 connections.remove(&channel);
                                 pending_ready.remove(&channel);
                                 if sacred_tcp_diag {
@@ -30056,7 +30215,7 @@ fn spawn_direct_game_tcp_thread(
             for handle in listener_handles {
                 handle.abort();
             }
-            emit_bridge(&app, &counters, "stopped", "GNH 0.7.120 Direct IP TCP tunnel stopped.".to_string());
+            emit_bridge(&app, &counters, "stopped", "GNH 0.7.127 Direct IP TCP tunnel stopped.".to_string());
         });
     })
 }
@@ -30851,6 +31010,16 @@ fn prepare_ggc2_lanmodule_route_patch(
 }
 
 #[tauri::command]
+async fn patch_longbow2(state: State<'_, BridgeState>, path: String) -> Result<String, String> {
+    if state.inner.lock().map_err(|_| "Bridge lock poisoned.")?.is_some() { return Err("Stop the GNH session and close Longbow 2 before patching.".into()); }
+    tauri::async_runtime::spawn_blocking(move || {
+        let executable = games::profiles::longbow2::validate_executable(std::path::Path::new(path.trim())).map_err(|e|e.to_string())?;
+        games::profiles::longbow2::ensure_closed(&executable).map_err(|e|e.to_string())?;
+        longbow2_patch::apply(&executable)
+    }).await.map_err(|e|e.to_string())?
+}
+
+#[tauri::command]
 async fn patch_ggc2_module(app: AppHandle, state: State<'_, BridgeState>, path: String) -> Result<String, String> {
     if state.inner.lock().map_err(|_| "Bridge lock poisoned.")?.is_some() { return Err("Stop the GNH session and close the game before patching.".into()); }
     tauri::async_runtime::spawn_blocking(move || prepare_ggc2_lanmodule_route_patch(&app, &path, "join"))
@@ -31160,9 +31329,9 @@ fn start_direct_game_bridge(
     // saved bind and target settings used by the other profiles.
     let fixed_loopback = batch_lan_route.is_some() || matches!(resolved_game.id, games::GameId::ZeroAd | games::GameId::VampireRedemption | games::GameId::AlienNations | games::GameId::Gforce | games::GameId::AmnesiaDarkDescent | games::GameId::Crysis)
         || games::is_native_emulator(resolved_game.id)
-        || matches!(resolved_game.id, games::GameId::Terraria | games::GameId::Prey2017Coop)
+        || matches!(resolved_game.id, games::GameId::Terraria | games::GameId::Prey2017Coop | games::GameId::PenumbraOverture | games::GameId::Thief2MetalAge | games::GameId::GothicCoop | games::GameId::Gothic2Coop)
         || matches!(resolved_game.id, games::GameId::ZedOnline | games::GameId::StuntRally | games::GameId::RevoltRvgl | games::GameId::Wargus | games::GameId::Openclonk | games::GameId::MinecraftJava | games::GameId::AtomicBombermanAndreiAce | games::GameId::AtomicBombermanElraro | games::GameId::OpenAtomicBomberman97)
-        || is_worms;
+        || is_worms || resolved_game.id == games::GameId::Longbow2;
     let bind_ip = if fixed_loopback { Ipv4Addr::LOCALHOST } else {
         cfg.direct_bind_ip.trim().parse::<Ipv4Addr>()
             .map_err(|_| format!("Invalid Direct IP bind address: {}", cfg.direct_bind_ip))?
@@ -31659,16 +31828,21 @@ fn start_direct_game_bridge(
                 peer_identity_map.clone(),
                 tcp_p2p_lane.clone(),
                 if resolved_game.id == games::GameId::Crysis { Some("CRYSIS_COOP") }
+                else if resolved_game.id == games::GameId::Longbow2 { Some("LONGBOW2") }
                 else if is_jazz2 { Some("JAZZ2") }
                 else if is_black_white { Some("B&W") }
                 else if resolved_game.id == games::GameId::EmulatorMesen { Some("MESEN") }
                 else if resolved_game.id == games::GameId::EmulatorMesenS { Some("MESEN-S") }
                 else { None },
                 batch_peers.clone(),
+                if resolved_game.id == games::GameId::Longbow2 { cfg.direct_game_executables.get(&cfg.direct_profile).cloned() } else { None },
             ));
         }
     }
 
+    if resolved_game.id == games::GameId::Longbow2 {
+        emit_bridge(&app, &counters, "status", "LONGBOW2 MIXED TRANSPORT READY: native TCP/UDP 26210 uses separate localhost helper port 40000; TCP carries the lobby and UDP carries flight independently after the lobby socket closes. Wait for actual UDP FLOW and verify visible shared flight. Both PCs require 0.7.127+.".to_string());
+    }
     let ports_text = format_ports_compact(&ports);
     let mapping_text = if direct_protocol == "udp" {
         if is_road_rash {
@@ -31789,7 +31963,7 @@ fn start_direct_game_bridge(
         "started",
         if direct_protocol == "native_room" {
             format!(
-                "GNH 0.7.120 native multiplayer rendezvous room starting. role={} game={} room={} {}. GNH does not relay this game's native packets.",
+                "GNH 0.7.127 native multiplayer rendezvous room starting. role={} game={} room={} {}. GNH does not relay this game's native packets.",
                 role.to_uppercase(),
                 cfg.game_name,
                 cfg.room_code.trim().to_uppercase(),
@@ -31797,7 +31971,7 @@ fn start_direct_game_bridge(
             )
         } else {
             format!(
-                "GNH 0.7.120 Direct IP {} tunnel starting. role={} game={} room={} {}",
+                "GNH 0.7.127 Direct IP {} tunnel starting. role={} game={} room={} {}",
                 direct_protocol.to_uppercase(),
                 role.to_uppercase(),
                 cfg.game_name,
@@ -34110,7 +34284,7 @@ unsafe fn sacred_gold_process_snapshot() -> HashMap<u32, (u32, String)> {
 
 #[cfg(all(windows, target_pointer_width = "32"))]
 compile_error!(
-    "GNH 0.7.120 requires a 64-bit Windows build. NFS Rivals uses native x64 NFS14.exe; build GNH for x86_64-pc-windows-msvc."
+    "GNH 0.7.127 requires a 64-bit Windows build. NFS Rivals uses native x64 NFS14.exe; build GNH for x86_64-pc-windows-msvc."
 );
 
 #[cfg(windows)]
@@ -42664,6 +42838,24 @@ fn append_ut2004_route_telemetry(
         return;
     }
 
+    if game_port == games::profiles::longbow2::PORT {
+        // Connected UDP has already been redirected by connect(). Its send()
+        // recovery hook sees the helper address, not the advertised native HOST.
+        // Keep the original identity for recvfrom and nested Winsock hooks.
+        code.extend_from_slice(&[0x81, 0x78, 0x04, 127, 0, 0, 1]);
+        let native = code.len(); code.extend_from_slice(&[0x75, 0]);
+        code.extend_from_slice(&[0x66, 0x81, 0x78, 0x02]);
+        code.extend_from_slice(&helper_port.to_be_bytes());
+        let helper = code.len(); code.extend_from_slice(&[0x74, 0]);
+        let store = code.len();
+        code.extend_from_slice(&[0x8B, 0x50, 0x04, 0x89, 0x15]); append_u32_le(code,last_ip);
+        code.extend_from_slice(&[0x0F, 0xB7, 0x50, 0x02, 0x89, 0x15]); append_u32_le(code,last_port);
+        let done = code.len();
+        patch_nfs_mw_short_jumps(code,&[native],store).expect("bounded Longbow native identity store");
+        patch_nfs_mw_short_jumps(code,&[helper],done).expect("bounded Longbow helper identity guard");
+        return;
+    }
+
     let bia_query_skip = if game_port == games::legacy_lan_route::BIA_ROUTE_PORT {
         // Discovery refreshes must not overwrite the current game peer IP.
         code.extend_from_slice(&[0x66, 0x81, 0x78, 0x02]);
@@ -50809,12 +51001,8 @@ fn launch_ut2004_join_program(app: AppHandle, path: String, label: String, args:
         }
         if legacy_lan_route {
             let ports = games::legacy_lan_route::native_ports(game_port).unwrap();
-            let end = helper_port.checked_add(ports.len() as u16 - 1)
-                .ok_or_else(|| "Legacy LAN helper port range exceeds 65535.".to_string())?;
             let bind_ports = games::legacy_lan_route::bind_ports(game_port, true).unwrap();
-            if bind_ports.iter().any(|port| (helper_port..=end).contains(port)) {
-                return Err("Choose helper ports separate from the game's native LAN ports.".to_string());
-            }
+            games::route_contract::validate_helper_port_range(ports.len(), bind_ports, helper_port)?;
         }
         let settlers4_route = route_label.trim().eq_ignore_ascii_case("The Settlers IV: Gold Edition");
         let settlers4_native_ip = if settlers4_route {
@@ -53851,6 +54039,7 @@ fn main() {
             launch_direct_program,
             launch_minecraft_server,
             patch_ggc2_module,
+            patch_longbow2,
             minecraft_server_options,
             save_minecraft_server_options,
             minecraft_server_console,

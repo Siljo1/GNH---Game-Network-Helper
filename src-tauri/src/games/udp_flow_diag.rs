@@ -34,6 +34,11 @@ impl UdpFlowDiagnostics {
             Vec::new()
         };
         let (profile, allowed): (&'static str, &[u16]) = match profile {
+            "longbow2" => ("longbow2", &[super::profiles::longbow2::PORT]),
+            "penumbra_overture" => ("penumbra_overture", &[super::profiles::penumbra_overture::PORT]),
+            "thief2_metal_age" => ("thief2_metal_age", &[super::profiles::thief2_metal_age::PORT]),
+            "gothic_coop" => ("gothic_coop", &[super::profiles::gothic_coop::PORT]),
+            "gothic2_coop" => ("gothic2_coop", &[super::profiles::gothic2_coop::PORT]),
             "cultures2" => ("cultures2", &super::batch_lan::CULTURES_PORTS),
             "alien_nations" => ("alien_nations", &[2400,47624]),
             "gforce" => ("gforce", &[44139]),
@@ -177,6 +182,23 @@ mod tests {
         assert!(messages[0].contains("game->GNH packets=1 bytes=1200"));
         assert!(messages[0].contains("socket-send packets=1 bytes=32"));
         assert!(messages[1].contains("BIDIRECTIONAL UDP OBSERVED [prey_2017_coop JOIN port=27015]"));
+    }
+
+    #[test]
+    fn longbow_flight_counts_native_26210_after_lobby_while_helper_ports_cannot_confirm_it() {
+        for host in [true,false] {
+            let mut diag=UdpFlowDiagnostics::for_profile("longbow2",host).unwrap();let now=diag.started;
+            diag.local_tx(40000,99,now);diag.local_rx(3011,99,now);
+            assert!(diag.report(now+Duration::from_secs(10),false)[0].contains("no local game UDP payload"));
+            diag.local_tx(26210,120,now+Duration::from_secs(12));
+            assert!(!diag.report(now+Duration::from_secs(20),false).iter().any(|line|line.contains("BIDIRECTIONAL")));
+            diag.local_rx(26210,132,now+Duration::from_secs(22));
+            let messages=diag.report(now+Duration::from_secs(30),false);
+            assert!(messages[0].contains("game->GNH packets=1 bytes=120"));
+            assert!(messages[0].contains("socket-send packets=1 bytes=132"));
+            assert!(messages[1].contains("BIDIRECTIONAL UDP OBSERVED [longbow2"));
+            assert!(messages[1].contains("port=26210]"));
+        }
     }
 
     #[test]

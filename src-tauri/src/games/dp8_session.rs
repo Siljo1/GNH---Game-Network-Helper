@@ -31,10 +31,11 @@ const ADDRESS_CLASS: [u8;16] = [0x23,0x95,0x4a,0x93,0xca,0xa3,0xc5,0x4b,0xad,0xa
 const ADDRESS_IID: [u8;16] = [0,0x33,0x78,0x83,0x63,0x40,0x8a,0x4c,0x9d,0xb3,0x82,0x83,0x0a,0x7f,0xeb,0x31];
 const TCPIP: [u8;16] = [0xa0,0x7b,0xfe,0xeb,0x8d,0x62,0xd2,0x11,0xae,0x0f,0,0x60,0x97,0xb0,0x14,0x11];
 
-pub fn enabled(route:u16)->bool { matches!(route,55019|55020) }
+pub fn enabled(route:u16)->bool { matches!(route,55019|55020|55027) }
+pub fn native_control_port(route:u16)->Option<u16> { match route {55019=>Some(2302),55020=>Some(31567),55027=>Some(5198),_=>None} }
 pub fn control_port(route:u16,helper:u16)->Result<u16,String> {
     if helper==0 {return Err("DirectPlay helper port must be nonzero".into())}
-    match route {55019=>Ok(helper),55020=>helper.checked_add(1).ok_or("DirectPlay helper port overflow".into()),_=>Err("Unknown DirectPlay route".into())}
+    match route {55019|55027=>Ok(helper),55020=>helper.checked_add(1).ok_or("DirectPlay helper port overflow".into()),_=>Err("Unknown DirectPlay route".into())}
 }
 
 // A DirectPlay device address can select a physical adapter explicitly. The
@@ -42,7 +43,7 @@ pub fn control_port(route:u16,helper:u16)->Result<u16,String> {
 // the old loopback helper. Use a helper socket on this PC's own IPv4 adapter;
 // never put the remote HOST's LAN address in the replacement address object.
 pub fn adapter_listener(route:u16,port:u16)->bool {
-    match route {55019=>(2302..=2400).contains(&port),55020=>port==31567,_=>false}
+    match route {55019=>(2302..=2400).contains(&port),55020=>port==31567,55027=>port==5198,_=>false}
 }
 pub fn accepts_source(route:u16,port:u16,local:Ipv4Addr,source:IpAddr)->bool {
     !adapter_listener(route,port) || source==IpAddr::V4(local) || source.is_loopback()
@@ -320,5 +321,23 @@ pub mod native {
                 std::thread::sleep(Duration::from_millis(50));
             }CloseHandle(process);
         });
+    }
+}
+
+#[cfg(test)]
+mod thief2_tests {
+    use super::*;
+    #[test]
+    fn thief_uses_only_its_5198_control_endpoint_and_retains_existing_routes() {
+        assert!(enabled(55027)); assert_eq!(native_control_port(55027), Some(5198));
+        assert_eq!(control_port(55027, 40000), Ok(40000)); assert!(adapter_listener(55027, 5198));
+        for port in [2302, 31567, 31568, 5199] { assert!(!adapter_listener(55027, port)); }
+        assert_eq!(native_control_port(55019), Some(2302)); assert_eq!(control_port(55019, 40000), Ok(40000));
+        assert_eq!(native_control_port(55020), Some(31567)); assert_eq!(control_port(55020, 40000), Ok(40001));
+        let local = Ipv4Addr::new(192,168,1,3);
+        assert!(accepts_source(55027, 5198, local, local.into()));
+        assert!(!accepts_source(55027, 5198, local, Ipv4Addr::new(192,168,1,9).into()));
+        let guard = register_join(55027, 123, local).unwrap(); assert_eq!(join_ip(55027), Some(local));
+        assert!(image(0x400000, 1, 1, 55027, 40000, local).is_ok()); drop(guard); assert_eq!(join_ip(55027), None);
     }
 }

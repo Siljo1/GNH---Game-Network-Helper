@@ -28,7 +28,7 @@ while needed:
    if ch==';' and depth==0:break
   constants[name]=SOURCE[match.start():end];needed.update(set(re.findall(r'\b[A-Z][A-Z_0-9]+\b',constants[name]))-set(constants))
 code+='\n'.join(constants.values())+'\n'
-code+='''mod games {#[derive(Clone,Copy)]pub enum GameId{BmwM3Challenge,Juiced,Fear2,Daikatana,DeltaForceBhd,DeltaForceBhdCoop,MidnightClub2,TocaRaceDriver2,TocaRaceDriver3,Cultures2,HiddenDangerous2,Timeshift,Jericho,Crysis,Other}
+code+='''mod games {#[derive(Clone,Copy)]pub enum GameId{Thief2MetalAge,BmwM3Challenge,Juiced,Fear2,Daikatana,DeltaForceBhd,DeltaForceBhdCoop,MidnightClub2,TocaRaceDriver2,TocaRaceDriver3,Cultures2,HiddenDangerous2,Timeshift,Jericho,Crysis,Other}
 pub mod profiles{pub mod black_and_white_ultimate{pub const ROUTE_PORT:u16=55000;pub const NATIVE_PORTS:&[u16]=&[1234];pub fn is_game_name(_: &str)->bool{false}}
 pub mod settlers4{pub const ROUTE_PORT:u16=3000;pub const SECONDARY_PORT:u16=3105;pub const HOST_GAME_IP:std::net::Ipv4Addr=std::net::Ipv4Addr::new(198,18,0,1);}}
 '''

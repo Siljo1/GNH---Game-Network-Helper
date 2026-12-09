@@ -2,7 +2,7 @@
 license = "MIT"
 publish = false
 name = "GNH-Pcem-Helper"
-version = "0.7.127"
+version = "0.7.128"
 description = "GNH-Pcem-Helper"
 authors = ["Siljo"]
 edition = "2021"

@@ -110,3 +110,80 @@ fn longbow_udp_flight_roundtrip_survives_tcp_lobby_close_and_keeps_ephemeral_joi
     assert_eq!(&buffer[..n],reply);
     assert_eq!(source,join_helper.local_addr().unwrap());
 }
+
+#[test]
+fn longbow_host_can_resume_first_after_120_seconds_and_ten_minutes_on_the_same_native_peer() {
+    let host_game=UdpSocket::bind("127.0.0.3:26210").unwrap();
+    let injection=UdpSocket::bind("127.0.0.1:0").unwrap();
+    let join_helper=UdpSocket::bind("127.0.0.1:0").unwrap();
+    let join_game=UdpSocket::bind("127.0.0.1:0").unwrap();
+    for socket in [&host_game,&injection,&join_helper,&join_game] {
+        socket.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+    }
+    // Let the game learn the actual helper-owned peer, then stop all JOIN
+    // traffic. Resuming must work from HOST without a fresh JOIN packet to
+    // recreate an expired socket or advertise a different source port.
+    let key=(0x12345678,26210);
+    let started=Instant::now();let mut sessions=HashMap::new();
+    injection.send_to(b"flight admission",host_game.local_addr().unwrap()).unwrap();
+    let mut buffer=[0;512];let(n,remembered_peer)=host_game.recv_from(&mut buffer).unwrap();
+    assert_eq!(&buffer[..n],b"flight admission");
+    sessions.insert(key,DirectHostSession{socket:injection,last_seen:started});
+    for seconds in [119,120,125,180,600] {
+        // Advance the clock used by the real production pruning function;
+        // no two-minute wall-clock sleep or game keepalive is involved.
+        prune_direct_host_sessions("longbow2",&mut sessions,started+Duration::from_secs(seconds));
+        let session=sessions.get(&key).expect("Longbow peer disappeared during pause");
+        assert_eq!(session.socket.local_addr().unwrap(),remembered_peer);
+        let reply=format!("native HOST resume after {seconds}s");
+        host_game.send_to(reply.as_bytes(),remembered_peer).unwrap();
+        let(n,source)=session.socket.recv_from(&mut buffer).unwrap();
+        assert_eq!(source,host_game.local_addr().unwrap());
+        let wire=encode_direct_game_datagram(DIRECT_GAME_HOST_TO_CLIENT,key.0,key.1,&buffer[..n]);
+        let(kind,channel,port,_,payload)=decode_direct_game_datagram(&wire).unwrap();
+        assert_eq!((kind,channel,port),(DIRECT_GAME_HOST_TO_CLIENT,key.0,key.1));
+        join_helper.send_to(payload,join_game.local_addr().unwrap()).unwrap();
+        let(n,source)=join_game.recv_from(&mut buffer).unwrap();
+        assert_eq!(&buffer[..n],reply.as_bytes());assert_eq!(source,join_helper.local_addr().unwrap());
+    }
+    // The room owns the reservation. Stop/reset drops its map and really
+    // releases the UDP socket, rather than leaving a process-global cache.
+    sessions.clear();
+    let released=UdpSocket::bind(remembered_peer).expect("Room stop left the reserved peer socket open");
+    drop(released);
+}
+
+#[test]
+fn unrelated_profiles_and_ports_keep_the_existing_120_second_expiry() {
+    for (profile,port) in [("prey_2017_coop",27015),("gothic_coop",57005),
+        ("custom",26210),("longbow2",26211),("longbow2_other",26210)] {
+        let started=Instant::now();let mut sessions=HashMap::new();
+        let socket=UdpSocket::bind("127.0.0.1:0").unwrap();let address=socket.local_addr().unwrap();
+        sessions.insert((7,port),DirectHostSession{socket,last_seen:started});
+        prune_direct_host_sessions(profile,&mut sessions,started+Duration::from_secs(119));
+        assert_eq!(sessions.len(),1,"{profile}/{port}");
+        prune_direct_host_sessions(profile,&mut sessions,started+Duration::from_secs(120));
+        assert!(sessions.is_empty(),"{profile}/{port} gained the Longbow exception");
+        let released=UdpSocket::bind(address).unwrap();drop(released);
+    }
+}
+
+#[test]
+fn longbow_paused_players_keep_distinct_sockets_and_active_traffic_still_works() {
+    let now=Instant::now();let game=UdpSocket::bind("127.0.0.1:0").unwrap();
+    let mut sessions=HashMap::new();let mut endpoints=Vec::new();
+    for channel in [7,8] {
+        let socket=UdpSocket::bind("127.0.0.1:0").unwrap();
+        socket.set_read_timeout(Some(Duration::from_secs(2))).unwrap();endpoints.push(socket.local_addr().unwrap());
+        sessions.insert((channel,26210),DirectHostSession{socket,last_seen:now});
+    }
+    assert_ne!(endpoints[0],endpoints[1]);
+    prune_direct_host_sessions("longbow2",&mut sessions,now+Duration::from_secs(300));
+    for (index,channel) in [7,8].into_iter().enumerate() {
+        game.send_to(&[channel as u8],endpoints[index]).unwrap();
+        let mut bytes=[0;8];let(n,source)=sessions[&(channel,26210)].socket.recv_from(&mut bytes).unwrap();
+        assert_eq!(&bytes[..n],&[channel as u8]);assert_eq!(source,game.local_addr().unwrap());
+    }
+    sessions.clear();
+    for address in endpoints {let released=UdpSocket::bind(address).unwrap();drop(released);}
+}

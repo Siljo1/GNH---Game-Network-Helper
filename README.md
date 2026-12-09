@@ -1,7 +1,7 @@
 # Game Network Helper (GNH)
 
-Current source version: **0.7.127**. [Release notes](docs/RELEASE_0.7.127.md) ·
-[Longbow 2 Patch instructions](docs/LONGBOW2_0.7.127_SL.md).
+Current source version: **0.7.128**. [Release notes](docs/RELEASE_0.7.128.md) ·
+[Longbow 2 Patch instructions](docs/LONGBOW2_0.7.128_SL.md).
 
 ![Siljo Planet](public/branding/siljo-planet.webp)
 

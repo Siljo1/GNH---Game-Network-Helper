@@ -73,3 +73,10 @@ Validation for 0.7.127 is recorded in [the patch notes](LONGBOW2_0.7.127_SL.md).
 
 Končni Windows installer zgradi lokalno ali z GitHub workflowom
 **Windows build (unsigned)**; nato preveri gumb in igro na obeh računalnikih.
+
+## Longbow 2 pause update, 2026-12-09
+
+0.7.128 fixes the room lifetime of native UDP 26210 peers on HOST. The new
+actual-socket regression fails with the previous 120-second expiry rule and
+passes with the room-scoped reservation. See [the full checks and live-test
+instructions](LONGBOW2_0.7.128_SL.md). No new game binary patch is required.

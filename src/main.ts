@@ -1872,9 +1872,9 @@ const directProfiles: Record<string, DirectProfile> = {
     localBasePort: 40000, connectAddress: "127.0.0.1:26210", tunnelReady: true,
     inGameHostOnly: true, roleSpecificGameArguments: true,
     defaultHostGameArguments: "", defaultJoinGameArguments: "",
-    hostGameArgumentsHint: "HOST: launch through GNH, then create a TCP/IP multiplayer game. GNH isolates native TCP and UDP 26210 on localhost. Both PCs require 0.7.127 or later.",
+    hostGameArgumentsHint: "HOST: launch through GNH, then create a TCP/IP multiplayer game. GNH isolates native TCP and UDP 26210 on localhost. Both PCs require 0.7.128 or later.",
     joinGameArgumentsHint: "JOIN: enter the GNH room code, then choose TCP/IP and connect to 127.0.0.1 in the game. Keep both game/mod versions identical.",
-    note: "Locally tested shared-cockpit setup: matching Longbow2x64 runtime and supported 2.09F game files, with Patch applied on both PCs. Patch adds low-ping TCP changes and the tested 16 Hz helicopter updates; it recognizes original, low-ping-only, TEST4-only and combined files. Stop the room and close the game before clicking it. Both games must be launched through GNH; JOIN enters 127.0.0.1 in the TCP/IP menu. TCP is used for the lobby and UDP for flight. CHANNEL RTT describes the TCP lobby path, not flight latency. Two-player local shared flight is confirmed; other versions and remote networks need their own test.",
+    note: "Locally tested shared-cockpit setup: matching Longbow2x64 runtime and supported 2.09F game files, with Patch applied on both PCs. Patch adds low-ping TCP changes and the tested 16 Hz helicopter updates; it recognizes original, low-ping-only, TEST4-only and combined files. Stop the room and close the game before clicking it. Both games must be launched through GNH; JOIN enters 127.0.0.1 in the TCP/IP menu. TCP is used for the lobby and UDP for flight. The HOST flight connection stays reserved during pauses until the GNH room stops. CHANNEL RTT describes the TCP lobby path, not flight latency. Two-player local shared flight is confirmed; other versions and remote networks need their own test.",
   },
 
   penumbra_overture: {
@@ -3869,7 +3869,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <div><p class="eyebrow">www.siljo-planet.net</p><h1>Game Network Helper</h1></div>
         </div>
         <p class="muted">
-          Game Network Helper multiplayer 0.7.127 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
+          Game Network Helper multiplayer 0.7.128 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
         </p>
       </div>
       <div class="hero-actions">
@@ -4119,7 +4119,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       <div class="card wide direct-game-card" id="directGameCard" hidden>
         <div class="row compact-row">
           <div>
-            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.127 · Direct IP / DirectPlay / Native</p>
+            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.128 · Direct IP / DirectPlay / Native</p>
             <h2 id="windowsGameTitle">Direct IP / DirectPlay / Native Windows games</h2>
           </div>
           <span class="mode-tag good" id="directRoleBadge">JOIN</span>
@@ -4167,7 +4167,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           </div>
           <div class="info-box">
             <strong>Current scope</strong>
-            <span>GNH 0.7.127 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
+            <span>GNH 0.7.128 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
           </div>
         </div>
 
@@ -4287,7 +4287,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <button id="checkUpdateBtn" class="secondary" type="button">Check now</button>
           <button id="installUpdateBtn" type="button" disabled>Download &amp; install</button>
         </div>
-        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.127 · Latest: not checked</p>
+        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.128 · Latest: not checked</p>
         <p class="hint small-note" id="updateNotes" hidden></p>
       </div>
 
@@ -7117,7 +7117,7 @@ function updateAppModeUi() {
   if (windowsGame) {
     el.windowsGameEyebrow.textContent = ipxwrapper
       ? "Windows legacy LAN · IPXWrapper"
-      : "GNH 0.7.127 · Direct IP / DirectPlay / Native";
+      : "GNH 0.7.128 · Direct IP / DirectPlay / Native";
     el.windowsGameTitle.textContent = ipxwrapper
       ? "Windows IPXWrapper games"
       : emulator ? "Emulator Multiplayer" : "Direct IP / DirectPlay / Native Windows games";
@@ -7316,7 +7316,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (errorMessage) {
     el.updateBadge.textContent = "Check failed";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = `Current: GNH 0.7.127 · Update check failed`;
+    el.updateStatusText.textContent = `Current: GNH 0.7.128 · Update check failed`;
     el.updateNotes.hidden = false;
     el.updateNotes.textContent = errorMessage;
     el.installUpdateBtn.disabled = true;
@@ -7326,7 +7326,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (!result) {
     el.updateBadge.textContent = "Not checked";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = "Current: GNH 0.7.127 · Latest: not checked";
+    el.updateStatusText.textContent = "Current: GNH 0.7.128 · Latest: not checked";
     el.updateNotes.hidden = true;
     el.updateNotes.textContent = "";
     el.installUpdateBtn.disabled = true;

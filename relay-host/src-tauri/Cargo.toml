@@ -2,7 +2,7 @@
 license = "MIT"
 publish = false
 name = "siljo-relay-host"
-version = "0.7.127"
+version = "0.7.128"
 description = "Game Network Helper Relay Host"
 authors = ["Siljo"]
 edition = "2021"

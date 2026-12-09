@@ -29,10 +29,19 @@ for(const kind of [3,6]){
 }
 assert.equal(outgoing.length,2);
 const constants=[...source.matchAll(/^const (?:DIRECT_TCP_[A-Z_]+|DIRECT_GAME_[A-Z_]+|GNH_P2P_DATA_MAGIC|GNH_P2P_MAX_DATAGRAM|GNH_P2P_DATA_HEADER_LEN|GNH_P2P_FRAGMENT_PAYLOAD|GNH_P2P_MAX_PAYLOAD)[^\r\n]*;/gm)].map(m=>m[0]).join('\n');
+const longbow=fs.readFileSync(path.join(root,'src-tauri/src/games/profiles/longbow2.rs'),'utf8');
+const profileConstants=[...longbow.matchAll(/^pub const (?:PROFILE|PORT):[^\r\n]*;/gm)].map(m=>m[0]).join('\n');
+assert.equal(profileConstants.split('\n').length,2);
+const udp=item('fn spawn_direct_game_udp_thread(');
+assert(udp.includes('prune_direct_host_sessions(&profile_key, &mut host_sessions, Instant::now())'));
+assert(!udp.includes('                        host_sessions.retain(|_, session| session.last_seen.elapsed() < DIRECT_GAME_SESSION_TTL);'));
+assert(udp.includes('GNH LONGBOW2 UDP PEER RESERVED:'));
 const production=`mod games {
+ pub mod profiles { pub mod longbow2 { ${profileConstants} } }
  #[path=${JSON.stringify(path.join(root,'src-tauri/src/games/longbow2_channel_ping.rs'))}] pub mod longbow2_channel_ping;
  #[path=${JSON.stringify(path.join(root,'src-tauri/src/games/longbow2_ping.rs'))}] pub mod longbow2_ping;
 }\n`+constants+'\n'+[
+ 'struct DirectHostSession {','fn prune_direct_host_sessions(',
  'struct GnhP2pAssembly {','fn encode_direct_tcp_frame(','fn decode_direct_tcp_frame(',
  'fn gnh_p2p_send_payload(','fn gnh_p2p_accept_fragment(',
  'fn encode_direct_game_datagram(','fn encode_direct_game_datagram_with_source_port(','fn decode_direct_game_datagram(',
@@ -47,5 +56,5 @@ try{
   const r=spawnSync(cmd,argv,{encoding:'utf8',timeout:60_000});if(r.error)throw r.error;
   process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');assert.equal(r.status,0,cmd);
  }
- console.log('PASS: ongoing Longbow samples, byte-delivery barriers, stale native values, strict helper-only frame codec, production reliable UDP framing, UDP flight round-trip after TCP lobby close, and existing relay forwarding.');
+ console.log('PASS: ongoing Longbow samples, byte-delivery barriers, stale native values, strict helper-only frame codec, production reliable UDP framing, UDP flight round-trip after TCP lobby close, stable Longbow peers across long pauses, scoped 120-second expiry for other profiles, room-stop socket release, and existing relay forwarding.');
 }finally{fs.rmSync(temp,{recursive:true,force:true});}

@@ -1,11 +1,11 @@
 # Game and emulator profiles
 
-Generated from the actual 0.7.127 catalog. `tested` records reported profile tests;
+Generated from the actual 0.7.128 catalog. `tested` records reported profile tests;
 it does not certify every game version, mod or network. Install games separately.
 
 Longbow 2 shared-cockpit play is locally tested with GNH TCP+UDP routing,
 low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
-**Patch** action with the supported 2.09F files. See [0.7.127 notes](LONGBOW2_0.7.127_SL.md).
+**Patch** action with the supported 2.09F files. See [0.7.128 pause notes](LONGBOW2_0.7.128_SL.md) and [Patch instructions](LONGBOW2_0.7.127_SL.md).
 
 | Profile | Name | Protocol | Ports | Status | Guide |
 | --- | --- | --- | --- | --- | --- |

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.128 — Longbow 2 UDP peer lifetime during pauses
+
+- Keep Longbow 2's established HOST-side UDP 26210 peer socket for the room
+  lifetime. The shared 120-second idle cleanup could otherwise lose the
+  endpoint remembered by the game and prevent JOIN from resuming after pause.
+- Release the reservation on room stop/reset and preserve other profiles'
+  expiry rules. Add the peer's reserved endpoint to the HOST log.
+- Add actual-socket regressions for HOST-first resume at/after 120 seconds,
+  multiple players, ten-minute simulated inactivity, and socket cleanup. The
+  same tests fail when the old expiry rule is restored.
+- Retain the existing low-ping + TEST4 patch and TCP behavior. Live Windows
+  pause validation is required; see the 0.7.128 Longbow notes.
+
 ## 0.7.127 — Longbow 2 combined patch and cumulative game additions
 
 - Replace the Longbow 2 Patch low ping action with **Patch**: apply the existing

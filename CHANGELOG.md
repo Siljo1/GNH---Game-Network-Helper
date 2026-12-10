@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.129 — Stardew Valley native co-op
+
+- Add a separate Stardew Valley profile using UDP 24642, manual in-game hosting
+  and localhost Join LAN Game, with empty launch arguments and in-game hosting.
+- Add the supplied executable path, GOG/PCGamingWiki links, thumbnail and
+  passive UDP counters. Native paired captures establish the route; the
+  profile remains alpha until shared gameplay through GNH is tested.
+- Preserve the tested Longbow 2 patch and pause handling, and the CSS import fix.
+
 ## 0.7.128 — Longbow 2 UDP peer lifetime during pauses
 
 - Keep Longbow 2's established HOST-side UDP 26210 peer socket for the room

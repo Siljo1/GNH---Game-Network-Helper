@@ -1,7 +1,7 @@
 {
   "name": "GNH-Pcem-Helper",
   "private": true,
-  "version": "0.7.128",
+  "version": "0.7.129",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -33,11 +33,12 @@
     "check:prey": "node tools/check-prey-coop.cjs",
     "check:publication": "node tools/check-publication.cjs",
     "generate:notices": "node tools/generate-notices.cjs",
-    "check:ci": "npm run check:publication && npm run build && npm run check:games && npm run check:game-additions && npm run check:prey && npm run check:bomber-minecraft && npm run check:new-games && npm run check:profile-cleanup && npm run check:server-presets && npm run check:room-profile && npm run check:chat && npm run check:screenmirror && npm run check:relay-build && npm run check:four-games && npm run check:longbow2",
+    "check:ci": "npm run check:publication && npm run build && npm run check:games && npm run check:game-additions && npm run check:prey && npm run check:bomber-minecraft && npm run check:new-games && npm run check:profile-cleanup && npm run check:server-presets && npm run check:room-profile && npm run check:chat && npm run check:screenmirror && npm run check:relay-build && npm run check:four-games && npm run check:longbow2 && npm run check:stardew",
     "check:four-games": "node tools/check-four-games-121.cjs",
     "check:longbow2": "node tools/check-longbow2.cjs",
     "check:longbow2-timing": "node tools/check-longbow2-timing.cjs",
-    "check:longbow2-wan": "node tools/check-longbow2-wan.cjs"
+    "check:longbow2-wan": "node tools/check-longbow2-wan.cjs",
+    "check:stardew": "node tools/check-stardew.cjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",

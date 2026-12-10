@@ -34,6 +34,7 @@ impl UdpFlowDiagnostics {
             Vec::new()
         };
         let (profile, allowed): (&'static str, &[u16]) = match profile {
+            "stardew_valley" => ("stardew_valley", &[super::profiles::stardew_valley::PORT]),
             "longbow2" => ("longbow2", &[super::profiles::longbow2::PORT]),
             "penumbra_overture" => ("penumbra_overture", &[super::profiles::penumbra_overture::PORT]),
             "thief2_metal_age" => ("thief2_metal_age", &[super::profiles::thief2_metal_age::PORT]),

@@ -5,6 +5,7 @@ const directForum = "/forum/game-network-helper-gnh.6";
 const legacyForum = "/forum/games-web-lobby-and-servers.3";
 
 const directThreads: Record<string, string> = {
+  "stardew_valley": "/thread/guide-stardew-valley.920",
   "longbow2": "/thread/guide-jane-s-longbow-2.906",
   "gothic_coop": "/thread/guide-gothic.902",
   "gothic2_coop": "/thread/guide-gothic-ii.903",

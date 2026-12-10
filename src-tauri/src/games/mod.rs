@@ -28,6 +28,7 @@ pub mod overlapped_udp;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GameId {
+    StardewValley,
     Longbow2,
     PenumbraOverture,
     Thief2MetalAge,

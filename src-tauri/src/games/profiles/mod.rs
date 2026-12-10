@@ -1,4 +1,5 @@
 //! One module per non-IPXWrapper game profile.
+pub mod stardew_valley;
 pub mod longbow2;
 pub mod penumbra_overture;
 pub mod thief2_metal_age;
@@ -177,6 +178,7 @@ pub mod custom;
 
 pub fn resolve(profile: &str) -> Option<super::GameSpec> {
     match profile {
+        stardew_valley::PROFILE => Some(stardew_valley::SPEC),
         longbow2::PROFILE => Some(longbow2::SPEC),
         penumbra_overture::PROFILE => Some(penumbra_overture::SPEC),
         thief2_metal_age::PROFILE => Some(thief2_metal_age::SPEC),

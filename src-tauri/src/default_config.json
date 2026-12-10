@@ -298,7 +298,8 @@
     "thief2_metal_age": "D:\\Games\\Thief 2 - The Metal Age\\Thief2MP.exe",
     "gothic_coop": "D:\\Games\\Gothic\\system\\GothicMod.exe",
     "gothic2_coop": "D:\\Games\\Gothic 2 Gold\\system\\Gothic2.exe",
-    "longbow2": "D:\\Games\\Longbow2\\Longbow2x64.exe"
+    "longbow2": "D:\\Games\\Longbow2\\Longbow2x64.exe",
+    "stardew_valley": "D:\\Games\\Stardew Valley\\Stardew Valley.exe"
   },
   "direct_game_arguments": {
     "devilutionx": "",
@@ -658,7 +659,9 @@
     "gothic2_coop:host": "",
     "gothic2_coop:join": "",
     "longbow2:host": "",
-    "longbow2:join": ""
+    "longbow2:join": "",
+    "stardew_valley:host": "",
+    "stardew_valley:join": ""
   },
   "direct_game_auto_launch": {
     "hidden_dangerous:host": true,
@@ -712,7 +715,9 @@
     "gothic2_coop:host": true,
     "gothic2_coop:join": true,
     "longbow2:host": true,
-    "longbow2:join": true
+    "longbow2:join": true,
+    "stardew_valley:host": true,
+    "stardew_valley:join": true
   },
   "direct_game_ports": {
     "hidden_dangerous": "",
@@ -740,7 +745,8 @@
     "thief2_metal_age": "5198",
     "gothic_coop": "1234",
     "gothic2_coop": "1234",
-    "longbow2": "26210"
+    "longbow2": "26210",
+    "stardew_valley": "24642"
   },
   "direct_iso_images": {
     "dark_colony": "D:\\Games\\Dark_Colony\\DarkColony.iso",
@@ -827,7 +833,8 @@
     "thief2_metal_age": "",
     "gothic_coop": "",
     "gothic2_coop": "",
-    "longbow2": ""
+    "longbow2": "",
+    "stardew_valley": ""
   },
   "direct_server_arguments": {
     "devilutionx": "",
@@ -1052,7 +1059,8 @@
     "thief2_metal_age": "",
     "gothic_coop": "",
     "gothic2_coop": "",
-    "longbow2": ""
+    "longbow2": "",
+    "stardew_valley": ""
   },
   "direct_use_dedicated_server": {
     "devilutionx": false,
@@ -1292,7 +1300,9 @@
     "gothic2_coop:host": false,
     "gothic2_coop:join": false,
     "longbow2:host": false,
-    "longbow2:join": false
+    "longbow2:join": false,
+    "stardew_valley:host": false,
+    "stardew_valley:join": false
   },
   "direct_add_hosts_entries": {
     "nfs_underground": false,
@@ -1340,7 +1350,8 @@
     "thief2_metal_age": false,
     "gothic_coop": false,
     "gothic2_coop": false,
-    "longbow2": false
+    "longbow2": false,
+    "stardew_valley": false
   },
   "direct_upnp_enabled": {
     "devilutionx": false,
@@ -1563,7 +1574,8 @@
     "thief2_metal_age": false,
     "gothic_coop": false,
     "gothic2_coop": false,
-    "longbow2": false
+    "longbow2": false,
+    "stardew_valley": false
   },
   "direct_local_base_port": 2300,
   "direct_bind_ip": "127.0.0.1",

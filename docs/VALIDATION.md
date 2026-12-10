@@ -80,3 +80,24 @@ Končni Windows installer zgradi lokalno ali z GitHub workflowom
 actual-socket regression fails with the previous 120-second expiry rule and
 passes with the room-scoped reservation. See [the full checks and live-test
 instructions](LONGBOW2_0.7.128_SL.md). No new game binary patch is required.
+
+## 0.7.129 — Stardew Valley source preparation, 2026-12-10
+
+- Paired maintainer-supplied native HOST/JOIN captures show a HOST UDP 24642
+  socket and ephemeral JOIN UDP sockets. The native handshake and subsequent
+  traffic use that port; the separate local Galaxy connection is not tunneled.
+- Root `npm run check:ci` passed. The final forum mapping additionally passed
+  `check:stardew`, the 241-profile catalog/default audit and production build.
+- Both LOCAL and GITHUB frontends built successfully. Stardew role tests use
+  actual configuration and launch functions, including stale dedicated flags,
+  empty arguments, executable path, exact forum/store/wiki/thumbnail URLs.
+- All 115 native route/config tests passed, including the Stardew contract and
+  separate HOST/JOIN payload counters. All 19 Longbow transport/timing tests
+  and 19 Rust core tests passed; the proprietary-original-files test remains
+  intentionally ignored. Longbow patch data and profile bytes are unchanged.
+- The complete Windows x64 Rust source passed `cargo check` in an isolated
+  metadata-check project, using existing staged helpers and a validation-only
+  build script. This does not link an EXE or exercise the NSIS installer.
+- The supplied thumbnail URL returned HTTP 200 with image/webp content.
+- Stardew shared gameplay through GNH still needs a Windows HOST/JOIN test.
+  Its profile remains alpha, and no commercial game files are distributed.

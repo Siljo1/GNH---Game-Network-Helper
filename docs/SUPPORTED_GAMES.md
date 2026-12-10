@@ -1,6 +1,6 @@
 # Game and emulator profiles
 
-Generated from the actual 0.7.128 catalog. `tested` records reported profile tests;
+Generated from the actual 0.7.129 catalog. `tested` records reported profile tests;
 it does not certify every game version, mod or network. Install games separately.
 
 Longbow 2 shared-cockpit play is locally tested with GNH TCP+UDP routing,
@@ -204,6 +204,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | `star_wars_gb_clone_campaigns` | Star Wars: Galactic Battlegrounds: Clone Campaigns | directplay | 2300-2400 | alpha | [Help](https://www.siljo-planet.net/thread/guide-star-wars-galactic-battlegrounds-clone-campaigns.787) |
 | `starcraft_ipx` | StarCraft | ipxwrapper | profile-specific | tested | [Help](https://www.siljo-planet.net/forum/games-web-lobby-and-servers.3) |
 | `starcraft` | StarCraft / Brood War | udp | 6112 | alpha | [Help](https://www.siljo-planet.net/thread/guide-starcraft-brood-war.789) |
+| `stardew_valley` | Stardew Valley | udp | 24642 | alpha | [Help](https://www.siljo-planet.net/thread/guide-stardew-valley.920) |
 | `starcraft_brood_war_ipx` | StarCraft: Brood War | ipxwrapper | profile-specific | tested | [Help](https://www.siljo-planet.net/forum/games-web-lobby-and-servers.3) |
 | `tribes` | Starsiege: Tribes 1 / playt1 | udp | 28001 | tested | [Help](https://www.siljo-planet.net/thread/guide-starsiege-tribes.791) |
 | `tribes2` | Starsiege: Tribes 2 / playt2 | udp | 28000 | alpha | [Help](https://www.siljo-planet.net/thread/guide-starsiege-tribes-2.790) |

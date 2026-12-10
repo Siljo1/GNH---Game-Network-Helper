@@ -1,7 +1,7 @@
 {
   "name": "siljo-relay-host",
   "private": true,
-  "version": "0.7.128",
+  "version": "0.7.129",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -433,7 +433,8 @@ const defaultConfig: AppConfig = {
     "thief2_metal_age": "D:\\Games\\Thief 2 - The Metal Age\\Thief2MP.exe",
     "gothic_coop": "D:\\Games\\Gothic\\system\\GothicMod.exe",
     "gothic2_coop": "D:\\Games\\Gothic 2 Gold\\system\\Gothic2.exe",
-    "longbow2": "D:\\Games\\Longbow2\\Longbow2x64.exe"
+    "longbow2": "D:\\Games\\Longbow2\\Longbow2x64.exe",
+    "stardew_valley": "D:\\Games\\Stardew Valley\\Stardew Valley.exe"
   },
   "direct_game_arguments": {
     "devilutionx": "",
@@ -793,7 +794,9 @@ const defaultConfig: AppConfig = {
     "gothic2_coop:host": "",
     "gothic2_coop:join": "",
     "longbow2:host": "",
-    "longbow2:join": ""
+    "longbow2:join": "",
+    "stardew_valley:host": "",
+    "stardew_valley:join": ""
   },
   "direct_game_auto_launch": {
     "hidden_dangerous:host": true,
@@ -847,7 +850,9 @@ const defaultConfig: AppConfig = {
     "gothic2_coop:host": true,
     "gothic2_coop:join": true,
     "longbow2:host": true,
-    "longbow2:join": true
+    "longbow2:join": true,
+    "stardew_valley:host": true,
+    "stardew_valley:join": true
   },
   "direct_game_ports": {
     "hidden_dangerous": "",
@@ -875,7 +880,8 @@ const defaultConfig: AppConfig = {
     "thief2_metal_age": "5198",
     "gothic_coop": "1234",
     "gothic2_coop": "1234",
-    "longbow2": "26210"
+    "longbow2": "26210",
+    "stardew_valley": "24642"
   },
   "direct_iso_images": {
     "dark_colony": "D:\\Games\\Dark_Colony\\DarkColony.iso",
@@ -962,7 +968,8 @@ const defaultConfig: AppConfig = {
     "thief2_metal_age": "",
     "gothic_coop": "",
     "gothic2_coop": "",
-    "longbow2": ""
+    "longbow2": "",
+    "stardew_valley": ""
   },
   "direct_server_arguments": {
     "devilutionx": "",
@@ -1187,7 +1194,8 @@ const defaultConfig: AppConfig = {
     "thief2_metal_age": "",
     "gothic_coop": "",
     "gothic2_coop": "",
-    "longbow2": ""
+    "longbow2": "",
+    "stardew_valley": ""
   },
   "direct_use_dedicated_server": {
     "devilutionx": false,
@@ -1427,7 +1435,9 @@ const defaultConfig: AppConfig = {
     "gothic2_coop:host": false,
     "gothic2_coop:join": false,
     "longbow2:host": false,
-    "longbow2:join": false
+    "longbow2:join": false,
+    "stardew_valley:host": false,
+    "stardew_valley:join": false
   },
   "direct_add_hosts_entries": {
     "nfs_underground": false,
@@ -1475,7 +1485,8 @@ const defaultConfig: AppConfig = {
     "thief2_metal_age": false,
     "gothic_coop": false,
     "gothic2_coop": false,
-    "longbow2": false
+    "longbow2": false,
+    "stardew_valley": false
   },
   "direct_upnp_enabled": {
     "devilutionx": false,
@@ -1698,7 +1709,8 @@ const defaultConfig: AppConfig = {
     "thief2_metal_age": false,
     "gothic_coop": false,
     "gothic2_coop": false,
-    "longbow2": false
+    "longbow2": false,
+    "stardew_valley": false
   },
   "direct_local_base_port": 2300,
   "direct_bind_ip": "127.0.0.1",
@@ -1866,6 +1878,16 @@ function isRoadRashProfile(profileId: string): boolean {
 }
 
 const directProfiles: Record<string, DirectProfile> = {
+  stardew_valley: {
+    ...udp("Stardew Valley", "24642", "alpha"),
+    localBasePort: 24642, connectAddress: "127.0.0.1:24642", tunnelReady: true,
+    inGameHostOnly: true, roleSpecificGameArguments: true,
+    defaultHostGameArguments: "", defaultJoinGameArguments: "",
+    hostGameArgumentsHint: "HOST: leave arguments empty. In Stardew Valley choose Co-op > Host and create or load a farm. Enable Accept IP connections and provide a cabin for each joining player.",
+    joinGameArgumentsHint: "JOIN: leave arguments empty. Enter the GNH room code, then choose Co-op > Join LAN Game and enter 127.0.0.1. The default game port is UDP 24642.",
+    note: "Use matching game versions and compatible mods on both PCs. HOST: start the GNH room, then open a farm through Co-op > Host, enable Accept IP connections and have a free cabin for each farmhand. JOIN: enter the GNH room code, click Join, then use Co-op > Join LAN Game with 127.0.0.1 (default UDP port 24642). Keep the host farm and GNH running. Steam/GOG invitations use a separate connection. Native HOST/JOIN captures establish the UDP route; gameplay through GNH still needs a paired test.",
+  },
+
   longbow2: {
     ...mixed("Jane's Longbow 2", "26210"),
     support: "tested",
@@ -3563,6 +3585,7 @@ const upnpOffProfiles = new Set<string>([
 ]);
 
 const gameDescriptions: Record<string, string> = {
+  stardew_valley: "Build a farm in Pelican Town, grow crops, raise animals, explore the mines and share everyday life with friends in Stardew Valley native co-op.",
   longbow2: "Fly the AH-64D Apache Longbow and coordinate helicopter missions in Jane's Longbow 2. Longbow2x64 provides a modern Windows graphics and input runtime while retaining the original TCP/IP multiplayer.",
   penumbra_overture: "Explore a deserted mine, solve physical puzzles and survive its creatures. The Penumbra: Overture Co-op mod adds a shared campaign with a player-hosted world.",
   thief2_metal_age: "Sneak through the industrial city as Garrett, steal valuables and avoid guards. The NewDark Thief2MP build enables cooperative missions with matching game files on every PC.",
@@ -3869,7 +3892,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <div><p class="eyebrow">www.siljo-planet.net</p><h1>Game Network Helper</h1></div>
         </div>
         <p class="muted">
-          Game Network Helper multiplayer 0.7.128 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
+          Game Network Helper multiplayer 0.7.129 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
         </p>
       </div>
       <div class="hero-actions">
@@ -4119,7 +4142,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       <div class="card wide direct-game-card" id="directGameCard" hidden>
         <div class="row compact-row">
           <div>
-            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.128 · Direct IP / DirectPlay / Native</p>
+            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.129 · Direct IP / DirectPlay / Native</p>
             <h2 id="windowsGameTitle">Direct IP / DirectPlay / Native Windows games</h2>
           </div>
           <span class="mode-tag good" id="directRoleBadge">JOIN</span>
@@ -4167,7 +4190,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           </div>
           <div class="info-box">
             <strong>Current scope</strong>
-            <span>GNH 0.7.128 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
+            <span>GNH 0.7.129 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
           </div>
         </div>
 
@@ -4287,7 +4310,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <button id="checkUpdateBtn" class="secondary" type="button">Check now</button>
           <button id="installUpdateBtn" type="button" disabled>Download &amp; install</button>
         </div>
-        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.128 · Latest: not checked</p>
+        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.129 · Latest: not checked</p>
         <p class="hint small-note" id="updateNotes" hidden></p>
       </div>
 
@@ -4568,6 +4591,7 @@ const emulatorDescriptions: Record<string, string> = {
 };
 
 const pcGamingWikiUrls: Record<string, string> = {
+  stardew_valley: "https://www.pcgamingwiki.com/wiki/Stardew_Valley",
   longbow2: "https://www.pcgamingwiki.com/wiki/Jane%27s_Longbow_2",
   penumbra_overture: "https://www.pcgamingwiki.com/wiki/Penumbra:_Overture",
   thief2_metal_age: "https://www.pcgamingwiki.com/wiki/Thief_II:_The_Metal_Age",
@@ -4929,6 +4953,7 @@ function setServerListButton(profileId: string) {
 // Only link the classic release, or a current package that explicitly includes the
 // classic/original game. If that cannot be verified, keep the neutral Retail button.
 const directStoreLinks: Record<string, GameStoreLink> = {
+  stardew_valley: { label: "GOG", url: "https://www.gog.com/en/game/stardew_valley" },
   longbow2: retailStoreLink,
   penumbra_overture: {"label": "GOG", "url": "https://www.gog.com/en/game/the_penumbra_collection"},
   thief2_metal_age: {"label": "GOG", "url": "https://www.gog.com/en/game/thief_2_the_metal_age"},
@@ -5420,6 +5445,7 @@ async function installMissingDosboxProfiles(showResult = true) {
 const gameThumbBaseUrl = "https://www.siljo-planet.net/ab/public/assets/game_thumbs/gnh";
 
 const gameThumbAliases: Record<string, string> = {
+  stardew_valley: "Stardew_Valley",
   longbow2: "longbow2",
   penumbra_overture: "overture",
   thief2_metal_age: "thief2",
@@ -6765,7 +6791,7 @@ function resetFirewallUi(message = "Not checked for this profile.") {
 }
 
 function simpleDirectPlayerInstructions(profileId: string, profile: DirectProfile, dedicatedEnabled: boolean): string {
-  if (["longbow2", "prey_2017_coop", "penumbra_overture", "thief2_metal_age", "gothic_coop", "gothic2_coop"].includes(profileId)) return profile.note;
+  if (["stardew_valley", "longbow2", "prey_2017_coop", "penumbra_overture", "thief2_metal_age", "gothic_coop", "gothic2_coop"].includes(profileId)) return profile.note;
   if (["timeshift", "darkwood", "skyrim_together_reborn", "cultures2", "hidden_dangerous2"].includes(profileId)) return profile.note;
   if (profileId === "crysis") return "HOST: create a co-op campaign and share its co-op code. JOIN: enter the GNH room code, then Co-op game → Join a friend and enter the HOST co-op code. Keep GNH running on both PCs.";
   if (profileId === "terraria") {
@@ -7117,7 +7143,7 @@ function updateAppModeUi() {
   if (windowsGame) {
     el.windowsGameEyebrow.textContent = ipxwrapper
       ? "Windows legacy LAN · IPXWrapper"
-      : "GNH 0.7.128 · Direct IP / DirectPlay / Native";
+      : "GNH 0.7.129 · Direct IP / DirectPlay / Native";
     el.windowsGameTitle.textContent = ipxwrapper
       ? "Windows IPXWrapper games"
       : emulator ? "Emulator Multiplayer" : "Direct IP / DirectPlay / Native Windows games";
@@ -7316,7 +7342,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (errorMessage) {
     el.updateBadge.textContent = "Check failed";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = `Current: GNH 0.7.128 · Update check failed`;
+    el.updateStatusText.textContent = `Current: GNH 0.7.129 · Update check failed`;
     el.updateNotes.hidden = false;
     el.updateNotes.textContent = errorMessage;
     el.installUpdateBtn.disabled = true;
@@ -7326,7 +7352,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (!result) {
     el.updateBadge.textContent = "Not checked";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = "Current: GNH 0.7.128 · Latest: not checked";
+    el.updateStatusText.textContent = "Current: GNH 0.7.129 · Latest: not checked";
     el.updateNotes.hidden = true;
     el.updateNotes.textContent = "";
     el.installUpdateBtn.disabled = true;

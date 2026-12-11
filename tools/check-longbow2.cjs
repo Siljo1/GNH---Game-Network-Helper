@@ -1,7 +1,7 @@
 /* Exercise actual profile/launch code and the opt-in click handler. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {fixture,ui}=require('./check-game-additions.cjs');
-const root=path.resolve(__dirname,'..'),ts=require(path.join(root,'node_modules/typescript'));
+const root=path.resolve(__dirname,'..'),ts=require('./typescript-api.cjs');
 const source=fs.readFileSync(path.join(root,'src/main.ts'),'utf8');
 (async()=>{
  const p=ui.profiles.longbow2;assert.equal(p.name,"Jane's Longbow 2");assert.equal(p.support,'tested');assert.equal(p.protocol,'mixed');assert.equal(p.ports,'26210');assert.equal(p.inGameHostOnly,true);

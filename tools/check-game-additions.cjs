@@ -1,7 +1,7 @@
 /* Exercise actual launch/config functions: Anniversary must use both Road Rash hooks. */
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const assert = require('node:assert/strict');
-const root = path.resolve(__dirname, '..'), ts = require(path.join(root, 'node_modules/typescript'));
+const root = path.resolve(__dirname, '..'), ts = require('./typescript-api.cjs');
 const { loadUi } = require('./audit-game-catalog.cjs');
 const ui = loadUi(root);
 const captures = JSON.parse(fs.readFileSync(path.join(__dirname, 'tests/captured-native-ports.json'), 'utf8'));
@@ -52,6 +52,10 @@ function fixture(id) {
     normalizeJoinCode:autoJoinContext.exports.normalizeJoinCode,
     el, config: clone(ui.defaultConfig), directProfiles: clone(ui.profiles), defaultConfig: clone(ui.defaultConfig),
     relayCatalogLoaded: false, relayCatalog: { nodes: {} }, chatOverlayProfiles: new Set(), upnpOffProfiles: new Set(),
+    // TypeScript 6 emits strict JS; mirror the app's declared profile state.
+    lastDirectProfile: ui.defaultConfig.direct_profile,
+    lastDirectIpProfile: ui.defaultConfig.direct_profile,
+    lastIpxWrapperProfile: Object.keys(ui.profiles).find(key => ui.profiles[key].protocol === 'ipxwrapper'),
     lastDirectRole: 'host', matchedDirectRoom: null, detectedDedicatedHost: null, dosboxProfiles: [], Promise, console,
     isWindowsGameMode: () => true, activeAppMode: () => 'direct_game',
     normalizeSpecialProfileArguments() {}, profileUsesDedicatedToggle: () => true,

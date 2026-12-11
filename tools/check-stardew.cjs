@@ -6,7 +6,7 @@ const executable = String.raw`D:\Games\Stardew Valley\Stardew Valley.exe`;
 
 (async () => {
   const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-  const ts = require('typescript');
+  const ts = require('./typescript-api.cjs');
   const forum = { exports: {} }; vm.createContext(forum);
   vm.runInContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../src/forum-help.ts'), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },

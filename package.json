@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node tools/remove-retired-files.cjs --fpc-only && tsc && vite build",
+    "build": "npm run check:typescript && node tools/remove-retired-files.cjs --fpc-only && tsc && vite build",
     "build:relay-host": "node tools/build-relay-host.cjs",
     "preview": "vite preview",
     "tauri": "tauri",
@@ -39,7 +39,8 @@
     "check:longbow2-timing": "node tools/check-longbow2-timing.cjs",
     "check:longbow2-wan": "node tools/check-longbow2-wan.cjs",
     "check:stardew": "node tools/check-stardew.cjs",
-    "check:survival": "node tools/check-survival-130.cjs"
+    "check:survival": "node tools/check-survival-130.cjs",
+    "check:typescript": "node tools/check-typescript-toolchain.cjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",
@@ -47,9 +48,10 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.11.4",
-    "typescript": "~5.6.2",
+    "typescript": "7.0.2",
     "vite": "^6.0.0",
-    "jsdom": "26.1.0"
+    "jsdom": "26.1.0",
+    "@typescript/typescript6": "6.0.2"
   },
   "allowScripts": {
     "esbuild@0.25.12": true

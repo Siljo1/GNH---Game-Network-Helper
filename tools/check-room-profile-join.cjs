@@ -1,6 +1,6 @@
 /* Actual catalog + actual Join functions; Windows/Tauri/game calls are mocked. */
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),ts=require(path.join(root,'node_modules/typescript'));
+const root=path.resolve(__dirname,'..'),ts=require('./typescript-api.cjs');
 const {loadUi}=require('./audit-game-catalog.cjs');
 const ui=loadUi(root), windows=Object.entries(ui.profiles).map(([key,g])=>({key,name:g.name,protocol:g.protocol,ipxKey:g.ipxLobbyKey}));
 const dosSource=fs.readFileSync(path.join(root,'src-tauri/src/dosbox_profiles.rs'),'utf8');

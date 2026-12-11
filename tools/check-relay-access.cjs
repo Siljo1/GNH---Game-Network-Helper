@@ -1,7 +1,7 @@
 /* Exercise the real GNH panel and standalone Relay Host without a website. */
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const assert = require('node:assert/strict');
-const {JSDOM} = require('jsdom'), ts = require('../node_modules/typescript');
+const {JSDOM} = require('jsdom'), ts = require('./typescript-api.cjs');
 const root = path.resolve(__dirname, '..');
 const idle = () => new Promise(resolve => setImmediate(resolve));
 function load(dom, relative, invoke) {

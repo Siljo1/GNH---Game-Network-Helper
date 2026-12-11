@@ -1,7 +1,7 @@
 /* Test real catalog, saved role settings, launches and the scoped loader link. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {fixture,ui}=require('./check-game-additions.cjs');
-const ts=require('typescript');
+const ts=require('./typescript-api.cjs');
 const cases=[
  ['subnautica_nitrox','Subnautica',String.raw`D:\Games\Subnautica\Subnautica_Nitrox\Nitrox.Launcher.exe`,11000,'Subnautica','264710/Subnautica','Subnautica','https://github.com/SubnauticaNitrox/Nitrox'],
  ['the_long_dark','The Long Dark',String.raw`D:\Games\TheLongDark\tld.exe`,37855,'TheLongDark','305620/The_Long_Dark','The_Long_Dark','https://github.com/RED1cat/SkyCoopInstaller'],

@@ -1,7 +1,7 @@
 /* Load the real catalog without constructing a WebView or executing native code. */
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
 function loadUi(root = path.resolve(__dirname, '..')) {
-  const ts = require(path.join(root, 'node_modules/typescript'));
+  const ts = require('./typescript-api.cjs');
   const source = fs.readFileSync(path.join(root, 'src/main.ts'), 'utf8');
   const parsed = ts.createSourceFile('main.ts', source, ts.ScriptTarget.Latest, true);
   const statements = [];
@@ -59,7 +59,7 @@ if (require.main === module) {
       }
     }
   }
-  const ts = require(path.join(root, 'node_modules/typescript'));
+  const ts = require('./typescript-api.cjs');
   const forumContext = { exports: {} };
   vm.createContext(forumContext);
   vm.runInContext(ts.transpileModule(fs.readFileSync(path.join(root, 'src/forum-help.ts'), 'utf8'), {

@@ -1,6 +1,6 @@
 /* Actual preset editor: game isolation, persisted selection, editing and failed writes. */
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {JSDOM}=require('jsdom'),ts=require('../node_modules/typescript');
+const {JSDOM}=require('jsdom'),ts=require('./typescript-api.cjs');
 (async()=>{
  const dom=new JSDOM('<div class="program-args-block"><label for="args">Server launch arguments</label><input id="args"></div><select id="game"><option value="quake2">Quake 2</option><option value="quake">Quake</option></select>',{runScripts:'outside-only'}),w=dom.window;
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};

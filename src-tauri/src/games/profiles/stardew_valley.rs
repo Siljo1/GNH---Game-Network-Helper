@@ -1,7 +1,7 @@
 //! Stardew Valley native LAN/IP co-op: Lidgren UDP on the HOST's port 24642.
 //! Supplied native captures show ephemeral JOIN sockets, so the helper can use
 //! the default server port on JOIN without modifying the game or its saves.
-//! Native captures establish the route; shared gameplay through GNH is pending.
+//! Paired GNH 0.7.129 counters and maintainer-confirmed shared gameplay validate the route.
 use crate::games::{GameId, GamePolicy, GameSpec};
 
 pub const PROFILE: &str = "stardew_valley";

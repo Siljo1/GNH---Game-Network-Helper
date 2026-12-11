@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.130 — Subnautica Nitrox and The Long Dark Sky Co-op
+
+- Add separate native-IP UDP profiles for Subnautica Nitrox (11000) and
+  The Long Dark Sky Co-op Reborn (37855), with supplied launcher/game paths,
+  Steam/wiki/mod links, thumbnails, role instructions and UDP flow counters.
+- Add the MelonLoader dependency link only for The Long Dark.
+- Add the direct Subnautica and The Long Dark forum guides; correct the LOCAL
+  installer configuration to match the local build pipeline.
+- Mark Stardew Valley tested after paired 0.7.129 counters and maintainer-
+  confirmed shared gameplay. Preserve the existing Longbow patch and pause fix.
+- Both new games remain alpha until paired gameplay through GNH is verified.
+
 ## 0.7.129 — Stardew Valley native co-op
 
 - Add a separate Stardew Valley profile using UDP 24642, manual in-game hosting

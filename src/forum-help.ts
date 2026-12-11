@@ -5,6 +5,8 @@ const directForum = "/forum/game-network-helper-gnh.6";
 const legacyForum = "/forum/games-web-lobby-and-servers.3";
 
 const directThreads: Record<string, string> = {
+  "subnautica_nitrox": "/thread/guide-subnautica.934",
+  "the_long_dark": "/thread/guide-the-long-dark.935",
   "stardew_valley": "/thread/guide-stardew-valley.920",
   "longbow2": "/thread/guide-jane-s-longbow-2.906",
   "gothic_coop": "/thread/guide-gothic.902",

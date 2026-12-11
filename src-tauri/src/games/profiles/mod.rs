@@ -1,4 +1,6 @@
 //! One module per non-IPXWrapper game profile.
+pub mod subnautica_nitrox;
+pub mod the_long_dark;
 pub mod stardew_valley;
 pub mod longbow2;
 pub mod penumbra_overture;
@@ -178,6 +180,8 @@ pub mod custom;
 
 pub fn resolve(profile: &str) -> Option<super::GameSpec> {
     match profile {
+        subnautica_nitrox::PROFILE => Some(subnautica_nitrox::SPEC),
+        the_long_dark::PROFILE => Some(the_long_dark::SPEC),
         stardew_valley::PROFILE => Some(stardew_valley::SPEC),
         longbow2::PROFILE => Some(longbow2::SPEC),
         penumbra_overture::PROFILE => Some(penumbra_overture::SPEC),

@@ -25,8 +25,8 @@ Gostitelj igra v običajnem odjemalcu; profil nima namenskega strežnika.
 ## Preverjanje
 
 Izvorna zajema HOST/JOIN z dne 10. 12. 2026 pokažeta domači UDP promet na
-vratih 24642. To je podlaga za profil, ne dokaz igranja prek GNH. Profil ima
-za zdaj status **alpha**.
+vratih 24642. Igranje prek GNH 0.7.129 je nato potrdil vzdrževalec na PC1/PC3, z natančno
+ujemajočimi se števci v obe smeri. Profil ima status **tested**.
 
 Po priključitvi in vsaj minuti skupnega igranja shrani log GNH na obeh PC-jih.
 Poišči `GNH UDP FLOW [stardew_valley HOST/JOIN port=24642]` in

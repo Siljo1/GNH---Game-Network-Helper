@@ -299,7 +299,9 @@
     "gothic_coop": "D:\\Games\\Gothic\\system\\GothicMod.exe",
     "gothic2_coop": "D:\\Games\\Gothic 2 Gold\\system\\Gothic2.exe",
     "longbow2": "D:\\Games\\Longbow2\\Longbow2x64.exe",
-    "stardew_valley": "D:\\Games\\Stardew Valley\\Stardew Valley.exe"
+    "stardew_valley": "D:\\Games\\Stardew Valley\\Stardew Valley.exe",
+    "subnautica_nitrox": "D:\\Games\\Subnautica\\Subnautica_Nitrox\\Nitrox.Launcher.exe",
+    "the_long_dark": "D:\\Games\\TheLongDark\\tld.exe"
   },
   "direct_game_arguments": {
     "devilutionx": "",
@@ -661,7 +663,11 @@
     "longbow2:host": "",
     "longbow2:join": "",
     "stardew_valley:host": "",
-    "stardew_valley:join": ""
+    "stardew_valley:join": "",
+    "subnautica_nitrox:host": "",
+    "subnautica_nitrox:join": "",
+    "the_long_dark:host": "",
+    "the_long_dark:join": ""
   },
   "direct_game_auto_launch": {
     "hidden_dangerous:host": true,
@@ -717,7 +723,11 @@
     "longbow2:host": true,
     "longbow2:join": true,
     "stardew_valley:host": true,
-    "stardew_valley:join": true
+    "stardew_valley:join": true,
+    "subnautica_nitrox:host": true,
+    "subnautica_nitrox:join": true,
+    "the_long_dark:host": true,
+    "the_long_dark:join": true
   },
   "direct_game_ports": {
     "hidden_dangerous": "",
@@ -746,7 +756,9 @@
     "gothic_coop": "1234",
     "gothic2_coop": "1234",
     "longbow2": "26210",
-    "stardew_valley": "24642"
+    "stardew_valley": "24642",
+    "subnautica_nitrox": "11000",
+    "the_long_dark": "37855"
   },
   "direct_iso_images": {
     "dark_colony": "D:\\Games\\Dark_Colony\\DarkColony.iso",
@@ -834,7 +846,9 @@
     "gothic_coop": "",
     "gothic2_coop": "",
     "longbow2": "",
-    "stardew_valley": ""
+    "stardew_valley": "",
+    "subnautica_nitrox": "",
+    "the_long_dark": ""
   },
   "direct_server_arguments": {
     "devilutionx": "",
@@ -1060,7 +1074,9 @@
     "gothic_coop": "",
     "gothic2_coop": "",
     "longbow2": "",
-    "stardew_valley": ""
+    "stardew_valley": "",
+    "subnautica_nitrox": "",
+    "the_long_dark": ""
   },
   "direct_use_dedicated_server": {
     "devilutionx": false,
@@ -1302,7 +1318,11 @@
     "longbow2:host": false,
     "longbow2:join": false,
     "stardew_valley:host": false,
-    "stardew_valley:join": false
+    "stardew_valley:join": false,
+    "subnautica_nitrox:host": false,
+    "subnautica_nitrox:join": false,
+    "the_long_dark:host": false,
+    "the_long_dark:join": false
   },
   "direct_add_hosts_entries": {
     "nfs_underground": false,
@@ -1351,7 +1371,9 @@
     "gothic_coop": false,
     "gothic2_coop": false,
     "longbow2": false,
-    "stardew_valley": false
+    "stardew_valley": false,
+    "subnautica_nitrox": false,
+    "the_long_dark": false
   },
   "direct_upnp_enabled": {
     "devilutionx": false,
@@ -1575,7 +1597,9 @@
     "gothic_coop": false,
     "gothic2_coop": false,
     "longbow2": false,
-    "stardew_valley": false
+    "stardew_valley": false,
+    "subnautica_nitrox": false,
+    "the_long_dark": false
   },
   "direct_local_base_port": 2300,
   "direct_bind_ip": "127.0.0.1",

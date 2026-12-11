@@ -14,7 +14,7 @@ const executable = String.raw`D:\Games\Stardew Valley\Stardew Valley.exe`;
   assert.equal(forum.exports.forumHelpUrl('direct_game', id), 'https://www.siljo-planet.net/thread/guide-stardew-valley.920');
   const profile = ui.profiles[id];
   assert.equal(profile.name, 'Stardew Valley');
-  assert.equal(profile.support, 'alpha', 'Native captures alone do not confirm GNH gameplay');
+  assert.equal(profile.support, 'tested', 'Maintainer-confirmed shared play and paired 0.7.129 counters');
   assert.equal(profile.protocol, 'udp');
   assert.equal(profile.ports, '24642');
   assert.equal(ui.defaultConfig.direct_game_executables[id], executable);

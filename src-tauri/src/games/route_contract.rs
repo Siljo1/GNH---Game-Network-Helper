@@ -6,6 +6,8 @@ use super::GameId;
 
 pub fn validate(id: GameId, protocol: &str, local_base: u16, native_ports: &[u16]) -> Result<(), String> {
     let (name, expected, base, required): (&str, &str, Option<u16>, &[u16]) = match id {
+        GameId::SubnauticaNitrox => ("Subnautica", "udp", Some(super::profiles::subnautica_nitrox::LOCAL_BASE_PORT), &[super::profiles::subnautica_nitrox::PORT]),
+        GameId::TheLongDarkSkyCoop => ("The Long Dark", "udp", Some(super::profiles::the_long_dark::LOCAL_BASE_PORT), &[super::profiles::the_long_dark::PORT]),
         GameId::StardewValley => ("Stardew Valley", "udp", Some(super::profiles::stardew_valley::LOCAL_BASE_PORT), &[super::profiles::stardew_valley::PORT]),
         GameId::Longbow2 => ("Jane's Longbow 2", "mixed", Some(super::profiles::longbow2::LOCAL_BASE_PORT), &[super::profiles::longbow2::PORT]),
         GameId::PenumbraOverture => ("Penumbra: Overture", "udp", Some(super::profiles::penumbra_overture::LOCAL_BASE_PORT), &[super::profiles::penumbra_overture::PORT]),
@@ -89,6 +91,8 @@ mod tests {
     #[test]
     fn every_session_requires_the_right_transport_and_all_native_channels() {
         let cases: &[(GameId,&str,u16,&[u16])] = &[
+            (GameId::SubnauticaNitrox,"udp",11000,&[11000]),
+            (GameId::TheLongDarkSkyCoop,"udp",37855,&[37855]),
             (GameId::StardewValley,"udp",24642,&[24642]),
             (GameId::Longbow2,"mixed",40000,&[26210]),
             (GameId::Prey2017Coop,"udp",40000,&[27015]),

@@ -28,6 +28,8 @@ pub mod overlapped_udp;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GameId {
+    SubnauticaNitrox,
+    TheLongDarkSkyCoop,
     StardewValley,
     Longbow2,
     PenumbraOverture,

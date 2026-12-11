@@ -101,3 +101,47 @@ instructions](LONGBOW2_0.7.128_SL.md). No new game binary patch is required.
 - The supplied thumbnail URL returned HTTP 200 with image/webp content.
 - Stardew shared gameplay through GNH still needs a Windows HOST/JOIN test.
   Its profile remains alpha, and no commercial game files are distributed.
+
+## 0.7.130 — two survival co-op profiles, 2026-12-11
+
+- Four maintainer-supplied native packet captures were inspected. The first
+  Subnautica archive is labelled JOIN but contains the Nitrox server process
+  and UDP 11000 listener. The other PC connects from an ephemeral UDP socket.
+- Sky Co-op Reborn source (`Server.c_DefaultPort` and `Client.m_ConnectPort`)
+  and both native captures agree on UDP 37855. The client starts its NetManager
+  on an ephemeral port. The mod's manual IP parser accepts `address:port`.
+  Separate LAN/platform traffic is not used as the game's route contract.
+- Sky Co-op VoicePort is disabled upstream by default. An optional explicitly
+  configured voice port keeps its native number through this profile's exact
+  UDP mapping; voice was absent from the capture and has not been play-tested.
+- Full `npm run check:ci` passed with 243 catalog profiles and both new game
+  tests. LOCAL frontend build and survival/Stardew tests also passed.
+- All 117 native route/config tests passed, including profile separation,
+  stale-protocol/base rejection, per-role UDP payload counters and optional
+  Sky Co-op voice-port policy. Nineteen Rust core tests passed; the proprietary
+  original-game-file test remains intentionally ignored.
+- Complete Windows x64 Rust code passed `cargo check` in a private metadata-
+  check project with existing staged helpers and a validation-only build
+  script. No Windows EXE or NSIS installer was linked or run here.
+- Both supplied thumbnail URLs returned HTTP 200 / image/webp. The MelonLoader
+  link is visible only for The Long Dark in Windows game mode and its click
+  handler rejects other profiles/modes. Existing Prey footer tests still pass.
+- Longbow patch data and profile bytes remain unchanged. Stardew Valley is
+  marked tested after the maintainer's PC1/PC3 shared-play confirmation and
+  matching 0.7.129 counters in both directions. Both new games remain alpha.
+
+Primary references: [Nitrox server guide](https://nitrox.rux.gg/wiki/article/run-and-host-nitrox-subnautica-server),
+[Nitrox join guide](https://nitrox.rux.gg/wiki/article/join-nitrox-subnautica-server),
+[Sky Co-op Reborn source](https://github.com/Filigrani/SkyCoop/tree/Reborn).
+
+## 0.7.130 — LOCAL installer correction (v2)
+
+The first LOCAL archive accidentally included the public installer configuration
+requiring LICENSE/PRIVACY/THIRD_PARTY/generated notices that the older local
+build pipeline does not stage. The LOCAL v2 restores the previous local resource
+map and local installer settings, with only the application version updated.
+Every configured local resource path exists. The GITHUB configuration retains
+its public license/notice resources and notice-generation build pipeline.
+Both variants include direct forum guides for Subnautica (.934) and The Long
+Dark (.935); the actual Help/Forum resolver was checked for both profiles.
+The Windows installer still needs to be rebuilt on the maintainer's machine.

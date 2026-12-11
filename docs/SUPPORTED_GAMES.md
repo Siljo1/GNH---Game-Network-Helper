@@ -1,6 +1,6 @@
 # Game and emulator profiles
 
-Generated from the actual 0.7.129 catalog. `tested` records reported profile tests;
+Generated from the actual 0.7.130 catalog. `tested` records reported profile tests;
 it does not certify every game version, mod or network. Install games separately.
 
 Longbow 2 shared-cockpit play is locally tested with GNH TCP+UDP routing,
@@ -204,7 +204,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | `star_wars_gb_clone_campaigns` | Star Wars: Galactic Battlegrounds: Clone Campaigns | directplay | 2300-2400 | alpha | [Help](https://www.siljo-planet.net/thread/guide-star-wars-galactic-battlegrounds-clone-campaigns.787) |
 | `starcraft_ipx` | StarCraft | ipxwrapper | profile-specific | tested | [Help](https://www.siljo-planet.net/forum/games-web-lobby-and-servers.3) |
 | `starcraft` | StarCraft / Brood War | udp | 6112 | alpha | [Help](https://www.siljo-planet.net/thread/guide-starcraft-brood-war.789) |
-| `stardew_valley` | Stardew Valley | udp | 24642 | alpha | [Help](https://www.siljo-planet.net/thread/guide-stardew-valley.920) |
+| `stardew_valley` | Stardew Valley | udp | 24642 | tested | [Help](https://www.siljo-planet.net/thread/guide-stardew-valley.920) |
 | `starcraft_brood_war_ipx` | StarCraft: Brood War | ipxwrapper | profile-specific | tested | [Help](https://www.siljo-planet.net/forum/games-web-lobby-and-servers.3) |
 | `tribes` | Starsiege: Tribes 1 / playt1 | udp | 28001 | tested | [Help](https://www.siljo-planet.net/thread/guide-starsiege-tribes.791) |
 | `tribes2` | Starsiege: Tribes 2 / playt2 | udp | 28000 | alpha | [Help](https://www.siljo-planet.net/thread/guide-starsiege-tribes-2.790) |
@@ -212,6 +212,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | `stronghold_crusader_extreme_ipx` | Stronghold Crusader Extreme HD | ipxwrapper | profile-specific | tested | [Help](https://www.siljo-planet.net/forum/games-web-lobby-and-servers.3) |
 | `stronghold_crusader_ipx` | Stronghold Crusader HD | ipxwrapper | profile-specific | tested | [Help](https://www.siljo-planet.net/forum/games-web-lobby-and-servers.3) |
 | `stunt_rally` | Stunt Rally | udp | 4243 | tested | [Help](https://www.siljo-planet.net/thread/guide-stunt-rally.899) |
+| `subnautica_nitrox` | Subnautica | udp | 11000 | alpha | [Help](https://www.siljo-planet.net/thread/guide-subnautica.934) |
 | `sm64coopdx` | Super Mario 64 | udp | 7777 | tested | [Help](https://www.siljo-planet.net/thread/guide-super-mario-64.815) |
 | `swat3` | SWAT 3: Tactical Game of the Year | mixed | 16638,16639,16640 | tested | [Help](https://www.siljo-planet.net/thread/guide-swat-3-tactical-game-of-the-year.793) |
 | `swat4_stetchkov_syndicate` | SWAT 4: The Stetchkov Syndicate | udp | 10480-10483 | alpha | [Help](https://www.siljo-planet.net/thread/guide-swat-4-the-stetchkov-syndicate.794) |
@@ -220,6 +221,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | `test_drive5` | Test Drive 5 | ipxwrapper | profile-specific | tested | [Help](https://www.siljo-planet.net/forum/games-web-lobby-and-servers.3) |
 | `morrowind_tes3mp` | The Elder Scrolls III: Morrowind / TES3MP | udp | 25565 | tested | [Help](https://www.siljo-planet.net/thread/guide-the-elder-scrolls-iii-morrowind.816) |
 | `skyrim_together_reborn` | The Elder Scrolls V: Skyrim Special Edition | udp | 10578 | alpha | [Help](https://www.siljo-planet.net/thread/guide-skyrim-special-edition.890) |
+| `the_long_dark` | The Long Dark | udp | 37855 | alpha | [Help](https://www.siljo-planet.net/thread/guide-the-long-dark.935) |
 | `settlers2_rttr` | The Settlers II: Return to the Roots | tcp | 3665 | alpha | [Help](https://www.siljo-planet.net/thread/guide-the-settlers-ii-return-to-the-roots.795) |
 | `settlers3` | The Settlers III | directplay | 2300-2400 | alpha | [Help](https://www.siljo-planet.net/thread/guide-the-settlers-iii.796) |
 | `settlers3_ipx` | The Settlers III: Ultimate Collection | ipxwrapper | profile-specific | tested | [Help](https://www.siljo-planet.net/forum/games-web-lobby-and-servers.3) |

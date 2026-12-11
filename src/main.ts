@@ -434,7 +434,9 @@ const defaultConfig: AppConfig = {
     "gothic_coop": "D:\\Games\\Gothic\\system\\GothicMod.exe",
     "gothic2_coop": "D:\\Games\\Gothic 2 Gold\\system\\Gothic2.exe",
     "longbow2": "D:\\Games\\Longbow2\\Longbow2x64.exe",
-    "stardew_valley": "D:\\Games\\Stardew Valley\\Stardew Valley.exe"
+    "stardew_valley": "D:\\Games\\Stardew Valley\\Stardew Valley.exe",
+    "subnautica_nitrox": "D:\\Games\\Subnautica\\Subnautica_Nitrox\\Nitrox.Launcher.exe",
+    "the_long_dark": "D:\\Games\\TheLongDark\\tld.exe"
   },
   "direct_game_arguments": {
     "devilutionx": "",
@@ -796,7 +798,11 @@ const defaultConfig: AppConfig = {
     "longbow2:host": "",
     "longbow2:join": "",
     "stardew_valley:host": "",
-    "stardew_valley:join": ""
+    "stardew_valley:join": "",
+    "subnautica_nitrox:host": "",
+    "subnautica_nitrox:join": "",
+    "the_long_dark:host": "",
+    "the_long_dark:join": ""
   },
   "direct_game_auto_launch": {
     "hidden_dangerous:host": true,
@@ -852,7 +858,11 @@ const defaultConfig: AppConfig = {
     "longbow2:host": true,
     "longbow2:join": true,
     "stardew_valley:host": true,
-    "stardew_valley:join": true
+    "stardew_valley:join": true,
+    "subnautica_nitrox:host": true,
+    "subnautica_nitrox:join": true,
+    "the_long_dark:host": true,
+    "the_long_dark:join": true
   },
   "direct_game_ports": {
     "hidden_dangerous": "",
@@ -881,7 +891,9 @@ const defaultConfig: AppConfig = {
     "gothic_coop": "1234",
     "gothic2_coop": "1234",
     "longbow2": "26210",
-    "stardew_valley": "24642"
+    "stardew_valley": "24642",
+    "subnautica_nitrox": "11000",
+    "the_long_dark": "37855"
   },
   "direct_iso_images": {
     "dark_colony": "D:\\Games\\Dark_Colony\\DarkColony.iso",
@@ -969,7 +981,9 @@ const defaultConfig: AppConfig = {
     "gothic_coop": "",
     "gothic2_coop": "",
     "longbow2": "",
-    "stardew_valley": ""
+    "stardew_valley": "",
+    "subnautica_nitrox": "",
+    "the_long_dark": ""
   },
   "direct_server_arguments": {
     "devilutionx": "",
@@ -1195,7 +1209,9 @@ const defaultConfig: AppConfig = {
     "gothic_coop": "",
     "gothic2_coop": "",
     "longbow2": "",
-    "stardew_valley": ""
+    "stardew_valley": "",
+    "subnautica_nitrox": "",
+    "the_long_dark": ""
   },
   "direct_use_dedicated_server": {
     "devilutionx": false,
@@ -1437,7 +1453,11 @@ const defaultConfig: AppConfig = {
     "longbow2:host": false,
     "longbow2:join": false,
     "stardew_valley:host": false,
-    "stardew_valley:join": false
+    "stardew_valley:join": false,
+    "subnautica_nitrox:host": false,
+    "subnautica_nitrox:join": false,
+    "the_long_dark:host": false,
+    "the_long_dark:join": false
   },
   "direct_add_hosts_entries": {
     "nfs_underground": false,
@@ -1486,7 +1506,9 @@ const defaultConfig: AppConfig = {
     "gothic_coop": false,
     "gothic2_coop": false,
     "longbow2": false,
-    "stardew_valley": false
+    "stardew_valley": false,
+    "subnautica_nitrox": false,
+    "the_long_dark": false
   },
   "direct_upnp_enabled": {
     "devilutionx": false,
@@ -1710,7 +1732,9 @@ const defaultConfig: AppConfig = {
     "gothic_coop": false,
     "gothic2_coop": false,
     "longbow2": false,
-    "stardew_valley": false
+    "stardew_valley": false,
+    "subnautica_nitrox": false,
+    "the_long_dark": false
   },
   "direct_local_base_port": 2300,
   "direct_bind_ip": "127.0.0.1",
@@ -1878,14 +1902,34 @@ function isRoadRashProfile(profileId: string): boolean {
 }
 
 const directProfiles: Record<string, DirectProfile> = {
+  subnautica_nitrox: {
+    ...udp("Subnautica", "11000", "alpha"),
+    localBasePort: 11000, connectAddress: "127.0.0.1:11000", tunnelReady: true,
+    inGameHostOnly: true, roleSpecificGameArguments: true,
+    defaultHostGameArguments: "", defaultJoinGameArguments: "",
+    hostGameArgumentsHint: "HOST: leave arguments empty. In Nitrox Launcher start a server/world, then launch Multiplayer and connect your own client to 127.0.0.1:11000. Keep the Nitrox server running.",
+    joinGameArgumentsHint: "JOIN: leave arguments empty. Launch Multiplayer through Nitrox, add a server with host 127.0.0.1 and port 11000, then connect. Use the same game and Nitrox builds as HOST.",
+    note: "Install matching Subnautica and Nitrox builds on both PCs and select Nitrox.Launcher.exe. HOST: start the GNH room, start the world/server in Nitrox Launcher, then launch Multiplayer and connect your own client to 127.0.0.1:11000. JOIN: enter the GNH room code, click Join, launch Multiplayer and add/connect to 127.0.0.1 on UDP 11000. Start the server only on HOST. GNH launches the selected launcher; it does not choose, create or overwrite Nitrox worlds. Leave arguments empty. Native captures establish the UDP route; shared gameplay through GNH still needs a paired test.",
+  },
+
+  the_long_dark: {
+    ...udp("The Long Dark", "37855", "alpha"),
+    localBasePort: 37855, connectAddress: "127.0.0.1:37855", tunnelReady: true,
+    inGameHostOnly: true, roleSpecificGameArguments: true,
+    defaultHostGameArguments: "", defaultJoinGameArguments: "",
+    hostGameArgumentsHint: "HOST: install matching Sky Co-op Reborn and its required MelonLoader build, leave arguments empty and create or load a multiplayer world through the mod menu. The native game server uses UDP 37855.",
+    joinGameArgumentsHint: "JOIN: enter the GNH room code, launch the modded game and use the Sky Co-op multiplayer Join address 127.0.0.1:37855. Use the same compatible game/mod versions on both PCs.",
+    note: "Install compatible The Long Dark, Sky Co-op Reborn and MelonLoader builds on both PCs. HOST: start the GNH room, then create or load the multiplayer world in the Sky Co-op menu. JOIN: enter the GNH room code, click Join and use the mod multiplayer Join option with 127.0.0.1:37855. UDP 37855 carries gameplay; native LAN discovery is separate from this manual IP join. Leave arguments empty. Sky Co-op voice is disabled by default; if HOST enables a VoicePort, add that same UDP port to this GNH profile on both PCs. GNH keeps saves, mod binaries and settings unchanged. Gameplay through GNH still needs a paired test.",
+  },
+
   stardew_valley: {
-    ...udp("Stardew Valley", "24642", "alpha"),
+    ...udp("Stardew Valley", "24642", "tested"),
     localBasePort: 24642, connectAddress: "127.0.0.1:24642", tunnelReady: true,
     inGameHostOnly: true, roleSpecificGameArguments: true,
     defaultHostGameArguments: "", defaultJoinGameArguments: "",
     hostGameArgumentsHint: "HOST: leave arguments empty. In Stardew Valley choose Co-op > Host and create or load a farm. Enable Accept IP connections and provide a cabin for each joining player.",
     joinGameArgumentsHint: "JOIN: leave arguments empty. Enter the GNH room code, then choose Co-op > Join LAN Game and enter 127.0.0.1. The default game port is UDP 24642.",
-    note: "Use matching game versions and compatible mods on both PCs. HOST: start the GNH room, then open a farm through Co-op > Host, enable Accept IP connections and have a free cabin for each farmhand. JOIN: enter the GNH room code, click Join, then use Co-op > Join LAN Game with 127.0.0.1 (default UDP port 24642). Keep the host farm and GNH running. Steam/GOG invitations use a separate connection. Native HOST/JOIN captures establish the UDP route; gameplay through GNH still needs a paired test.",
+    note: "Use matching game versions and compatible mods on both PCs. HOST: start the GNH room, then open a farm through Co-op > Host, enable Accept IP connections and have a free cabin for each farmhand. JOIN: enter the GNH room code, click Join, then use Co-op > Join LAN Game with 127.0.0.1 (default UDP port 24642). Keep the host farm and GNH running. Steam/GOG invitations use a separate connection. Two-PC shared gameplay through GNH is confirmed by the maintainer and matching HOST/JOIN UDP counters (0.7.129).",
   },
 
   longbow2: {
@@ -3585,6 +3629,8 @@ const upnpOffProfiles = new Set<string>([
 ]);
 
 const gameDescriptions: Record<string, string> = {
+  subnautica_nitrox: "Explore an alien ocean, gather resources, build underwater bases and survive together. Nitrox adds multiplayer with a player-hosted Subnautica server.",
+  the_long_dark: "Explore the frozen wilderness, manage warmth and supplies and survive harsh weather. Sky Co-op Reborn adds shared survival to The Long Dark through MelonLoader.",
   stardew_valley: "Build a farm in Pelican Town, grow crops, raise animals, explore the mines and share everyday life with friends in Stardew Valley native co-op.",
   longbow2: "Fly the AH-64D Apache Longbow and coordinate helicopter missions in Jane's Longbow 2. Longbow2x64 provides a modern Windows graphics and input runtime while retaining the original TCP/IP multiplayer.",
   penumbra_overture: "Explore a deserted mine, solve physical puzzles and survive its creatures. The Penumbra: Overture Co-op mod adds a shared campaign with a player-hosted world.",
@@ -3892,7 +3938,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <div><p class="eyebrow">www.siljo-planet.net</p><h1>Game Network Helper</h1></div>
         </div>
         <p class="muted">
-          Game Network Helper multiplayer 0.7.129 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
+          Game Network Helper multiplayer 0.7.130 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
         </p>
       </div>
       <div class="hero-actions">
@@ -4006,6 +4052,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <button id="pcGamingWikiBtn" class="secondary" type="button">PCGamingWiki ↗</button>
           <button id="engineModBtn" class="secondary" type="button" hidden>Engine / Mod ↗</button>
           <button id="chairloaderBtn" class="secondary" type="button" hidden>Chairloader ↗</button>
+          <button id="melonloaderBtn" class="secondary" type="button" hidden>MelonLoader ↗</button>
           <button id="storeBtn" class="secondary" type="button" disabled>Retail</button>
         </div>
       </div>
@@ -4142,7 +4189,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       <div class="card wide direct-game-card" id="directGameCard" hidden>
         <div class="row compact-row">
           <div>
-            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.129 · Direct IP / DirectPlay / Native</p>
+            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.130 · Direct IP / DirectPlay / Native</p>
             <h2 id="windowsGameTitle">Direct IP / DirectPlay / Native Windows games</h2>
           </div>
           <span class="mode-tag good" id="directRoleBadge">JOIN</span>
@@ -4190,7 +4237,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           </div>
           <div class="info-box">
             <strong>Current scope</strong>
-            <span>GNH 0.7.129 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
+            <span>GNH 0.7.130 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
           </div>
         </div>
 
@@ -4310,7 +4357,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <button id="checkUpdateBtn" class="secondary" type="button">Check now</button>
           <button id="installUpdateBtn" type="button" disabled>Download &amp; install</button>
         </div>
-        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.129 · Latest: not checked</p>
+        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.130 · Latest: not checked</p>
         <p class="hint small-note" id="updateNotes" hidden></p>
       </div>
 
@@ -4443,6 +4490,7 @@ const el = {
   ggc2PatchBtn: document.querySelector<HTMLButtonElement>("#ggc2PatchBtn")!,
   longbow2PatchBtn: document.querySelector<HTMLButtonElement>("#longbow2PatchBtn")!,
   chairloaderBtn: document.querySelector<HTMLButtonElement>("#chairloaderBtn")!,
+  melonloaderBtn: document.querySelector<HTMLButtonElement>("#melonloaderBtn")!,
   directProfile: document.querySelector<HTMLSelectElement>("#directProfile")!,
   chatOverlaySettings: document.querySelector<HTMLDivElement>("#chatOverlaySettings")!,
   chatOverlayEnabled: document.querySelector<HTMLInputElement>("#chatOverlayEnabled")!,
@@ -4591,6 +4639,8 @@ const emulatorDescriptions: Record<string, string> = {
 };
 
 const pcGamingWikiUrls: Record<string, string> = {
+  subnautica_nitrox: "https://www.pcgamingwiki.com/wiki/Subnautica",
+  the_long_dark: "https://www.pcgamingwiki.com/wiki/The_Long_Dark",
   stardew_valley: "https://www.pcgamingwiki.com/wiki/Stardew_Valley",
   longbow2: "https://www.pcgamingwiki.com/wiki/Jane%27s_Longbow_2",
   penumbra_overture: "https://www.pcgamingwiki.com/wiki/Penumbra:_Overture",
@@ -4864,6 +4914,8 @@ type GameStoreLink = { label: string; url: string };
 const retailStoreLink: GameStoreLink = { label: "Retail", url: "" };
 
 const directEngineModLinks: Record<string, GameStoreLink> = {
+  subnautica_nitrox: {"label": "Nitrox", "url": "https://github.com/SubnauticaNitrox/Nitrox"},
+  the_long_dark: {"label": "Sky Co-op", "url": "https://github.com/RED1cat/SkyCoopInstaller"},
   longbow2: {"label": "Longbow2x64", "url": "https://github.com/amalahama/Longbow2x64-Release"},
   penumbra_overture: {"label": "Co-op mod", "url": "https://github.com/QuasiInteractive/penumbra-overture-coop"},
   thief2_metal_age: {"label": "T2Fix / NewDark", "url": "https://github.com/Xanfre/T2Fix"},
@@ -4930,7 +4982,12 @@ const directEngineModLinks: Record<string, GameStoreLink> = {
   lego_racers_steponit: { label: "Step On It", url: "https://navigatorsharp.itch.io/steponit" },
 };
 
+function setMelonLoaderButton(profileId: string) {
+  el.melonloaderBtn.hidden = !isWindowsGameMode() || profileId !== "the_long_dark";
+}
+
 function setEngineModButton(link: GameStoreLink | null) {
+  setMelonLoaderButton("");
   el.ggc2PatchBtn.hidden = true;
   el.longbow2PatchBtn.hidden = true;
   el.chairloaderBtn.hidden = true;
@@ -4953,6 +5010,8 @@ function setServerListButton(profileId: string) {
 // Only link the classic release, or a current package that explicitly includes the
 // classic/original game. If that cannot be verified, keep the neutral Retail button.
 const directStoreLinks: Record<string, GameStoreLink> = {
+  subnautica_nitrox: {"label": "Steam", "url": "https://store.steampowered.com/app/264710/Subnautica/"},
+  the_long_dark: {"label": "Steam", "url": "https://store.steampowered.com/app/305620/The_Long_Dark/"},
   stardew_valley: { label: "GOG", url: "https://www.gog.com/en/game/stardew_valley" },
   longbow2: retailStoreLink,
   penumbra_overture: {"label": "GOG", "url": "https://www.gog.com/en/game/the_penumbra_collection"},
@@ -5445,6 +5504,8 @@ async function installMissingDosboxProfiles(showResult = true) {
 const gameThumbBaseUrl = "https://www.siljo-planet.net/ab/public/assets/game_thumbs/gnh";
 
 const gameThumbAliases: Record<string, string> = {
+  subnautica_nitrox: "Subnautica",
+  the_long_dark: "TheLongDark",
   stardew_valley: "Stardew_Valley",
   longbow2: "longbow2",
   penumbra_overture: "overture",
@@ -5668,6 +5729,7 @@ function refreshGameInfo() {
   el.ggc2PatchBtn.hidden = profileId !== "guns_gore_cannoli_2";
   el.longbow2PatchBtn.hidden = profileId !== "longbow2";
   el.chairloaderBtn.hidden = profileId !== "prey_2017_coop";
+  setMelonLoaderButton(profileId);
   void refreshGameVisual(profileId, profile);
 }
 
@@ -6791,7 +6853,7 @@ function resetFirewallUi(message = "Not checked for this profile.") {
 }
 
 function simpleDirectPlayerInstructions(profileId: string, profile: DirectProfile, dedicatedEnabled: boolean): string {
-  if (["stardew_valley", "longbow2", "prey_2017_coop", "penumbra_overture", "thief2_metal_age", "gothic_coop", "gothic2_coop"].includes(profileId)) return profile.note;
+  if (["subnautica_nitrox", "the_long_dark", "stardew_valley", "longbow2", "prey_2017_coop", "penumbra_overture", "thief2_metal_age", "gothic_coop", "gothic2_coop"].includes(profileId)) return profile.note;
   if (["timeshift", "darkwood", "skyrim_together_reborn", "cultures2", "hidden_dangerous2"].includes(profileId)) return profile.note;
   if (profileId === "crysis") return "HOST: create a co-op campaign and share its co-op code. JOIN: enter the GNH room code, then Co-op game → Join a friend and enter the HOST co-op code. Keep GNH running on both PCs.";
   if (profileId === "terraria") {
@@ -7143,7 +7205,7 @@ function updateAppModeUi() {
   if (windowsGame) {
     el.windowsGameEyebrow.textContent = ipxwrapper
       ? "Windows legacy LAN · IPXWrapper"
-      : "GNH 0.7.129 · Direct IP / DirectPlay / Native";
+      : "GNH 0.7.130 · Direct IP / DirectPlay / Native";
     el.windowsGameTitle.textContent = ipxwrapper
       ? "Windows IPXWrapper games"
       : emulator ? "Emulator Multiplayer" : "Direct IP / DirectPlay / Native Windows games";
@@ -7342,7 +7404,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (errorMessage) {
     el.updateBadge.textContent = "Check failed";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = `Current: GNH 0.7.129 · Update check failed`;
+    el.updateStatusText.textContent = `Current: GNH 0.7.130 · Update check failed`;
     el.updateNotes.hidden = false;
     el.updateNotes.textContent = errorMessage;
     el.installUpdateBtn.disabled = true;
@@ -7352,7 +7414,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (!result) {
     el.updateBadge.textContent = "Not checked";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = "Current: GNH 0.7.129 · Latest: not checked";
+    el.updateStatusText.textContent = "Current: GNH 0.7.130 · Latest: not checked";
     el.updateNotes.hidden = true;
     el.updateNotes.textContent = "";
     el.installUpdateBtn.disabled = true;
@@ -9271,6 +9333,15 @@ el.engineModBtn.addEventListener("click", async () => {
     await invoke("open_external_url", { url });
   } catch (error) {
     log(`Could not open engine/mod page: ${error}`);
+  }
+});
+
+el.melonloaderBtn.addEventListener("click", async () => {
+  if (!isWindowsGameMode() || el.directProfile.value !== "the_long_dark") return;
+  try {
+    await invoke("open_external_url", { url: "https://github.com/LavaGang/MelonLoader" });
+  } catch (error) {
+    log(`Could not open MelonLoader: ${error}`);
   }
 });
 

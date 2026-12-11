@@ -76,7 +76,7 @@ const exe = String.raw`D:\Games\Prey\Chairloader\ChairManager.exe`;
   // games/modes so Chairloader never leaks into another game's card.
   const source = fs.readFileSync(path.join(root, 'src/main.ts'), 'utf8');
   const ast = ts.createSourceFile('main.ts', source, ts.ScriptTarget.Latest, true);
-  const names = new Set(['setEngineModButton', 'refreshGameInfo']);
+  const names = new Set(['setMelonLoaderButton', 'setEngineModButton', 'refreshGameInfo']);
   const functions = ast.statements.filter(n => ts.isFunctionDeclaration(n) && names.has(n.name?.text));
   const click = ast.statements.find(n => ts.isExpressionStatement(n)
     && n.getText(ast).startsWith('el.chairloaderBtn.addEventListener('));

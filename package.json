@@ -47,7 +47,7 @@
     "@tauri-apps/plugin-dialog": "^2.0.0"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "2.11.4",
+    "@tauri-apps/cli": "2.13.0",
     "typescript": "7.0.2",
     "vite": "^8.4.2",
     "jsdom": "26.1.0",

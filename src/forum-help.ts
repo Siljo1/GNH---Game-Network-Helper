@@ -5,6 +5,11 @@ const directForum = "/forum/game-network-helper-gnh.6";
 const legacyForum = "/forum/games-web-lobby-and-servers.3";
 
 const directThreads: Record<string, string> = {
+  "diablo_first_person": "/thread/guide-diablo-first-person.949",
+  "gothic3_coop": "/thread/guide-gothic-3.950",
+  "penumbra_black_plague": "/thread/guide-penumbra-black-plague.951",
+  "penumbra_requiem": "/thread/guide-penumbra-requiem.952",
+  "thug2_coop": "/thread/guide-tony-hawk-s-underground-2.953",
   "subnautica_nitrox": "/thread/guide-subnautica.934",
   "the_long_dark": "/thread/guide-the-long-dark.935",
   "stardew_valley": "/thread/guide-stardew-valley.920",

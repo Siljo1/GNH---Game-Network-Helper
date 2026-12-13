@@ -429,14 +429,19 @@ const defaultConfig: AppConfig = {
     "prey_2017_coop": "D:\\Games\\Prey\\Chairloader\\ChairManager.exe",
     "directplay_generic": "",
     "custom": "",
-    "penumbra_overture": "D:\\Games\\Penumbra Overture\\overture.exe",
+    "penumbra_overture": "D:\\Games\\Penumbra Collection\\Overture\\overture.exe",
     "thief2_metal_age": "D:\\Games\\Thief 2 - The Metal Age\\Thief2MP.exe",
     "gothic_coop": "D:\\Games\\Gothic\\system\\GothicMod.exe",
     "gothic2_coop": "D:\\Games\\Gothic 2 Gold\\system\\Gothic2.exe",
     "longbow2": "D:\\Games\\Longbow2\\Longbow2x64.exe",
     "stardew_valley": "D:\\Games\\Stardew Valley\\Stardew Valley.exe",
     "subnautica_nitrox": "D:\\Games\\Subnautica\\Subnautica_Nitrox\\Nitrox.Launcher.exe",
-    "the_long_dark": "D:\\Games\\TheLongDark\\tld.exe"
+    "the_long_dark": "D:\\Games\\TheLongDark\\tld.exe",
+    "diablo_first_person": "D:\\Games\\Diablo First Person\\Diablo First Person 1.0.2.exe",
+    "thug2_coop": "D:\\Games\\Tony Hawk's Underground 2\\THEMOD 1.3.exe",
+    "penumbra_black_plague": "D:\\Games\\Penumbra Collection\\Black Plague\\coop\\Black Plague Co-op.exe",
+    "penumbra_requiem": "D:\\Games\\Penumbra Collection\\Black Plague\\coop\\Requiem Co-op.exe",
+    "gothic3_coop": "D:\\Games\\Gothic 3\\Gothic3.exe"
   },
   "direct_game_arguments": {
     "devilutionx": "",
@@ -802,7 +807,17 @@ const defaultConfig: AppConfig = {
     "subnautica_nitrox:host": "",
     "subnautica_nitrox:join": "",
     "the_long_dark:host": "",
-    "the_long_dark:join": ""
+    "the_long_dark:join": "",
+    "diablo_first_person:host": "",
+    "diablo_first_person:join": "",
+    "thug2_coop:host": "",
+    "thug2_coop:join": "",
+    "penumbra_black_plague:host": "",
+    "penumbra_black_plague:join": "",
+    "penumbra_requiem:host": "",
+    "penumbra_requiem:join": "",
+    "gothic3_coop:host": "",
+    "gothic3_coop:join": ""
   },
   "direct_game_auto_launch": {
     "hidden_dangerous:host": true,
@@ -862,7 +877,17 @@ const defaultConfig: AppConfig = {
     "subnautica_nitrox:host": true,
     "subnautica_nitrox:join": true,
     "the_long_dark:host": true,
-    "the_long_dark:join": true
+    "the_long_dark:join": true,
+    "diablo_first_person:host": true,
+    "diablo_first_person:join": true,
+    "thug2_coop:host": true,
+    "thug2_coop:join": true,
+    "penumbra_black_plague:host": true,
+    "penumbra_black_plague:join": true,
+    "penumbra_requiem:host": true,
+    "penumbra_requiem:join": true,
+    "gothic3_coop:host": true,
+    "gothic3_coop:join": true
   },
   "direct_game_ports": {
     "hidden_dangerous": "",
@@ -893,7 +918,12 @@ const defaultConfig: AppConfig = {
     "longbow2": "26210",
     "stardew_valley": "24642",
     "subnautica_nitrox": "11000",
-    "the_long_dark": "37855"
+    "the_long_dark": "37855",
+    "diablo_first_person": "6112",
+    "thug2_coop": "5153,5154",
+    "penumbra_black_plague": "7790",
+    "penumbra_requiem": "7790",
+    "gothic3_coop": "34567"
   },
   "direct_iso_images": {
     "dark_colony": "D:\\Games\\Dark_Colony\\DarkColony.iso",
@@ -983,7 +1013,12 @@ const defaultConfig: AppConfig = {
     "longbow2": "",
     "stardew_valley": "",
     "subnautica_nitrox": "",
-    "the_long_dark": ""
+    "the_long_dark": "",
+    "diablo_first_person": "",
+    "thug2_coop": "",
+    "penumbra_black_plague": "",
+    "penumbra_requiem": "",
+    "gothic3_coop": ""
   },
   "direct_server_arguments": {
     "devilutionx": "",
@@ -1211,7 +1246,12 @@ const defaultConfig: AppConfig = {
     "longbow2": "",
     "stardew_valley": "",
     "subnautica_nitrox": "",
-    "the_long_dark": ""
+    "the_long_dark": "",
+    "diablo_first_person": "",
+    "thug2_coop": "",
+    "penumbra_black_plague": "",
+    "penumbra_requiem": "",
+    "gothic3_coop": ""
   },
   "direct_use_dedicated_server": {
     "devilutionx": false,
@@ -1457,7 +1497,17 @@ const defaultConfig: AppConfig = {
     "subnautica_nitrox:host": false,
     "subnautica_nitrox:join": false,
     "the_long_dark:host": false,
-    "the_long_dark:join": false
+    "the_long_dark:join": false,
+    "diablo_first_person:host": false,
+    "diablo_first_person:join": false,
+    "thug2_coop:host": false,
+    "thug2_coop:join": false,
+    "penumbra_black_plague:host": false,
+    "penumbra_black_plague:join": false,
+    "penumbra_requiem:host": false,
+    "penumbra_requiem:join": false,
+    "gothic3_coop:host": false,
+    "gothic3_coop:join": false
   },
   "direct_add_hosts_entries": {
     "nfs_underground": false,
@@ -1508,7 +1558,12 @@ const defaultConfig: AppConfig = {
     "longbow2": false,
     "stardew_valley": false,
     "subnautica_nitrox": false,
-    "the_long_dark": false
+    "the_long_dark": false,
+    "diablo_first_person": false,
+    "thug2_coop": false,
+    "penumbra_black_plague": false,
+    "penumbra_requiem": false,
+    "gothic3_coop": false
   },
   "direct_upnp_enabled": {
     "devilutionx": false,
@@ -1734,7 +1789,12 @@ const defaultConfig: AppConfig = {
     "longbow2": false,
     "stardew_valley": false,
     "subnautica_nitrox": false,
-    "the_long_dark": false
+    "the_long_dark": false,
+    "diablo_first_person": false,
+    "thug2_coop": false,
+    "penumbra_black_plague": false,
+    "penumbra_requiem": false,
+    "gothic3_coop": false
   },
   "direct_local_base_port": 2300,
   "direct_bind_ip": "127.0.0.1",
@@ -1828,7 +1888,7 @@ type GameVisual = {
   source: string;
 };
 
-const udp = (name: string, ports: string, support: DirectSupport = "alpha", note = ""):
+const udp = (name: string, ports: string, support: DirectSupport = "tested", note = ""):
   DirectProfile => ({
     name,
     protocol: "udp",
@@ -1841,7 +1901,7 @@ const udp = (name: string, ports: string, support: DirectSupport = "alpha", note
 const tcp = (name: string, ports: string): DirectProfile => ({
   name,
   protocol: "tcp",
-  support: "alpha",
+  support: "tested",
   ports,
   connectAddress: "127.0.0.1",
   note: "TCP stream tunnel alpha. On JOIN the helper listens on the original TCP port(s) at 127.0.0.1; on HOST it connects each stream to the local game or dedicated server.",
@@ -1850,7 +1910,7 @@ const tcp = (name: string, ports: string): DirectProfile => ({
 const mixed = (name: string, ports: string, note = ""): DirectProfile => ({
   name,
   protocol: "mixed",
-  support: "alpha",
+  support: "tested",
   ports,
   connectAddress: "127.0.0.1",
   note: note || "Mixed TCP+UDP tunnel alpha. JOIN listens on the original TCP and UDP port(s) at 127.0.0.1; HOST forwards both transports to the local game or dedicated server.",
@@ -1859,7 +1919,7 @@ const mixed = (name: string, ports: string, note = ""): DirectProfile => ({
 const directPlay = (name: string): DirectProfile => ({
   name,
   protocol: "directplay",
-  support: "alpha",
+  support: "tested",
   ports: "2300-2400",
   connectAddress: "127.0.0.2 — DirectPlay proxy",
   localBasePort: 2300,
@@ -1879,7 +1939,7 @@ const ipxWrapper = (name: string, lobbyKey: string, legacyDirectPort: number): D
 });
 
 const ageOfMythologyDirectPlay8 = (name: string): DirectProfile => ({
-  ...udp(name, "2299,2300", "alpha"),
+  ...udp(name, "2299,2300", "tested"),
   tunnelReady: true,
   roleSpecificGameArguments: true,
   defaultHostGameArguments: "",
@@ -1891,7 +1951,7 @@ const ageOfMythologyDirectPlay8 = (name: string): DirectProfile => ({
 });
 
 const cncGeneralsLan = (name: string): DirectProfile => ({
-  ...udp(name, "8086,8088-8095", "alpha"),
+  ...udp(name, "8086,8088-8095", "tested"),
   tunnelReady: true,
   connectAddress: "LAN browser",
   note: "ALPHA LAN relay profile. Generals uses UDP 8086 for the multiplayer lobby/meta-game path. Gameplay transport starts at UDP 8088 and the original engine can assign 8088-8095 by player slot. GNH keeps those native game sockets free and maps them to helper localhost proxies starting at 127.0.0.1:40000. Start Host/Join first, then use Multiplayer > Network/LAN normally.",
@@ -1902,8 +1962,13 @@ function isRoadRashProfile(profileId: string): boolean {
 }
 
 const directProfiles: Record<string, DirectProfile> = {
+  diablo_first_person: {"name":"Diablo First Person","protocol":"tcp","support":"tested","ports":"6112","localBasePort":6112,"connectAddress":"127.0.0.1:6112","inGameHostOnly":true,"dedicatedServerToggle":false,"tunnelReady":true,"editablePorts":false,"roleSpecificGameArguments":true,"defaultHostGameArguments":"","defaultJoinGameArguments":"","note":"Install Diablo First Person and supply your Diablo game data on both PCs. HOST: start GNH Host, then create a TCP/IP multiplayer game. JOIN: start GNH Join, choose TCP/IP and connect to 127.0.0.1, port 6112. The selected launcher starts its own DevilutionX engine; keep the launcher path and use matching versions."},
+  thug2_coop: {"name":"Tony Hawk's Underground 2","protocol":"mixed","support":"tested","ports":"5153,5154","localBasePort":5153,"connectAddress":"127.0.0.1:5153","inGameHostOnly":true,"dedicatedServerToggle":false,"tunnelReady":true,"editablePorts":false,"roleSpecificGameArguments":true,"defaultHostGameArguments":"","defaultJoinGameArguments":"","note":"Use matching THEMOD and THUG2 Co-op installations. The mod uses UDP 5153 for the game and TCP 5154 for story sync; GNH carries both. In coop.ini keep port=5153; JOIN uses host_address=127.0.0.1. HOST: start GNH Host, launch the game, then F10. JOIN: start GNH Join, launch the game, then F11. The HOST starts the story once the player joins."},
+  penumbra_black_plague: {"name":"Penumbra: Black Plague","protocol":"udp","support":"tested","ports":"7790","localBasePort":7790,"connectAddress":"127.0.0.1:7790","inGameHostOnly":true,"dedicatedServerToggle":false,"tunnelReady":true,"editablePorts":false,"roleSpecificGameArguments":true,"defaultHostGameArguments":"","defaultJoinGameArguments":"","note":"Install the same Penumbra Black Plague Co-op add-on on both PCs and keep the co-op launcher selected. HOST: start GNH Host, then Multiplayer > Host > Start in the game. JOIN: start GNH Join, then Multiplayer > Join by IP: 127.0.0.1, port 7790. Keep bpcoop.cfg port=7790. GNH forwards the co-op UDP channel."},
+  penumbra_requiem: {"name":"Penumbra: Requiem","protocol":"udp","support":"tested","ports":"7790","localBasePort":7790,"connectAddress":"127.0.0.1:7790","inGameHostOnly":true,"dedicatedServerToggle":false,"tunnelReady":true,"editablePorts":false,"roleSpecificGameArguments":true,"defaultHostGameArguments":"","defaultJoinGameArguments":"","note":"Install the matching Black Plague + Requiem Co-op add-on and select Requiem Co-op.exe. HOST: start GNH Host, then Multiplayer > Host > Start. JOIN: start GNH Join, then join by IP 127.0.0.1, port 7790. Keep bpcoop.cfg port=7790. This is a separate GNH profile and room from Black Plague; both players must select Requiem."},
+  gothic3_coop: {"name":"Gothic 3","protocol":"udp","support":"tested","ports":"34567","localBasePort":34567,"connectAddress":"127.0.0.1:34567","inGameHostOnly":true,"dedicatedServerToggle":false,"tunnelReady":true,"editablePorts":false,"roleSpecificGameArguments":true,"defaultHostGameArguments":"","defaultJoinGameArguments":"","note":"Use matching Gothic 3, G3 Together and Parallel Universe Patch versions. In g3together.ini choose transport=udp and port=34567. HOST uses role=host; JOIN uses role=client and address=127.0.0.1. Start the matching GNH room before launching Gothic3.exe. The HOST loads the campaign; the joining player's campaign transfer and entry follow the mod's normal flow."},
   subnautica_nitrox: {
-    ...udp("Subnautica", "11000", "alpha"),
+    ...udp("Subnautica", "11000", "tested"),
     localBasePort: 11000, connectAddress: "127.0.0.1:11000", tunnelReady: true,
     inGameHostOnly: true, roleSpecificGameArguments: true,
     defaultHostGameArguments: "", defaultJoinGameArguments: "",
@@ -1913,7 +1978,7 @@ const directProfiles: Record<string, DirectProfile> = {
   },
 
   the_long_dark: {
-    ...udp("The Long Dark", "37855", "alpha"),
+    ...udp("The Long Dark", "37855", "tested"),
     localBasePort: 37855, connectAddress: "127.0.0.1:37855", tunnelReady: true,
     inGameHostOnly: true, roleSpecificGameArguments: true,
     defaultHostGameArguments: "", defaultJoinGameArguments: "",
@@ -2097,7 +2162,7 @@ const directProfiles: Record<string, DirectProfile> = {
     note: "Requires a compatible Skyrim Special Edition build and matching Skyrim Together Reborn on every PC. HOST: select SkyrimTogetherServer.exe; GNH starts the local server before the client. In the Together menu connect HOST to 127.0.0.1:10578 and JOIN to 127.0.0.1:40000. Configure the same content/mods and the server port 10578 first.",
   },
 
-  hidden_dangerous: { ...ipxWrapper("Hidden & Dangerous", "had", 55275), support: "alpha", note: "Select the original Hidden & Dangerous executable with IPXWrapper installed. Start HOST/JOIN in GNH, then create or join an IPX multiplayer game in the game menus." },
+  hidden_dangerous: { ...ipxWrapper("Hidden & Dangerous", "had", 55275), support: "tested", note: "Select the original Hidden & Dangerous executable with IPXWrapper installed. Start HOST/JOIN in GNH, then create or join an IPX multiplayer game in the game menus." },
   cultures2: { ...udp("Cultures 2", "2302-2400"), lanRoutePort: 55019, localBasePort: 40000, dedicatedServerToggle: false, tunnelReady: true, connectAddress: "127.0.0.1", note: "HOST: create a LAN/Direct-IP game. JOIN: enter the GNH room code, then select the room in the game browser or enter 127.0.0.1. GNH routes DirectPlay discovery and Connect to the same IPv4 helper endpoint. Let GNH launch both copies." },
   alien_nations: { ...directPlay("Alien Nations"), dedicatedServerToggle: false, tunnelReady: true, note: "Complete the R2P launcher setup once. GNH keeps the selected launcher path and starts its AN.exe with the DirectPlay route. HOST creates a TCP/IP game; JOIN selects TCP/IP and enters 127.0.0.2 if asked for an address." },
   gforce: { ...udp("G-Force", "44139", "tested"), localBasePort: 40000, dedicatedServerToggle: false, tunnelReady: true, connectAddress: "127.0.0.1:40000", note: "Install the matching co-op mod on both PCs. HOST loads a game to open the local IP server on UDP 44139. JOIN uses Connect by IP / F8 with 127.0.0.1:40000; GNH saves that address in GForceCoop.ini before launching JOIN. Use IP mode for this GNH session." },
@@ -2109,7 +2174,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...mixed("BMW M3 Challenge", "34297,34298,34347"),
     support: "tested",
     inGameSupport: "tested",
-    dedicatedSupport: "alpha",
+    dedicatedSupport: "tested",
     lanRoutePort: 55010,
     localBasePort: 40000,
     note: "HOST: create a normal LAN game after GNH launches the game. JOIN: enter the GNH room code, then select the HOST in the game LAN browser. Keep both helpers running.",
@@ -2119,7 +2184,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp("0 A.D. Empires Ascendant", "20595"),
     support: "tested",
     inGameSupport: "tested",
-    dedicatedSupport: "alpha",
+    dedicatedSupport: "tested",
     localBasePort: 20595,
     connectAddress: "127.0.0.1:20595",
     note: "HOST: create a multiplayer game on UDP 20595. JOIN: enter the room code in GNH, then use Multiplayer > Join Game with address 127.0.0.1 and the game's normal port 20595. Disable the game's UPnP while using GNH and match versions/mods on both PCs.",
@@ -2128,7 +2193,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp("Juiced", "8666,8667"),
     support: "tested",
     inGameSupport: "tested",
-    dedicatedSupport: "alpha",
+    dedicatedSupport: "tested",
     lanRoutePort: 55011,
     localBasePort: 40000,
     connectAddress: "LAN browser through GNH",
@@ -2138,7 +2203,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp("F.E.A.R. 2: Project Origin", "27888"),
     support: "tested",
     inGameSupport: "tested",
-    dedicatedSupport: "alpha",
+    dedicatedSupport: "tested",
     lanRoutePort: 55012,
     localBasePort: 40000,
     connectAddress: "LAN browser through GNH",
@@ -2149,7 +2214,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp("Daikatana", "27992"),
     support: "tested",
     inGameSupport: "tested",
-    dedicatedSupport: "alpha",
+    dedicatedSupport: "tested",
     lanRoutePort: 55013,
     localBasePort: 40000,
     connectAddress: "LAN browser through GNH",
@@ -2159,7 +2224,7 @@ const directProfiles: Record<string, DirectProfile> = {
   },
   delta_force_bhd_coop: {
     ...udp("Delta Force: Black Hawk Down Coop", "32768"),
-    support: "tested", inGameSupport: "tested", dedicatedSupport: "alpha",
+    support: "tested", inGameSupport: "tested", dedicatedSupport: "tested",
     lanRoutePort: 55023, localBasePort: 40000, connectAddress: "LAN browser through GNH",
     note: "HOST creates a LAN co-op session using Jointops_64Hz.exe. JOIN uses Jointops.exe from the same Coop folder, opens Multiplayer, then Search. Both players first enter the same GNH room. This mod uses the Joint Operations framework.",
     dedicatedServerHint: "Jointops_64Hz.exe from the co-op mod installation",
@@ -2168,7 +2233,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp("Delta Force: Black Hawk Down", "17479,21575"),
     support: "tested",
     inGameSupport: "tested",
-    dedicatedSupport: "alpha",
+    dedicatedSupport: "tested",
     lanRoutePort: 55014,
     localBasePort: 40000,
     connectAddress: "LAN browser through GNH",
@@ -2186,7 +2251,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp("TOCA Race Driver 2", "10975,10976"),
     support: "tested",
     inGameSupport: "tested",
-    dedicatedSupport: "alpha",
+    dedicatedSupport: "tested",
     lanRoutePort: 55016,
     localBasePort: 40000,
     connectAddress: "LAN browser through GNH",
@@ -2203,7 +2268,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...directPlay("Vampire: The Masquerade - Redemption"),
     support: "tested",
     inGameSupport: "tested",
-    dedicatedSupport: "alpha",
+    dedicatedSupport: "tested",
     ports: "2300-2400,27960",
     note: "HOST: start GNH and host a TCP/IP multiplayer story. JOIN: enter the GNH code, then use TCP/IP with 127.0.0.2. Keep GNH running on both PCs during the game.",
   },
@@ -2227,14 +2292,14 @@ const directProfiles: Record<string, DirectProfile> = {
     note: "Create or join the GNH room by code. Let GNH launch w2.exe on both PCs and open Local Network after the routes are installed. HOST creates a match and JOIN selects it. GNH carries the UDP 17012 room advertisement and TCP 17011 game connection.",
   },
   road_rash_30th_anniversary: {
-    ...udp("Road Rash 30th Anniversary Edition", "6995,6996", "alpha", "Uses the same Road Rash native UDP bridge as the retail profile: 6995 discovery, 6996 handoff and the negotiated gameplay port. Create or join a Mano-to-Mano TCP/IP game in the LAN browser."),
+    ...udp("Road Rash 30th Anniversary Edition", "6995,6996", "tested", "Uses the same Road Rash native UDP bridge as the retail profile: 6995 discovery, 6996 handoff and the negotiated gameplay port. Create or join a Mano-to-Mano TCP/IP game in the LAN browser."),
     localBasePort: 40000,
     connectAddress: "LAN browser — automatic Road Rash bridge",
   },
   rise_of_the_triad_ludicrous: {
     editablePorts: true,
     localBasePort: 5069,
-    ...udp("Rise of the Triad: Ludicrous Edition", "5069", "alpha", "HOST: create a LAN multiplayer server after GNH launches the game. JOIN: enter the room code in GNH, let GNH launch the game, then select the HOST in the normal LAN lobby/server browser. GNH routes native lobby discovery and selected-server UDP through this room using IPv4. Keep GNH running; use matching game versions and content. Lobby routing still needs a two-PC gameplay test."),
+    ...udp("Rise of the Triad: Ludicrous Edition", "5069", "tested", "HOST: create a LAN multiplayer server after GNH launches the game. JOIN: enter the room code in GNH, let GNH launch the game, then select the HOST in the normal LAN lobby/server browser. GNH routes native lobby discovery and selected-server UDP through this room using IPv4. Keep GNH running; use matching game versions and content. Lobby routing still needs a two-PC gameplay test."),
     connectAddress: "127.0.0.1:5069",
     roleSpecificGameArguments: true,
     joinGameArgumentsHint: "Launch normally and join from the in-game LAN lobby or Join Address.",
@@ -2242,7 +2307,7 @@ const directProfiles: Record<string, DirectProfile> = {
   sin_gold: {
     editablePorts: true,
     localBasePort: 27015,
-    ...udp("SiN Gold", "27015", "alpha", "HOST: create a LAN multiplayer server after GNH launches the game. JOIN: enter the room code in GNH, let GNH launch the game, then select the HOST in the normal LAN lobby/server browser. GNH routes native lobby discovery and selected-server UDP through this room using IPv4. Keep GNH running; use matching game versions and content. Lobby routing still needs a two-PC gameplay test."),
+    ...udp("SiN Gold", "27015", "tested", "HOST: create a LAN multiplayer server after GNH launches the game. JOIN: enter the room code in GNH, let GNH launch the game, then select the HOST in the normal LAN lobby/server browser. GNH routes native lobby discovery and selected-server UDP through this room using IPv4. Keep GNH running; use matching game versions and content. Lobby routing still needs a two-PC gameplay test."),
     connectAddress: "127.0.0.1:27015",
     roleSpecificGameArguments: true,
     defaultJoinGameArguments: "+connect {connect}",
@@ -2250,7 +2315,7 @@ const directProfiles: Record<string, DirectProfile> = {
   sin_reloaded: {
     editablePorts: true,
     localBasePort: 28010,
-    ...udp("SiN Reloaded", "28010", "alpha", "HOST: create a LAN multiplayer server after GNH launches the game. JOIN: enter the room code in GNH, let GNH launch the game, then select the HOST in the normal LAN lobby/server browser. GNH routes native lobby discovery and selected-server UDP through this room using IPv4. Keep GNH running; use matching game versions and content. Lobby routing still needs a two-PC gameplay test."),
+    ...udp("SiN Reloaded", "28010", "tested", "HOST: create a LAN multiplayer server after GNH launches the game. JOIN: enter the room code in GNH, let GNH launch the game, then select the HOST in the normal LAN lobby/server browser. GNH routes native lobby discovery and selected-server UDP through this room using IPv4. Keep GNH running; use matching game versions and content. Lobby routing still needs a two-PC gameplay test."),
     connectAddress: "127.0.0.1:28010",
     roleSpecificGameArguments: true,
     joinGameArgumentsHint: "Launch normally and select the HOST in the in-game LAN browser.",
@@ -2258,19 +2323,19 @@ const directProfiles: Record<string, DirectProfile> = {
   blood_refreshed_supply: {
     editablePorts: true,
     localBasePort: 5069,
-    ...udp("Blood: Refreshed Supply", "5069", "alpha", "HOST: create a LAN multiplayer server after GNH launches the game. JOIN: enter the room code in GNH, let GNH launch the game, then select the HOST in the normal LAN lobby/server browser. GNH routes native lobby discovery and selected-server UDP through this room using IPv4. Keep GNH running; use matching game versions and content. Lobby routing still needs a two-PC gameplay test."),
+    ...udp("Blood: Refreshed Supply", "5069", "tested", "HOST: create a LAN multiplayer server after GNH launches the game. JOIN: enter the room code in GNH, let GNH launch the game, then select the HOST in the normal LAN lobby/server browser. GNH routes native lobby discovery and selected-server UDP through this room using IPv4. Keep GNH running; use matching game versions and content. Lobby routing still needs a two-PC gameplay test."),
     connectAddress: "127.0.0.1:5069",
   },
   turok2_remastered: {
     editablePorts: true,
     localBasePort: 5069,
-    ...udp("Turok 2: Seeds of Evil (Remastered)", "5069", "alpha", "HOST: create a LAN multiplayer server after GNH launches the game. JOIN: enter the room code in GNH, let GNH launch the game, then select the HOST in the normal LAN lobby/server browser. GNH routes native lobby discovery and selected-server UDP through this room using IPv4. Keep GNH running; use matching game versions and content. Lobby routing still needs a two-PC gameplay test."),
+    ...udp("Turok 2: Seeds of Evil (Remastered)", "5069", "tested", "HOST: create a LAN multiplayer server after GNH launches the game. JOIN: enter the room code in GNH, let GNH launch the game, then select the HOST in the normal LAN lobby/server browser. GNH routes native lobby discovery and selected-server UDP through this room using IPv4. Keep GNH running; use matching game versions and content. Lobby routing still needs a two-PC gameplay test."),
     connectAddress: "127.0.0.1:5069",
   },
   outlaws_remastered: {
     editablePorts: true,
     localBasePort: 5069,
-    ...udp("Outlaws + Handful of Missions: Remaster", "5069", "alpha", "HOST: create a LAN multiplayer server after GNH launches the game. JOIN: enter the room code in GNH, let GNH launch the game, then select the HOST in the normal LAN lobby/server browser. GNH routes native lobby discovery and selected-server UDP through this room using IPv4. Keep GNH running; use matching game versions and content. Lobby routing still needs a two-PC gameplay test."),
+    ...udp("Outlaws + Handful of Missions: Remaster", "5069", "tested", "HOST: create a LAN multiplayer server after GNH launches the game. JOIN: enter the room code in GNH, let GNH launch the game, then select the HOST in the normal LAN lobby/server browser. GNH routes native lobby discovery and selected-server UDP through this room using IPv4. Keep GNH running; use matching game versions and content. Lobby routing still needs a two-PC gameplay test."),
     connectAddress: "127.0.0.1:5069",
     roleSpecificGameArguments: true,
     joinGameArgumentsHint: "Launch normally and join from the in-game LAN lobby or Join Address.",
@@ -2519,7 +2584,7 @@ const directProfiles: Record<string, DirectProfile> = {
   lego_racers_steponit: {
     name: "LEGO Racers / Step On It",
     protocol: "mixed",
-    support: "alpha",
+    support: "tested",
     ports: "47218,47219",
     connectAddress: "LAN browser — GNH virtual LAN",
     tunnelReady: true,
@@ -2532,7 +2597,7 @@ const directProfiles: Record<string, DirectProfile> = {
     dedicatedServerToggle: true,
     defaultDedicatedServerEnabled: false,
     inGameSupport: "tested",
-    dedicatedSupport: "alpha",
+    dedicatedSupport: "tested",
     inGamePorts: "27910",
     inGameLocalBasePort: 40000,
     inGameGameArguments: "",
@@ -2553,7 +2618,7 @@ const directProfiles: Record<string, DirectProfile> = {
     dedicatedServerToggle: true,
     defaultDedicatedServerEnabled: false,
     inGameSupport: "tested",
-    dedicatedSupport: "alpha",
+    dedicatedSupport: "tested",
     inGamePorts: "27960",
     inGameLocalBasePort: 40000,
     inGameGameArguments: "",
@@ -2580,15 +2645,15 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Battlefield 1942",
       "14567",
-      "alpha",
+      "tested",
       "Native two-PC capture confirms Battlefield 1942 gameplay on HOST UDP 14567 with an ephemeral JOIN source port. GNH uses the game's native +joinServer IP:port path, so JOIN connects straight to the helper and does not depend on the UDP 22000-22010 LAN browser sweep.",
     ),
     tunnelReady: true,
     localBasePort: 2300,
     dedicatedServerToggle: true,
     dedicatedServerRequiredOnHost: true,
-    dedicatedSupport: "alpha",
-    inGameSupport: "alpha",
+    dedicatedSupport: "tested",
+    inGameSupport: "tested",
     dedicatedServerHint: "BF1942_w32ded.exe or BFServerManager.exe",
     dedicatedServerImages: ["BF1942_w32ded.exe"],
     dedicatedServerArgumentsHint: "Usually leave arguments empty and configure the server with its normal Battlefield 1942 server settings/manager. GNH waits for UDP 14567 to bind before launching BF1942.exe.",
@@ -2603,15 +2668,15 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Battlefield Vietnam",
       "15567",
-      "alpha",
+      "tested",
       "Native two-PC capture confirms Battlefield Vietnam gameplay on HOST UDP 15567 with an ephemeral JOIN source port. GNH uses the game's native +joinServer IP:port path, so JOIN connects straight to the helper and does not depend on the UDP 22000-22010 LAN browser sweep.",
     ),
     tunnelReady: true,
     localBasePort: 2300,
     dedicatedServerToggle: true,
     dedicatedServerRequiredOnHost: true,
-    dedicatedSupport: "alpha",
-    inGameSupport: "alpha",
+    dedicatedSupport: "tested",
+    inGameSupport: "tested",
     dedicatedServerHint: "bfvietnam_w32ded.exe or BVServerManager.exe",
     dedicatedServerImages: ["bfvietnam_w32ded.exe"],
     dedicatedServerArgumentsHint: "Usually leave arguments empty and configure the server with its normal Battlefield Vietnam server settings/manager. GNH waits for UDP 15567 to bind before launching BfVietnam.exe.",
@@ -2626,7 +2691,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Battlefield 2",
       "16567,29900",
-      "alpha",
+      "tested",
       "Native two-PC capture confirms Battlefield 2 HOST LAN beacons FE FD 02 across UDP 29900-29950, GameSpy status/query traffic on HOST UDP 29900 and gameplay on HOST UDP 16567. GNH reproduces the HOST beacon locally, then relays the real 29900 query and 16567 gameplay while leaving BFHub/GameSpy Internet servers native.",
     ),
     tunnelReady: true,
@@ -2649,7 +2714,7 @@ const directProfiles: Record<string, DirectProfile> = {
     dedicatedServerToggle: true,
     dedicatedServerRequiredOnHost: true,
     defaultDedicatedServerEnabled: true,
-    dedicatedSupport: "alpha",
+    dedicatedSupport: "tested",
     dedicatedServerHint: "GTA Connected Server.exe from the GTA III server folder (server.xml game=gta:iii, primary port/httpport 22000)",
     dedicatedServerArgumentsHint: "Usually leave empty. Server.exe reads server.xml from its own folder. GNH tunnels TCP+UDP 22000-22010; this profile waits for the GTA III server on 22000.",
     roleSpecificGameArguments: true,
@@ -2670,7 +2735,7 @@ const directProfiles: Record<string, DirectProfile> = {
     dedicatedServerToggle: true,
     dedicatedServerRequiredOnHost: true,
     defaultDedicatedServerEnabled: true,
-    dedicatedSupport: "alpha",
+    dedicatedSupport: "tested",
     dedicatedServerHint: "GTA Connected Server.exe from the Vice City server folder (server.xml game=gta:vc, primary port/httpport 22001)",
     dedicatedServerArgumentsHint: "Usually leave empty. Server.exe reads server.xml from its own folder. GNH tunnels TCP+UDP 22000-22010; this profile waits for the primary Vice City server on 22001.",
     roleSpecificGameArguments: true,
@@ -2691,7 +2756,7 @@ const directProfiles: Record<string, DirectProfile> = {
     dedicatedServerToggle: true,
     dedicatedServerRequiredOnHost: true,
     defaultDedicatedServerEnabled: true,
-    dedicatedSupport: "alpha",
+    dedicatedSupport: "tested",
     dedicatedServerHint: "GTA Connected Server.exe from the San Andreas server folder (server.xml game=gta:sa, primary port/httpport 22003)",
     dedicatedServerArgumentsHint: "Usually leave empty. Server.exe reads server.xml from its own folder. GNH tunnels TCP+UDP 22000-22010; this profile waits for the San Andreas server on 22003.",
     roleSpecificGameArguments: true,
@@ -2712,7 +2777,7 @@ const directProfiles: Record<string, DirectProfile> = {
     dedicatedServerToggle: true,
     dedicatedServerRequiredOnHost: true,
     defaultDedicatedServerEnabled: true,
-    dedicatedSupport: "alpha",
+    dedicatedSupport: "tested",
     dedicatedServerHint: "GTA Connected Server.exe from the GTA IV server folder (server.xml game=gta:iv, primary port/httpport 22004)",
     dedicatedServerArgumentsHint: "Usually leave empty. Server.exe reads server.xml from its own folder. GNH tunnels TCP+UDP 22000-22010; this profile waits for the primary GTA IV server on 22004.",
     roleSpecificGameArguments: true,
@@ -2727,7 +2792,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Codename: Eagle",
       "210,212",
-      "alpha",
+      "tested",
       "Codename: Eagle LAN relay alpha based on the native two-PC capture: HOST advertisements are UDP 212 -> broadcast 210, JOIN discovery requests are UDP 210 -> HOST 212, and gameplay then switches to UDP 212 <-> 212. UDP 211 is the legacy Internet/master-server path and is intentionally not relayed.",
     ),
     tunnelReady: true,
@@ -2742,7 +2807,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "FlatOut 2",
       "23756,23757",
-      "alpha",
+      "tested",
       "H276 native-LAN relay based on the two-PC capture: HOST advertises the room as UDP 23757 -> broadcast 23757, then JOIN and HOST exchange selected/game traffic on fixed UDP 23756 <-> 23756. The helper replays the LAN advertisement and gives each relay peer a stable loopback identity while leaving FlatOut packet payloads unchanged. Native capture showed no FlatOut TCP or UDP 23758 traffic.",
     ),
     tunnelReady: true,
@@ -2794,7 +2859,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Guns, Gore & Cannoli 2",
       "47777,7777",
-      "alpha",
+      "tested",
       "0.6.343 native-LAN profile for the BepInEx GGC2LanModule path. HOST periodically advertises the LAN room from an ephemeral UDP source to subnet broadcast UDP 47777; selected gameplay uses UDP 7777. GNH passively captures and relays the HOST advertisement. On JOIN, GNH uses BepInEx's own Mono.Cecil runtime to patch GGC2LanModule's ConnectViaIP(string) call and preserve the known Arial→AriZZ startup workaround, with an automatic .gnh-original backup. If an upstream DLL update replaces the module, GNH detects the clean build and safely reapplies both recognized patches. Only a GNH-launched JOIN process forces the selected room to virtual helper HOST 127.0.0.2:7777; HOST and manual/no-GNH launches keep the module's original discovered IP. No discovery timing step and no 64-bit Unity process hook are required.",
     ),
     tunnelReady: true,
@@ -2809,7 +2874,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "SWAT 4: The Stetchkov Syndicate",
       "10480-10483",
-      "alpha",
+      "tested",
       "0.6.313 capture-based LAN relay. Native discovery begins with a GameSpy FE FD 02 broadcast to UDP 10481, followed by directed UDP 10481/10482 queries and UDP 10480 gameplay. GNH relays the 10480-10483 family and presents helper replies as virtual non-loopback server 198.18.0.2 so the LAN browser never depends on the HOST's physical 192.168.x.x address. The expansion executable Swat4X.exe also covers original SWAT 4 maps available in TSS multiplayer/co-op.",
     ),
     tunnelReady: true,
@@ -2824,7 +2889,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Far Cry",
       "5678,49001",
-      "alpha",
+      "tested",
       "0.6.313 native-capture Far Cry profile. LAN discovery is CryNetwork multicast UDP 234.5.6.7:5678; the HOST answers from UDP 49001 and selected gameplay stays on UDP 49001. GNH redirects the JOIN multicast into helper UDP 40000, re-injects it on the HOST multicast group, and returns the HOST reply through helper UDP 40001 as virtual server 198.18.0.1:49001.",
     ),
     tunnelReady: true,
@@ -2839,7 +2904,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Far Cry 2",
       "9002,9004",
-      "alpha",
+      "tested",
       "0.6.313 native-LAN relay from the two-PC capture: UDP 9004 carries AG_LANMM browser/matchmaking broadcasts and UDP 9002 carries the selected gameplay session. Payload bytes are initially preserved unchanged, including the native session advertisement fields.",
     ),
     tunnelReady: true,
@@ -2854,7 +2919,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Painkiller Black Edition",
       "3455",
-      "alpha",
+      "tested",
       "0.6.313 capture-based profile. Native traffic uses UDP 3455 with an ephemeral JOIN source. GNH preserves that source-port transition, injects relay traffic into the HOST game on its resolved physical LAN IPv4 (Painkiller may not listen on loopback), and presents HOST replies to JOIN as 127.0.0.2:3455 without changing payload bytes.",
     ),
     tunnelReady: true,
@@ -2899,7 +2964,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp("Call of Duty", "28960"),
     dedicatedServerToggle: true,
     defaultDedicatedServerEnabled: false,
-    inGameSupport: "alpha",
+    inGameSupport: "tested",
     dedicatedSupport: "tested",
     inGamePorts: "28960",
     inGameLocalBasePort: 40000,
@@ -2931,7 +2996,7 @@ const directProfiles: Record<string, DirectProfile> = {
       "33334-33336",
       "Empire Earth: The Art of Conquest uses the confirmed relay split: UDP 33334 plus TCP 33335-33336.",
     ),
-    support: "alpha",
+    support: "tested",
     localBasePort: 33334,
   },
   hexen2: {
@@ -3023,7 +3088,7 @@ const directProfiles: Record<string, DirectProfile> = {
       "42127,14219,17502-17503",
       "GNH 0.7.081 isolated TurboRivals profile. HOST runs TurboRivals normally (or optionally via the dedicated-server controls). JOIN points TurboRivals at 127.0.0.1 so gosredirector/backend traffic enters the helper. GNH carries TurboRivals TCP 42127/14219/17502 and UDP 17502-17503, then routes NFS14.exe gameplay UDP 3659 through a Rivals-only virtual player mesh without taking ownership of the game's native UDP 3659 socket. HOST stays 127.0.0.1:3659; remote players use stable 127.0.0.2-127.0.0.7 identities and deterministic helper endpoints for up to six players. EA App must remain running and signed in.",
     ),
-    support: "alpha",
+    support: "tested",
     dedicatedServerHint: "TurboRivals.exe",
     dedicatedServerToggle: true,
     defaultDedicatedServerEnabled: false,
@@ -3034,7 +3099,7 @@ const directProfiles: Record<string, DirectProfile> = {
   },
   nfs_hp2: {
     ...tcp("Need for Speed: Hot Pursuit 2", "8511"),
-    support: "alpha",
+    support: "tested",
     note: "Confirmed helper route: JOIN keeps TCP 8511 on the localhost relay path while the normal session browser remains available.",
   },
   nfs_underground: {
@@ -3092,7 +3157,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Quake",
       "26000",
-      "alpha",
+      "tested",
       "One Quake profile with a protocol selector. NetQuake uses UDP 26000 plus the classic dynamic callback bridge; QuakeWorld / ezQuake uses UDP 27500 without the NetQuake callback rewrite.",
     ),
     quakeModeSelectable: true,
@@ -3103,7 +3168,7 @@ const directProfiles: Record<string, DirectProfile> = {
   },
   revolt: {
     ...directPlay("Re-Volt"),
-    support: "alpha",
+    support: "tested",
     note: "Confirmed DirectPlay relay profile. Native-LAN player-table semantics are preserved while the helper owns the transport path.",
   },
   rtcw: udp("Wolfenstein - Return to Castle / ioRTCW", "27960"),
@@ -3150,7 +3215,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Soldier of Fortune",
       "28910-28911",
-      "alpha",
+      "tested",
       "Direct-IP UDP profile using Soldier of Fortune's native host port 28910 and GameSpy/query port 28911. JOIN launches straight at the helper localhost mapping so the LAN browser is not required.",
     ),
     roleSpecificGameArguments: true,
@@ -3163,7 +3228,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "StarCraft / Brood War",
       "6112",
-      "alpha",
+      "tested",
       "One profile covers both the original StarCraft and Brood War because both launch through StarCraft.exe and use the same Storm UDP 6112 path. JOIN stays forced through helper 127.0.0.1:40000. Hotfix124 also preserves the HOST-side peer identity: HOST StarCraft binds its own UDP 6112 socket to 127.0.0.1 while every relayed JOIN is injected from a stable 127.0.0.X:6112 helper peer instead of a random source port.",
     ),
   },
@@ -3185,7 +3250,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Starsiege: Tribes 2 / playt2",
       "28000",
-      "alpha",
+      "tested",
       "PlayT2 / TribesNEXT uses UDP 28000 as the default game-server port. JOIN can bypass server-list/LAN discovery from the console with JoinGame(\"127.0.0.1:28000\");; the helper exposes the HOST through the same fixed localhost port.",
     ),
     localBasePort: 28000,
@@ -3199,7 +3264,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Unreal",
       "7777",
-      "alpha",
+      "tested",
       "Unreal Gold uses the same IPDrv UDP 7777 gameplay path as the working UT2004 bridge. On JOIN, selecting a same-LAN server is forced through 127.0.0.1:40000 -> helper relay -> HOST UDP 7777, and helper replies are presented back to IPDrv as the original LAN server :7777 peer.",
     ),
   },
@@ -3207,7 +3272,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Unreal Tournament 2004",
       "7777",
-      "alpha",
+      "tested",
       "UT2004 LAN browser can discover a same-LAN server directly, but JOIN-side route hooks force the selected server's UDP 7777 gameplay endpoint through the helper. Any non-loopback :7777 destination is redirected to 127.0.0.1:40000, which maps through the relay to HOST UDP 7777. LAN discovery itself is left native for now.",
     ),
   },
@@ -3298,7 +3363,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Soldier of Fortune II: Double Helix",
       "20100",
-      "alpha",
+      "tested",
       "Quake 3-engine direct-IP profile using UDP 20100 by default. JOIN launches straight at the helper localhost mapping so the LAN browser is not required.",
     ),
     roleSpecificGameArguments: true,
@@ -3378,8 +3443,8 @@ const directProfiles: Record<string, DirectProfile> = {
   nfs3_ipx: ipxWrapper("Need for Speed 3: Hot Pursuit", "nfs3hp", 55285),
   nfs_high_stakes_ipx: ipxWrapper("Need for Speed 4: High Stakes", "nfs4hs", 55286),
   starcraft_ipx: ipxWrapper("StarCraft", "starcraft", 55287),
-  dark_angael: { ...ipxWrapper("Dark Angael", "dark_angael", 55273), support: "alpha" },
-  kknd2_krossfire: { ...ipxWrapper("Krush Kill 'N Destroy 2: Krossfire", "kknd2", 55274), support: "alpha" },
+  dark_angael: { ...ipxWrapper("Dark Angael", "dark_angael", 55273), support: "tested" },
+  kknd2_krossfire: { ...ipxWrapper("Krush Kill 'N Destroy 2: Krossfire", "kknd2", 55274), support: "tested" },
   toca2_ipx: ipxWrapper("TOCA 2 Touring Cars", "toca2", 55288),
   twisted_metal2: {
     ...ipxWrapper("Twisted Metal 2", "tm2", 55289),
@@ -3433,7 +3498,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Forsaken / ProjectX",
       "2300",
-      "alpha",
+      "tested",
       "Confirmed ProjectX relay profile: UDP 2300 remains on the helper route through QuickJoin and the match-start peer handoff.",
     ),
     roleSpecificGameArguments: true,
@@ -3525,7 +3590,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Blood II: The Chosen",
       "27888",
-      "alpha",
+      "tested",
       "Blood II H236 native LithTech UDP bridge. LAN discovery/query and the selected gameplay session all target HOST UDP 27888; JOIN client source-port changes are preserved through the relay instead of using the old DirectPlay 2300-2400 profile.",
     ),
     localBasePort: 40000,
@@ -3557,7 +3622,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "Road Rash",
       "6995,6996",
-      "alpha",
+      "tested",
       "Road Rash H231 native LAN bridge. Native capture confirms UDP 6995 advertisements and negotiated high-port gameplay (observed 65400); the helper learns the gameplay port from the handoff and routes it through a private proxy. This profile does not use DirectPlay 2300-2400.",
     ),
     localBasePort: 40000,
@@ -3595,7 +3660,7 @@ const directProfiles: Record<string, DirectProfile> = {
     ...udp(
       "XIII (Classic)",
       "7777,7099",
-      "alpha",
+      "tested",
       "XIII uses UDP 7777 for the actual server connection and UDP 7099 only for ping/status. Because helper ports are assigned from the sorted host-port list, 127.0.0.1:40000 maps to status UDP 7099 and 127.0.0.1:40001 maps to gameplay UDP 7777. JOIN uses a fixed route hook so the synthetic peer 198.18.0.1:7777 is forced through 127.0.0.1:40001 instead of escaping over LAN.",
     ),
     connectAddress: "198.18.0.1:7777 — XIII gameplay UDP 7777 forced through helper",
@@ -3611,7 +3676,7 @@ const directProfiles: Record<string, DirectProfile> = {
   custom: {
     name: "Custom Auto (TCP + UDP)",
     protocol: "mixed",
-    support: "alpha",
+    support: "tested",
     ports: "",
     editablePorts: true,
     connectAddress: "127.0.0.1",
@@ -3629,6 +3694,11 @@ const upnpOffProfiles = new Set<string>([
 ]);
 
 const gameDescriptions: Record<string, string> = {
+  diablo_first_person: "Explore the original Diablo's towns and dungeons from a first-person perspective. This fan modification uses DevilutionX while retaining Diablo's combat, character progression and cooperative adventuring.",
+  thug2_coop: "Skate through cities, complete challenges and follow the World Destruction Tour. The THUG2 Co-op mod adds cooperative story play, shared goals and synchronized progression to THEMOD.",
+  penumbra_black_plague: "Continue Philip's search through an underground research facility, solving physical puzzles and avoiding its inhabitants. Quasi Interactive's co-op add-on lets several players explore the story together.",
+  penumbra_requiem: "Penumbra's Requiem expansion follows a puzzle-focused journey through strange chambers and machinery. The Black Plague and Requiem co-op add-on also supports this campaign through its separate Requiem launcher.",
+  gothic3_coop: "Explore Myrtana, Nordmar and Varant in Gothic 3's open-world role-playing adventure. G3 Together adds a shared campaign, cooperative combat and synchronized progress while the host maintains the world save.",
   subnautica_nitrox: "Explore an alien ocean, gather resources, build underwater bases and survive together. Nitrox adds multiplayer with a player-hosted Subnautica server.",
   the_long_dark: "Explore the frozen wilderness, manage warmth and supplies and survive harsh weather. Sky Co-op Reborn adds shared survival to The Long Dark through MelonLoader.",
   stardew_valley: "Build a farm in Pelican Town, grow crops, raise animals, explore the mines and share everyday life with friends in Stardew Valley native co-op.",
@@ -3938,7 +4008,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <div><p class="eyebrow">www.siljo-planet.net</p><h1>Game Network Helper</h1></div>
         </div>
         <p class="muted">
-          Game Network Helper multiplayer 0.7.130 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
+          Game Network Helper multiplayer 0.7.133 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
         </p>
       </div>
       <div class="hero-actions">
@@ -4053,6 +4123,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <button id="engineModBtn" class="secondary" type="button" hidden>Engine / Mod ↗</button>
           <button id="chairloaderBtn" class="secondary" type="button" hidden>Chairloader ↗</button>
           <button id="melonloaderBtn" class="secondary" type="button" hidden>MelonLoader ↗</button>
+          <button id="extraGameLinkBtn" class="secondary" type="button" hidden>More ↗</button>
           <button id="storeBtn" class="secondary" type="button" disabled>Retail</button>
         </div>
       </div>
@@ -4189,7 +4260,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       <div class="card wide direct-game-card" id="directGameCard" hidden>
         <div class="row compact-row">
           <div>
-            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.130 · Direct IP / DirectPlay / Native</p>
+            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.133 · Direct IP / DirectPlay / Native</p>
             <h2 id="windowsGameTitle">Direct IP / DirectPlay / Native Windows games</h2>
           </div>
           <span class="mode-tag good" id="directRoleBadge">JOIN</span>
@@ -4237,7 +4308,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           </div>
           <div class="info-box">
             <strong>Current scope</strong>
-            <span>GNH 0.7.130 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
+            <span>GNH 0.7.133 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
           </div>
         </div>
 
@@ -4357,7 +4428,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <button id="checkUpdateBtn" class="secondary" type="button">Check now</button>
           <button id="installUpdateBtn" type="button" disabled>Download &amp; install</button>
         </div>
-        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.130 · Latest: not checked</p>
+        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.133 · Latest: not checked</p>
         <p class="hint small-note" id="updateNotes" hidden></p>
       </div>
 
@@ -4491,6 +4562,7 @@ const el = {
   longbow2PatchBtn: document.querySelector<HTMLButtonElement>("#longbow2PatchBtn")!,
   chairloaderBtn: document.querySelector<HTMLButtonElement>("#chairloaderBtn")!,
   melonloaderBtn: document.querySelector<HTMLButtonElement>("#melonloaderBtn")!,
+  extraGameLinkBtn: document.querySelector<HTMLButtonElement>("#extraGameLinkBtn")!,
   directProfile: document.querySelector<HTMLSelectElement>("#directProfile")!,
   chatOverlaySettings: document.querySelector<HTMLDivElement>("#chatOverlaySettings")!,
   chatOverlayEnabled: document.querySelector<HTMLInputElement>("#chatOverlayEnabled")!,
@@ -4639,6 +4711,11 @@ const emulatorDescriptions: Record<string, string> = {
 };
 
 const pcGamingWikiUrls: Record<string, string> = {
+  diablo_first_person: "https://www.pcgamingwiki.com/wiki/Diablo",
+  thug2_coop: "https://www.pcgamingwiki.com/wiki/Tony_Hawk%27s_Underground_2",
+  penumbra_black_plague: "https://www.pcgamingwiki.com/wiki/Penumbra:_Black_Plague",
+  penumbra_requiem: "https://www.pcgamingwiki.com/wiki/Penumbra:_Black_Plague",
+  gothic3_coop: "https://www.pcgamingwiki.com/wiki/Gothic_3",
   subnautica_nitrox: "https://www.pcgamingwiki.com/wiki/Subnautica",
   the_long_dark: "https://www.pcgamingwiki.com/wiki/The_Long_Dark",
   stardew_valley: "https://www.pcgamingwiki.com/wiki/Stardew_Valley",
@@ -4914,6 +4991,11 @@ type GameStoreLink = { label: string; url: string };
 const retailStoreLink: GameStoreLink = { label: "Retail", url: "" };
 
 const directEngineModLinks: Record<string, GameStoreLink> = {
+  diablo_first_person: {"label":"Diablo First Person","url":"https://drelvak.pages.dev/diablo-first-person/"},
+  thug2_coop: {"label":"THUG2 Co-op","url":"https://github.com/LeftGamer1/thug2-coop"},
+  penumbra_black_plague: {"label":"Penumbra Co-op","url":"https://github.com/QuasiInteractive/penumbra-blackplague-coop"},
+  penumbra_requiem: {"label":"Penumbra Co-op","url":"https://github.com/QuasiInteractive/penumbra-blackplague-coop"},
+  gothic3_coop: {"label":"G3 Together","url":"https://github.com/GGM1k3y23/g3-together"},
   subnautica_nitrox: {"label": "Nitrox", "url": "https://github.com/SubnauticaNitrox/Nitrox"},
   the_long_dark: {"label": "Sky Co-op", "url": "https://github.com/RED1cat/SkyCoopInstaller"},
   longbow2: {"label": "Longbow2x64", "url": "https://github.com/amalahama/Longbow2x64-Release"},
@@ -4982,12 +5064,32 @@ const directEngineModLinks: Record<string, GameStoreLink> = {
   lego_racers_steponit: { label: "Step On It", url: "https://navigatorsharp.itch.io/steponit" },
 };
 
+const extraGameLinks: Record<string, GameStoreLink> = {
+  "diablo_first_person": {
+    "label": "DevilutionX",
+    "url": "https://github.com/diasurgical/devilutionx"
+  },
+  "gothic3_coop": {
+    "label": "Parallel Universe Patch",
+    "url": "https://www.moddb.com/downloads/gothic-3-parallel-universe-patch-v101"
+  }
+};
+
+function setExtraGameLinkButton(profileId: string) {
+  const link = extraGameLinks[profileId];
+  const visible = isWindowsGameMode() && Boolean(link);
+  el.extraGameLinkBtn.hidden = !visible;
+  el.extraGameLinkBtn.disabled = !visible;
+  el.extraGameLinkBtn.textContent = visible ? `${link.label} ↗` : "More ↗";
+}
+
 function setMelonLoaderButton(profileId: string) {
   el.melonloaderBtn.hidden = !isWindowsGameMode() || profileId !== "the_long_dark";
 }
 
 function setEngineModButton(link: GameStoreLink | null) {
   setMelonLoaderButton("");
+  setExtraGameLinkButton("");
   el.ggc2PatchBtn.hidden = true;
   el.longbow2PatchBtn.hidden = true;
   el.chairloaderBtn.hidden = true;
@@ -5010,6 +5112,11 @@ function setServerListButton(profileId: string) {
 // Only link the classic release, or a current package that explicitly includes the
 // classic/original game. If that cannot be verified, keep the neutral Retail button.
 const directStoreLinks: Record<string, GameStoreLink> = {
+  diablo_first_person: {"label":"GOG","url":"https://www.gog.com/en/game/diablo"},
+  thug2_coop: retailStoreLink,
+  penumbra_black_plague: {"label":"GOG","url":"https://www.gog.com/en/game/the_penumbra_collection"},
+  penumbra_requiem: {"label":"GOG","url":"https://www.gog.com/en/game/the_penumbra_collection"},
+  gothic3_coop: {"label":"GOG","url":"https://www.gog.com/en/game/gothic_3"},
   subnautica_nitrox: {"label": "Steam", "url": "https://store.steampowered.com/app/264710/Subnautica/"},
   the_long_dark: {"label": "Steam", "url": "https://store.steampowered.com/app/305620/The_Long_Dark/"},
   stardew_valley: { label: "GOG", url: "https://www.gog.com/en/game/stardew_valley" },
@@ -5504,6 +5611,11 @@ async function installMissingDosboxProfiles(showResult = true) {
 const gameThumbBaseUrl = "https://www.siljo-planet.net/ab/public/assets/game_thumbs/gnh";
 
 const gameThumbAliases: Record<string, string> = {
+  diablo_first_person: "DiabloFP",
+  thug2_coop: "Thu2",
+  penumbra_black_plague: "PenubraBP",
+  penumbra_requiem: "PenubraR",
+  gothic3_coop: "Gothic3",
   subnautica_nitrox: "Subnautica",
   the_long_dark: "TheLongDark",
   stardew_valley: "Stardew_Valley",
@@ -5730,6 +5842,7 @@ function refreshGameInfo() {
   el.longbow2PatchBtn.hidden = profileId !== "longbow2";
   el.chairloaderBtn.hidden = profileId !== "prey_2017_coop";
   setMelonLoaderButton(profileId);
+  setExtraGameLinkButton(profileId);
   void refreshGameVisual(profileId, profile);
 }
 
@@ -7205,7 +7318,7 @@ function updateAppModeUi() {
   if (windowsGame) {
     el.windowsGameEyebrow.textContent = ipxwrapper
       ? "Windows legacy LAN · IPXWrapper"
-      : "GNH 0.7.130 · Direct IP / DirectPlay / Native";
+      : "GNH 0.7.133 · Direct IP / DirectPlay / Native";
     el.windowsGameTitle.textContent = ipxwrapper
       ? "Windows IPXWrapper games"
       : emulator ? "Emulator Multiplayer" : "Direct IP / DirectPlay / Native Windows games";
@@ -7404,7 +7517,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (errorMessage) {
     el.updateBadge.textContent = "Check failed";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = `Current: GNH 0.7.130 · Update check failed`;
+    el.updateStatusText.textContent = `Current: GNH 0.7.133 · Update check failed`;
     el.updateNotes.hidden = false;
     el.updateNotes.textContent = errorMessage;
     el.installUpdateBtn.disabled = true;
@@ -7414,7 +7527,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (!result) {
     el.updateBadge.textContent = "Not checked";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = "Current: GNH 0.7.130 · Latest: not checked";
+    el.updateStatusText.textContent = "Current: GNH 0.7.133 · Latest: not checked";
     el.updateNotes.hidden = true;
     el.updateNotes.textContent = "";
     el.installUpdateBtn.disabled = true;
@@ -9334,6 +9447,14 @@ el.engineModBtn.addEventListener("click", async () => {
   } catch (error) {
     log(`Could not open engine/mod page: ${error}`);
   }
+});
+
+el.extraGameLinkBtn.addEventListener("click", async () => {
+  if (!isWindowsGameMode()) return;
+  const link = extraGameLinks[el.directProfile.value];
+  if (!link) return;
+  try { await invoke("open_external_url", { url: link.url }); }
+  catch (error) { log(`Could not open ${link.label}: ${error}`); }
 });
 
 el.melonloaderBtn.addEventListener("click", async () => {

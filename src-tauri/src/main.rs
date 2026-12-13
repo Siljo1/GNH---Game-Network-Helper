@@ -565,6 +565,22 @@ fn normalize_captured_lan_config(cfg: &mut AppConfig) {
         cfg.direct_bind_ip = route.join_address().ip().to_string();
         cfg.direct_target_ip = route.join_address().ip().to_string();
     }
+    // The added co-op profiles use fixed localhost endpoints on every saved config.
+    let manual_coop: Option<(&str, &[u16], u16)> = match games::resolve(&cfg.direct_profile).id {
+        games::GameId::DiabloFirstPerson => Some(("tcp", games::profiles::diablo_first_person::PORTS, games::profiles::diablo_first_person::LOCAL_BASE_PORT)),
+        games::GameId::Thug2Coop => Some(("mixed", games::profiles::thug2_coop::PORTS, games::profiles::thug2_coop::LOCAL_BASE_PORT)),
+        games::GameId::PenumbraBlackPlague => Some(("udp", games::profiles::penumbra_black_plague::PORTS, games::profiles::penumbra_black_plague::LOCAL_BASE_PORT)),
+        games::GameId::PenumbraRequiem => Some(("udp", games::profiles::penumbra_requiem::PORTS, games::profiles::penumbra_requiem::LOCAL_BASE_PORT)),
+        games::GameId::Gothic3Together => Some(("udp", games::profiles::gothic3_coop::PORTS, games::profiles::gothic3_coop::LOCAL_BASE_PORT)),
+        _ => None,
+    };
+    if let Some((protocol, ports, base)) = manual_coop {
+        cfg.direct_protocol = protocol.into();
+        cfg.direct_udp_ports = ports.iter().map(|port| port.to_string()).collect::<Vec<_>>().join(",");
+        cfg.direct_local_base_port = base;
+        cfg.direct_bind_ip = "127.0.0.1".into();
+        cfg.direct_target_ip = "127.0.0.1".into();
+    }
 }
 
 fn is_ipv4_or_empty(value: &str) -> bool {
@@ -3860,7 +3876,7 @@ fn launch_dosbox_screen_mirror(
         let logging = settings.logging_enabled;
         let journal_path = helper_dir.join(format!("gnh-screenmirror-{role}-supervisor.log"));
         let mut journal = screen_mirror::Journal::open(&journal_path, logging)?;
-        journal.record(&format!("GNH 0.7.130 LAUNCH REQUEST: room={} profile={} role={role} host={advertised_host} input=UDP {input} video=TCP {} helper={}", session.code, profile.key, input.saturating_add(1), helper.display()));
+        journal.record(&format!("GNH 0.7.133 LAUNCH REQUEST: room={} profile={} role={role} host={advertised_host} input=UDP {input} video=TCP {} helper={}", session.code, profile.key, input.saturating_add(1), helper.display()));
         let mut command = Command::new(&helper);
         command.current_dir(&helper_dir).env("GNH_NETPLAY_LOGS", if logging { "1" } else { "0" });
         if role == "host" {
@@ -7208,7 +7224,7 @@ fn spawn_gnh_p2p_lane(
                 emit_bridge_simple(
                     &app,
                     "warning",
-                    format!("GNH 0.7.130 P2P {namespace_thread}: UDP socket failed ({error}); relay fallback remains active."),
+                    format!("GNH 0.7.133 P2P {namespace_thread}: UDP socket failed ({error}); relay fallback remains active."),
                 );
                 return;
             }
@@ -7217,7 +7233,7 @@ fn spawn_gnh_p2p_lane(
             emit_bridge_simple(
                 &app,
                 "warning",
-                format!("GNH 0.7.130 P2P {namespace_thread}: nonblocking setup failed ({error}); relay fallback remains active."),
+                format!("GNH 0.7.133 P2P {namespace_thread}: nonblocking setup failed ({error}); relay fallback remains active."),
             );
             return;
         }
@@ -7240,7 +7256,7 @@ fn spawn_gnh_p2p_lane(
             &app,
             "status",
             format!(
-                "GNH 0.7.130 P2P {namespace_thread}: rendezvous active; direct UDP hole punching is starting and relay stays on standby."
+                "GNH 0.7.133 P2P {namespace_thread}: rendezvous active; direct UDP hole punching is starting and relay stays on standby."
             ),
         );
 
@@ -7430,19 +7446,19 @@ fn spawn_gnh_p2p_lane(
                     "status",
                     if mesh_ready {
                         format!(
-                            "GNH 0.7.130 DIRECT P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; relay is standby only."
+                            "GNH 0.7.133 DIRECT P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; relay is standby only."
                         )
                     } else if expected_remote > 0 && adaptive_direct_ip && active_count > 0 {
                         format!(
-                            "GNH 0.7.130 PARTIAL P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; known Direct IP channels stay DIRECT per peer and only unresolved/offline peer paths use relay fallback."
+                            "GNH 0.7.133 PARTIAL P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; known Direct IP channels stay DIRECT per peer and only unresolved/offline peer paths use relay fallback."
                         )
                     } else if expected_remote > 0 {
                         format!(
-                            "GNH 0.7.130 P2P [{namespace_thread}] direct mesh not ready ({active_count}/{expected_remote}); relay fallback is active while hole punching continues."
+                            "GNH 0.7.133 P2P [{namespace_thread}] direct mesh not ready ({active_count}/{expected_remote}); relay fallback is active while hole punching continues."
                         )
                     } else {
                         format!(
-                            "GNH 0.7.130 P2P [{namespace_thread}] waiting for another player; relay/rendezvous remains ready."
+                            "GNH 0.7.133 P2P [{namespace_thread}] waiting for another player; relay/rendezvous remains ready."
                         )
                     },
                 );
@@ -7547,7 +7563,7 @@ fn spawn_gnh_p2p_lane(
                                             &app,
                                             "status",
                                             format!(
-                                                "GNH 0.7.130 RELIABLE FRAME RETAINED [{namespace_thread}]: id={id} bytes={} fragments={}; initial UDP send was incomplete. The full frame remains queued for the existing retry/ACK path. Incomplete initial sends={reliable_initial_send_failures}.",
+                                                "GNH 0.7.133 RELIABLE FRAME RETAINED [{namespace_thread}]: id={id} bytes={} fragments={}; initial UDP send was incomplete. The full frame remains queued for the existing retry/ACK path. Incomplete initial sends={reliable_initial_send_failures}.",
                                                 outgoing.payload.len(),
                                                 (outgoing.payload.len() + GNH_P2P_FRAGMENT_PAYLOAD - 1) / GNH_P2P_FRAGMENT_PAYLOAD,
                                             ),
@@ -7675,7 +7691,7 @@ fn spawn_gnh_p2p_lane(
                                                     &app,
                                                     "status",
                                                     format!(
-                                                        "GNH 0.7.130 Direct IP TCP ACK-gap fast repair active [{namespace_thread}]: direct RTT={} ms, smoothed RTT={} ms, adaptive retry timeout={} ms.",
+                                                        "GNH 0.7.133 Direct IP TCP ACK-gap fast repair active [{namespace_thread}]: direct RTT={} ms, smoothed RTT={} ms, adaptive retry timeout={} ms.",
                                                         peer.last_rtt_ms.unwrap_or(0),
                                                         peer.srtt_ms.unwrap_or(peer.last_rtt_ms.unwrap_or(0)),
                                                         adaptive_timeout.as_millis()
@@ -13558,7 +13574,7 @@ fn spawn_swat3_udp_thread(
                                         &counters,
                                         "connected",
                                         format!(
-                                            "GNH 0.7.130 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X} [SWAT 3 LAN/P2P bridge]",
+                                            "GNH 0.7.133 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X} [SWAT 3 LAN/P2P bridge]",
                                             role.to_uppercase(),
                                             room_code.trim().to_uppercase(),
                                             udp_peers,
@@ -13617,7 +13633,7 @@ fn spawn_swat3_udp_thread(
         }
 
         let _ = direct_udp_send_with_p2p(&relay_socket, p2p_lane.as_ref(), &unregister);
-        emit_bridge(&app, &counters, "stopped", "GNH 0.7.130 SWAT 3 UDP bridge stopped.".to_string());
+        emit_bridge(&app, &counters, "stopped", "GNH 0.7.133 SWAT 3 UDP bridge stopped.".to_string());
     })
 }
 
@@ -14937,7 +14953,7 @@ fn spawn_step_on_it_udp_thread(
                                         &app,
                                         &counters,
                                         "connected",
-                                        format!("GNH 0.7.130 Step On It UDP/WebRTC tunnel registered. role={} room={} peers={} channel={channel_id:08X}", role.to_uppercase(), room_code.trim().to_uppercase(), udp_peers),
+                                        format!("GNH 0.7.133 Step On It UDP/WebRTC tunnel registered. role={} room={} peers={} channel={channel_id:08X}", role.to_uppercase(), room_code.trim().to_uppercase(), udp_peers),
                                     );
                                 }
                             } else if kind == "error" {
@@ -24890,7 +24906,7 @@ fn spawn_direct_game_udp_thread(
                                         &counters,
                                         "connected",
                                         format!(
-                                            "GNH 0.7.130 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X}",
+                                            "GNH 0.7.133 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X}",
                                             role.to_uppercase(),
                                             room_code.trim().to_uppercase(),
                                             udp_peers,
@@ -25089,7 +25105,7 @@ fn spawn_direct_game_udp_thread(
             }
         }
         let _ = direct_udp_send_with_p2p(&relay_socket, p2p_lane.as_ref(), &unregister);
-        emit_bridge(&app, &counters, "stopped", "GNH 0.7.130 Direct IP UDP tunnel stopped.".to_string());
+        emit_bridge(&app, &counters, "stopped", "GNH 0.7.133 Direct IP UDP tunnel stopped.".to_string());
     })
 }
 
@@ -28099,7 +28115,7 @@ fn spawn_swat3_tcp_thread(
                 let _ = command_tx.send(DirectTcpCommand::Close);
             }
             listener_handle.abort();
-            emit_bridge(&app, &counters, "stopped", "GNH 0.7.130 SWAT 3 TCP bridge stopped.".to_string());
+            emit_bridge(&app, &counters, "stopped", "GNH 0.7.133 SWAT 3 TCP bridge stopped.".to_string());
         });
     })
 }
@@ -30234,7 +30250,7 @@ fn spawn_direct_game_tcp_thread(
             for handle in listener_handles {
                 handle.abort();
             }
-            emit_bridge(&app, &counters, "stopped", "GNH 0.7.130 Direct IP TCP tunnel stopped.".to_string());
+            emit_bridge(&app, &counters, "stopped", "GNH 0.7.133 Direct IP TCP tunnel stopped.".to_string());
         });
     })
 }
@@ -31251,7 +31267,10 @@ fn start_direct_game_bridge(
         parse_direct_ports(&cfg.direct_udp_ports)?
     };
     games::route_contract::validate(resolved_game.id, &direct_protocol, cfg.direct_local_base_port, &ports)?;
-    let tcp_ports = if let Some(route) = batch_lan_route {
+    let thug2_ports = games::profiles::thug2_coop::transport_ports(resolved_game.id);
+    let tcp_ports = if let Some((tcp, _)) = thug2_ports {
+        tcp.to_vec()
+    } else if let Some(route) = batch_lan_route {
         route.tcp.to_vec()
     } else if is_worms {
         vec![worms::GAME_PORT]
@@ -31290,7 +31309,9 @@ fn start_direct_game_bridge(
     // NFS Underground uses a different fixed set for UDP than for TCP. The
     // JOIN side must expose the original UDP numbers because the game cannot
     // be configured to use the generic local-base-port mapping.
-    let udp_ports = if let Some(route) = batch_lan_route {
+    let udp_ports = if let Some((_, udp)) = thug2_ports {
+        udp.to_vec()
+    } else if let Some(route) = batch_lan_route {
         route.udp.to_vec()
     } else if is_worms {
         vec![worms::DISCOVERY_PORT]
@@ -31348,6 +31369,7 @@ fn start_direct_game_bridge(
     // saved bind and target settings used by the other profiles.
     let fixed_loopback = batch_lan_route.is_some() || matches!(resolved_game.id, games::GameId::ZeroAd | games::GameId::VampireRedemption | games::GameId::AlienNations | games::GameId::Gforce | games::GameId::AmnesiaDarkDescent | games::GameId::Crysis)
         || games::is_native_emulator(resolved_game.id)
+        || matches!(resolved_game.id, games::GameId::DiabloFirstPerson | games::GameId::Thug2Coop | games::GameId::PenumbraBlackPlague | games::GameId::PenumbraRequiem | games::GameId::Gothic3Together)
         || matches!(resolved_game.id, games::GameId::SubnauticaNitrox | games::GameId::TheLongDarkSkyCoop | games::GameId::StardewValley | games::GameId::Terraria | games::GameId::Prey2017Coop | games::GameId::PenumbraOverture | games::GameId::Thief2MetalAge | games::GameId::GothicCoop | games::GameId::Gothic2Coop)
         || matches!(resolved_game.id, games::GameId::ZedOnline | games::GameId::StuntRally | games::GameId::RevoltRvgl | games::GameId::Wargus | games::GameId::Openclonk | games::GameId::MinecraftJava | games::GameId::AtomicBombermanAndreiAce | games::GameId::AtomicBombermanElraro | games::GameId::OpenAtomicBomberman97)
         || is_worms || resolved_game.id == games::GameId::Longbow2;
@@ -31982,7 +32004,7 @@ fn start_direct_game_bridge(
         "started",
         if direct_protocol == "native_room" {
             format!(
-                "GNH 0.7.130 native multiplayer rendezvous room starting. role={} game={} room={} {}. GNH does not relay this game's native packets.",
+                "GNH 0.7.133 native multiplayer rendezvous room starting. role={} game={} room={} {}. GNH does not relay this game's native packets.",
                 role.to_uppercase(),
                 cfg.game_name,
                 cfg.room_code.trim().to_uppercase(),
@@ -31990,7 +32012,7 @@ fn start_direct_game_bridge(
             )
         } else {
             format!(
-                "GNH 0.7.130 Direct IP {} tunnel starting. role={} game={} room={} {}",
+                "GNH 0.7.133 Direct IP {} tunnel starting. role={} game={} room={} {}",
                 direct_protocol.to_uppercase(),
                 role.to_uppercase(),
                 cfg.game_name,
@@ -33119,9 +33141,9 @@ fn download_and_apply_update_blocking(app: AppHandle, manifest_url: String) -> R
         let display_version = gnh_display_version(&manifest.version);
         let installer_path = work_dir.join(format!("GNH-{display_version}-Setup.exe"));
         let package_url = validate_update_url(&manifest.url, "Installer URL")?;
-        // Use Windows' TLS/HTTP and SHA-256 implementations. Redirects are refused so
-        // an HTTPS publisher URL cannot redirect this download onto plain HTTP.
-        let download_script = r#"$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri $env:GNH_UPDATE_PACKAGE_URL -OutFile $env:GNH_UPDATE_PACKAGE_PATH -TimeoutSec 300 -MaximumRedirection 0; $hash=(Get-FileHash -Algorithm SHA256 -LiteralPath $env:GNH_UPDATE_PACKAGE_PATH).Hash.ToLowerInvariant(); [Console]::Write($hash)"#;
+        // Follow bounded, validated HTTPS redirects used by GitHub Release assets.
+        // SHA-256 and NSIS validation below still run before any installer launch.
+        let download_script = include_str!("updater_download.ps1");
         let actual_hash = match run_update_powershell(download_script, &[
             ("GNH_UPDATE_PACKAGE_URL".into(), package_url.clone()),
             ("GNH_UPDATE_PACKAGE_PATH".into(), installer_path.to_string_lossy().to_string()),
@@ -34303,7 +34325,7 @@ unsafe fn sacred_gold_process_snapshot() -> HashMap<u32, (u32, String)> {
 
 #[cfg(all(windows, target_pointer_width = "32"))]
 compile_error!(
-    "GNH 0.7.130 requires a 64-bit Windows build. NFS Rivals uses native x64 NFS14.exe; build GNH for x86_64-pc-windows-msvc."
+    "GNH 0.7.133 requires a 64-bit Windows build. NFS Rivals uses native x64 NFS14.exe; build GNH for x86_64-pc-windows-msvc."
 );
 
 #[cfg(windows)]

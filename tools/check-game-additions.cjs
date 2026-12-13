@@ -23,7 +23,7 @@ const expected = [
 ];
 const source = fs.readFileSync(path.join(root, 'src/main.ts'), 'utf8');
 const parsed = ts.createSourceFile('main.ts', source, ts.ScriptTarget.Latest, true);
-const names = new Set(['gameDescriptions', 'pcGamingWikiUrls', 'retailStoreLink', 'directStoreLinks', 'gameThumbBaseUrl', 'gameThumbAliases', 'directEngineModLinks']);
+const names = new Set(['gameDescriptions', 'pcGamingWikiUrls', 'retailStoreLink', 'directStoreLinks', 'gameThumbBaseUrl', 'gameThumbAliases', 'directEngineModLinks', 'extraGameLinks']);
 const declarations = parsed.statements.filter(n => ts.isVariableStatement(n) && n.declarationList.declarations.some(d => names.has(d.name.getText(parsed))));
 const functionNames = new Set([
   'isRoadRashProfile', 'gameThumbUrl', 'getDirectProfile', 'effectiveDirectPorts', 'directLocalBasePort',
@@ -37,7 +37,7 @@ const functionNames = new Set([
 ]);
 const functions = parsed.statements.filter(n => ts.isFunctionDeclaration(n) && functionNames.has(n.name?.text));
 assert.equal(functions.length, functionNames.size);
-const code = ts.transpileModule([...declarations, ...functions].map(n => n.getText(parsed)).join('\n') + '\nglobalThis.assets={gameDescriptions,pcGamingWikiUrls,directStoreLinks,directEngineModLinks};', { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+const code = ts.transpileModule([...declarations, ...functions].map(n => n.getText(parsed)).join('\n') + '\nglobalThis.assets={gameDescriptions,pcGamingWikiUrls,directStoreLinks,directEngineModLinks,extraGameLinks};', { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
 const autoJoinContext={exports:{}};vm.createContext(autoJoinContext);
 vm.runInContext(ts.transpileModule(fs.readFileSync(path.join(root,'src/auto-join.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,autoJoinContext);
 const crysisContext={exports:{}};vm.createContext(crysisContext);
@@ -122,7 +122,7 @@ async function check() {
   for (const [id, folder, exe, thumb, protocol, ports, helper, route] of capturedAdditions) {
     const profile=ui.profiles[id], selected=`D:\\Games\\${folder}\\${exe}`;
     assert.equal(profile.protocol,protocol,id);assert.equal(profile.ports,ports,id);
-    assert.equal(profile.support,['gforce','amnesia_dark_descent','delta_force_bhd_coop','crysis'].includes(id)?'tested':'alpha',id);
+    assert.equal(profile.support,'tested',id);
     assert.equal(ui.defaultConfig.direct_game_executables[id],selected,id);
     assert.equal(x.context.gameThumbUrl(id),`https://www.siljo-planet.net/ab/public/assets/game_thumbs/gnh/${thumb}.webp`,id);
     assert.ok(x.context.assets.gameDescriptions[id].length>60,id);
@@ -181,7 +181,7 @@ async function check() {
     assert.ok(f.context.simpleDirectPlayerInstructions('skyrim_together_reborn',ui.profiles.skyrim_together_reborn,true).includes('Together menu'));
   }
   for(const [id,thumb]of [['timeshift','TimeShift'],['darkwood','Darkwood'],['skyrim_together_reborn','Skyrim']]){
-    assert.equal(ui.profiles[id].support,'alpha');
+    assert.equal(ui.profiles[id].support,'tested');
     assert.ok(x.context.assets.directEngineModLinks[id].url.startsWith('https://'));
     assert.equal(x.context.gameThumbUrl(id),`https://www.siljo-planet.net/ab/public/assets/game_thumbs/gnh/${thumb}.webp`);
     assert.ok(ui.defaultConfig.direct_game_executables[id].endsWith('.exe'));
@@ -199,7 +199,7 @@ async function check() {
   for (const [id, folder, exe, thumb, protocol, ports] of expected) {
     const profile = ui.profiles[id];
     assert.equal(ui.defaultConfig.direct_game_executables[id], `D:\\Games\\${folder}\\${exe}`);
-    assert.equal(profile.protocol, protocol); assert.equal(profile.ports, ports); assert.equal(profile.support, 'alpha');
+    assert.equal(profile.protocol, protocol); assert.equal(profile.ports, ports); assert.equal(profile.support, 'tested');
     assert.equal(x.context.gameThumbUrl(id), `https://www.siljo-planet.net/ab/public/assets/game_thumbs/gnh/${thumb}.webp`);
     assert.ok(x.context.assets.gameDescriptions[id].length > 60);
     assert.ok(x.context.assets.pcGamingWikiUrls[id].startsWith('https://www.pcgamingwiki.com/wiki/'));
@@ -248,7 +248,7 @@ async function check() {
     const profile = ui.profiles[id];
     assert.equal(profile.protocol, protocol);
     assert.equal(profile.ports, ports);
-    assert.equal(profile.support, 'alpha');
+    assert.equal(profile.support, 'tested');
     assert.equal(x.context.gameThumbUrl(id), `https://www.siljo-planet.net/ab/public/assets/game_thumbs/gnh/${thumb}.webp`);
     assert.equal(x.context.assets.directStoreLinks[id].url, `https://www.gog.com/en/game/${store}`);
     assert.equal(x.context.assets.pcGamingWikiUrls[id], `https://www.pcgamingwiki.com/wiki/${wiki}`);

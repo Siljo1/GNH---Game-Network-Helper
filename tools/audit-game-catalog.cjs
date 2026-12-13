@@ -25,7 +25,8 @@ if (require.main === module) {
   for (const [id, game] of Object.entries(profiles)) {
     assert.ok(!ids.has(id)); ids.add(id);
     assert.ok(game.name && ['udp','tcp','mixed','directplay','ipxwrapper','native','native_room'].includes(game.protocol), id);
-    assert.ok(['alpha','tested'].includes(game.support), id);
+    assert.equal(game.support, id.startsWith('emulator_') ? 'alpha' : 'tested', id);
+    for (const mode of ['inGameSupport','dedicatedSupport']) if (game[mode]) assert.equal(game[mode], 'tested', id + ' ' + mode);
   }
   for (const [id, protocol, port] of [
     ['emulator_mesen','tcp','2000'], ['emulator_mesen_s','tcp','2000'],

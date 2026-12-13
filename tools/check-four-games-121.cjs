@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const { fixture, ui } = require('./check-game-additions.cjs');
 const cases = [
-  ['penumbra_overture', 'Penumbra: Overture', String.raw`D:\Games\Penumbra Overture\overture.exe`, '7777', 40000, 'overture', 'Penumbra:_Overture', 'the_penumbra_collection', 'https://github.com/QuasiInteractive/penumbra-overture-coop'],
+  ['penumbra_overture', 'Penumbra: Overture', String.raw`D:\Games\Penumbra Collection\Overture\overture.exe`, '7777', 40000, 'overture', 'Penumbra:_Overture', 'the_penumbra_collection', 'https://github.com/QuasiInteractive/penumbra-overture-coop'],
   ['thief2_metal_age', 'Thief 2 - The Metal Age', String.raw`D:\Games\Thief 2 - The Metal Age\Thief2MP.exe`, '5198', 40000, 'thief2', 'Thief_II:_The_Metal_Age', 'thief_2_the_metal_age', 'https://github.com/Xanfre/T2Fix'],
   ['gothic_coop', 'Gothic', String.raw`D:\Games\Gothic\system\GothicMod.exe`, '1234', 1234, 'gothic1', 'Gothic', 'gothic', 'https://github.com/Gothic-Workshop/GothicCoop'],
   ['gothic2_coop', 'Gothic 2', String.raw`D:\Games\Gothic 2 Gold\system\Gothic2.exe`, '1234', 1234, 'gothic2', 'Gothic_II', 'gothic_2_gold_edition', 'https://github.com/Gothic-Workshop/GothicCoop'],

@@ -1,4 +1,6 @@
-# GNH 0.7.127 — Longbow 2: Patch
+# Longbow 2: Patch v GNH 0.7.133
+
+Gumb je bil uveden v 0.7.127 in je vključen tudi v trenutni 0.7.133.
 
 Gumb **Patch** združi dosedanji low-ping popravek in potrjeni popravek TEST4
 za pogostejše posodobitve helikopterja v `FLIGHT3.DLE`. Namešča isti štiribajtni
@@ -6,7 +8,7 @@ TEST4, ki je bil skupaj z low-ping popravkom preizkušen na PC1 in PC3.
 
 ## Uporaba
 
-1. Zgradi in namesti GNH 0.7.127 na oba računalnika.
+1. Na obeh računalnikih uporabi GNH 0.7.133 z ujemajočimi različicami igre.
 2. Ustavi sobo GNH in popolnoma zapri Longbow 2.
 3. Izberi Jane's Longbow 2 ter pravilno pot do `Longbow2x64.exe` ali `LB2.EXE`.
 4. Spodaj ob orodjih Firewall/UAC klikni **Patch**. Ponovi na drugem računalniku.
@@ -70,8 +72,9 @@ izvirnik. Ohrani lastno celotno kopijo igre za povrnitev druge različice.
 Uporabnik je potrdil skupni let v istem helikopterju na PC1/PC3 z GNH 0.7.126,
 low-ping in točno tem TEST4. 0.7.127 to kombinacijo združi pod gumb. Drugih
 različic igre, oddaljenih povezav (tudi prejšnjega testa z Avstralijo) in več
-igralcev s to objavo ne razglašamo za preverjene. Nov gumb in Windows installer
-je treba po gradnji še preveriti na Windows.
+igralcev s to objavo ne razglašamo za preverjene. Vzdrževalec je po vključitvi
+gumba potrdil uspešno delovanje na PC1/PC3. Vsak nov installer še vedno zahteva
+običajen Windows preizkus pred objavo.
 
 [Help / Forum](https://www.siljo-planet.net/thread/guide-jane-s-longbow-2.906)
 

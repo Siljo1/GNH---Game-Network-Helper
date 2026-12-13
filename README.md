@@ -17,8 +17,8 @@ and keeps a compatible relay available as fallback.
 
 - Direct IP UDP/TCP game profiles, with separate HOST and JOIN settings.
 - IPXWrapper profiles, DOSBox IPX and PCem networking modes.
-- A catalog of 243 profiles, plus the embedded DOSBox game catalog, with
-  executable paths, launch arguments and links to individual game guides.
+- A catalog of 248 game/emulator profiles, plus the embedded DOSBox game catalog,
+  with executable paths, launch arguments, mod/engine links and individual guides.
 - Game-specific LAN discovery and routing where supported; no VPN adapter is
   required for the local tunnel modes.
 - Optional dedicated-server launching for supported profiles, Minecraft Java
@@ -31,14 +31,16 @@ and keeps a compatible relay available as fallback.
 
 The helper does not include commercial games, ROMs, mods, game servers or game
 licenses. Install a compatible game/mod separately and follow its profile guide.
-Some profiles are marked **alpha**. A **tested** marker records the tests
-reported for that profile, not a guarantee for every game version, mod or NAT.
+The published [catalog](docs/SUPPORTED_GAMES.md) marks its entries **tested**
+following the maintainer's reports. This records reported profile tests, not a
+guarantee for every game version, mod or NAT. See [Validation](docs/VALIDATION.md)
+for the latest paired game tests and the scope of each confirmation.
 
 ## Getting started
 
-Use the Windows installer from this repository's **Releases** page when an
-official release has been published. At this source snapshot, signing is not
-configured; see the [Code signing policy](CODE_SIGNING.md).
+Download a published Windows installer from [GitHub Releases](https://github.com/Siljo1/GNH---Game-Network-Helper/releases/latest).
+The source version above can be newer than the latest published installer.
+Signing is not configured; see the [Code signing policy](CODE_SIGNING.md).
 
 1. Select the same game and compatible version on both computers.
 2. The HOST chooses **Host** and creates a room. Start hosting inside the game
@@ -49,6 +51,8 @@ configured; see the [Code signing policy](CODE_SIGNING.md).
 
 Use the logs to distinguish transport readiness, actual game payloads and a
 successful playable session. `DIRECT P2P ACTIVE` alone is not gameplay proof.
+For THUG2 Story Co-op, use the mod's **F10/F11** host/join controls and the
+localhost address in [the setup guide](docs/COOP_GAMES_0.7.132_SL.md).
 
 ## Build and contribute
 
@@ -76,8 +80,9 @@ the forum or Discord; remove private information from shared logs.
 
 ## Code signing policy
 
-Signing is **not active** in this source package. Publishing source on GitHub
-does not itself provide a certificate. See the [Code signing policy](CODE_SIGNING.md)
+The maintainer has submitted the SignPath Foundation application; approval
+and signing integration are pending. Signing is **not active** in this source
+package. Publishing source on GitHub does not itself provide a certificate. See the [Code signing policy](CODE_SIGNING.md)
 and [SignPath application guide](docs/SIGNPATH_APPLICATION.md). Official release
 approval remains a maintainer decision even after a provider accepts the project.
 

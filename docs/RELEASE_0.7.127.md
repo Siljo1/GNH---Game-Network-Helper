@@ -1,3 +1,5 @@
+> Historical source-release notes. Current source: [0.7.133](RELEASE_0.7.133.md); latest test status: [Validation](VALIDATION.md).
+
 # Game Network Helper 0.7.127 (unsigned)
 
 GNH 0.7.127 brings the tested Longbow 2 patch combination into one manual

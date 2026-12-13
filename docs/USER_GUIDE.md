@@ -1,4 +1,4 @@
-# Using GNH
+# Using GNH 0.7.133
 
 ## Before playing
 
@@ -6,6 +6,9 @@ Install the same compatible game/version/mod on each computer. Select its GNH
 profile and choose the executable once; paths are remembered per game. Read its
 Help / Forum guide for version requirements, hosting menus and local endpoint.
 A game supporting LAN does not automatically make every version compatible.
+The [catalog](SUPPORTED_GAMES.md) lists the current profiles, mod/engine links
+and individual guides. Install the compatible mod and any loader it requires
+on both PCs before starting the game.
 
 ## Host and Join
 
@@ -17,6 +20,36 @@ Some games join in their own menus and deliberately have no connect argument.
 HOST/JOIN launch arguments and dedicated choices are independent. Changing a
 JOIN setting does not overwrite HOST arguments. Select a saved server argument
 preset or use **+**, **Save** and **Remove** to manage per-game presets.
+
+## Recent co-op profiles
+
+| Profile | Native game transport | JOIN endpoint in the game/mod |
+| --- | --- | --- |
+| Diablo First Person | TCP 6112 | TCP/IP, `127.0.0.1:6112` |
+| THUG2 Story Co-op | UDP 5153 + TCP 5154 | `coop.ini`: `host_address=127.0.0.1`, `port=5153`; F11 |
+| Penumbra: Black Plague / Requiem | UDP 7790 | Manual IP join, `127.0.0.1:7790` |
+| Gothic 3 / G3 Together | UDP 34567 | `g3together.ini`: client role, address `127.0.0.1`, port 34567 |
+| Subnautica / Nitrox | UDP 11000 | Multiplayer server, `127.0.0.1:11000` |
+| The Long Dark / Sky Co-op | UDP 37855 | Mod Join menu, `127.0.0.1:37855` |
+| Stardew Valley | UDP 24642 | Co-op → Join LAN Game, `127.0.0.1` |
+
+For THUG2, open the GNH room first. HOST presses the mod's default **F10** and
+starts Story Mode; JOIN presses **F11** from the main menu. The ordinary LAN
+browser can connect directly on a shared LAN and is not the tested GNH co-op
+procedure. Both UDP 5153 and TCP 5154 must be forwarded by the selected profile.
+See [the five-game setup guide](COOP_GAMES_0.7.132_SL.md).
+
+Longbow 2 retains its manual **Patch** action and separate TCP/UDP routing.
+See [Patch instructions](LONGBOW2_0.7.127_SL.md) and
+[long-pause handling](LONGBOW2_0.7.128_SL.md).
+
+## Application updates
+
+Official installers are downloaded from [GitHub Releases](https://github.com/Siljo1/GNH---Game-Network-Helper/releases/latest).
+GNH checks the configured update manifest; that manifest can remain on the
+existing Siljo Planet service. Clients up to 0.7.130 affected by GitHub redirect
+errors need one manual installation of a published 0.7.131-or-newer build.
+The repair is included in 0.7.133. See [updater instructions](UPDATER_0.7.131_SL.md).
 
 ## Dedicated server options
 

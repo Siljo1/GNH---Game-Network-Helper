@@ -25,8 +25,10 @@ party involved in forwarding that traffic. Game/mod services can make additional
 connections independently of GNH.
 
 Opening help, store, project and support links opens third-party pages in your
-browser. Optional runtime/update downloads contact the relevant upstream service
-or configured source. Minecraft account/administrator lookup can contact Mojang's
+browser. Official installer updates download from GitHub Releases and its
+asset-delivery servers; those services receive ordinary connection/request
+metadata. The update manifest can remain on the Siljo Planet service. Optional
+runtime downloads contact their relevant upstream services or configured sources. Minecraft account/administrator lookup can contact Mojang's
 account services when requested. Their own policies apply.
 
 ## Local files

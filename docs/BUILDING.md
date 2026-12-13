@@ -14,6 +14,14 @@ x86_64-pc-windows-msvc --toolchain 1.90.0`. The checked-in `rust-toolchain.toml`
 selects that toolchain. Do not remove the Windows SDK or disable Windows security
 to fix a compiler-cache error.
 
+## TypeScript toolchain
+
+The application compiler is `typescript` 7.0.2. The checks under `tools/` use the
+separate classic API from `@typescript/typescript6`; the current public lockfile
+pins it to 6.0.2. Keep the two packages and their lockfile together. `npm ci`
+installs both, and `npm run check:typescript` verifies their roles before the
+frontend build. See [toolchain notes](TYPESCRIPT_7_0_2_SL.md).
+
 ## Prepare pinned upstream inputs
 
 From the repository root in PowerShell:
@@ -69,12 +77,20 @@ uses this same build path; see its README.
 ```sh
 npm ci
 npm run check:ci
+npm run check:native-lan
 npm --prefix relay-host ci
 npm --prefix relay-host run build
 npm --prefix relay-host/payload/pcem-relay ci
 npm --prefix relay-host/payload/pcem-relay test
 cargo test --manifest-path tools/core-checks/Cargo.toml --locked --lib --target x86_64-unknown-linux-gnu
 ```
+
+`check:ci` includes the GitHub updater and five new co-op profile checks.
+The updater checker uses `powershell.exe` on Windows or `pwsh` on Linux;
+`GNH_POWERSHELL` can select an installed interpreter. Native route checks need
+a host Rust compiler (`GNH_RUSTC` can select it) and run separately from the
+current Linux workflow's frontend command. The source preparation passed 120
+checks in that harness; see [Validation](VALIDATION.md).
 
 The explicit Linux target is required for Linux core tests because `.cargo/config.toml`
 selects the Windows desktop target. CMake can build the portable DSJ test targets
@@ -90,8 +106,8 @@ artifact**, including notices, exact upstream source archives and checksums.
 It does not publish a GitHub Release, submit signing requests or require secrets.
 
 See [Code signing policy](../CODE_SIGNING.md) for the later multi-stage signing
-integration. Compilation on this preparation machine does not replace the first
-Windows workflow run and an installed Windows smoke test.
+integration. A frontend build or Linux regression run does not replace a
+successful Windows workflow and an installed Windows smoke test.
 
 ## Build failures
 

@@ -2,10 +2,11 @@
 
 ## Current status
 
-**Signing is not configured in this source snapshot.** No SignPath application
-has been submitted by these build scripts, and no certificate or sponsorship is
-claimed. The active Windows workflow produces clearly labelled unsigned artifacts.
-Publishing this repository is one step toward applying, not automatic approval.
+**The maintainer has submitted the SignPath Foundation application.**
+Provider approval and signing integration are pending; no certificate or
+sponsorship is claimed. Signing is not active in this source snapshot. The
+Windows workflow produces clearly labelled unsigned artifacts and does not
+submit signing requests. Application submission is not approval.
 
 ## Project responsibilities
 

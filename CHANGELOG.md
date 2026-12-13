@@ -1,5 +1,38 @@
 # Changelog
 
+Current source: **0.7.133**. Older entries describe their initial release state;
+see [Validation](docs/VALIDATION.md) and [the catalog](docs/SUPPORTED_GAMES.md)
+for the latest reported test results.
+
+## 0.7.133 — direct guides and current documentation
+
+- Add direct Forum/help threads for Diablo First Person, Gothic 3, Penumbra:
+  Black Plague, Penumbra: Requiem and Tony Hawk's Underground 2.
+- Carry the unpublished 0.7.131 and 0.7.132 changes in one cumulative source package.
+- Record maintainer-confirmed 0.7.133 joins and helper traffic for all five games,
+  including THUG2's successful F10/F11 co-op flow over UDP 5153 and TCP 5154.
+- Refresh the 248-profile documentation with mod/engine links and all entries
+  marked tested at the maintainer's request. Update build, update, game and
+  SignPath application documentation without changing the application version.
+
+## 0.7.132 — five co-op profiles
+
+- Add Diablo First Person, THUG2 Story Co-op, Penumbra: Black Plague,
+  Penumbra: Requiem and Gothic 3 / G3 Together with isolated game identities.
+- Forward THUG2 game UDP 5153 separately from story-sync TCP 5154.
+- Add the supplied launchers, store/wiki/mod links and thumbnails, plus the
+  separate DevilutionX and Parallel Universe Patch links.
+- Change Penumbra: Overture's factory path to the Penumbra Collection directory;
+  preserve previously selected custom paths.
+
+## 0.7.131 — GitHub updater and reported catalog status
+
+- Follow validated HTTPS redirects when downloading GitHub Release installers;
+  retain installer/hash verification and remove incomplete downloads.
+- Include checks for redirect limits, loops, malformed targets and partial transfers.
+- Mark game profiles tested at the maintainer's request while preserving game routes.
+- Affected older clients need one manual installation of a new published build.
+
 ## 0.7.130 — Subnautica Nitrox and The Long Dark Sky Co-op
 
 - Add separate native-IP UDP profiles for Subnautica Nitrox (11000) and

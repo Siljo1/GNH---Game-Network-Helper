@@ -6,6 +6,11 @@ use super::GameId;
 
 pub fn validate(id: GameId, protocol: &str, local_base: u16, native_ports: &[u16]) -> Result<(), String> {
     let (name, expected, base, required): (&str, &str, Option<u16>, &[u16]) = match id {
+        GameId::DiabloFirstPerson => ("Diablo First Person", "tcp", Some(super::profiles::diablo_first_person::LOCAL_BASE_PORT), super::profiles::diablo_first_person::PORTS),
+        GameId::Thug2Coop => ("Tony Hawk's Underground 2", "mixed", Some(super::profiles::thug2_coop::LOCAL_BASE_PORT), super::profiles::thug2_coop::PORTS),
+        GameId::PenumbraBlackPlague => ("Penumbra: Black Plague", "udp", Some(super::profiles::penumbra_black_plague::LOCAL_BASE_PORT), super::profiles::penumbra_black_plague::PORTS),
+        GameId::PenumbraRequiem => ("Penumbra: Requiem", "udp", Some(super::profiles::penumbra_requiem::LOCAL_BASE_PORT), super::profiles::penumbra_requiem::PORTS),
+        GameId::Gothic3Together => ("Gothic 3", "udp", Some(super::profiles::gothic3_coop::LOCAL_BASE_PORT), super::profiles::gothic3_coop::PORTS),
         GameId::SubnauticaNitrox => ("Subnautica", "udp", Some(super::profiles::subnautica_nitrox::LOCAL_BASE_PORT), &[super::profiles::subnautica_nitrox::PORT]),
         GameId::TheLongDarkSkyCoop => ("The Long Dark", "udp", Some(super::profiles::the_long_dark::LOCAL_BASE_PORT), &[super::profiles::the_long_dark::PORT]),
         GameId::StardewValley => ("Stardew Valley", "udp", Some(super::profiles::stardew_valley::LOCAL_BASE_PORT), &[super::profiles::stardew_valley::PORT]),

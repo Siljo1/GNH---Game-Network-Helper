@@ -8,7 +8,7 @@ const cases=[
 ];
 (async()=>{
  for(const [id,title,exe,port,thumb,store,wiki,mod] of cases){
-  const p=ui.profiles[id];assert.equal(p.name,title);assert.equal(p.protocol,'udp');assert.equal(p.support,'alpha');
+  const p=ui.profiles[id];assert.equal(p.name,title);assert.equal(p.protocol,'udp');assert.equal(p.support,'tested');
   assert.equal(p.ports,String(port));assert.equal(ui.defaultConfig.direct_game_executables[id],exe);
   assert.equal(ui.defaultConfig.direct_game_ports[id],String(port));assert.equal(ui.defaultConfig.direct_upnp_enabled[id],false);
   for(const role of ['host','join']){

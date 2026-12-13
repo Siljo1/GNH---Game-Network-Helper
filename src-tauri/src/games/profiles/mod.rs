@@ -1,4 +1,9 @@
 //! One module per non-IPXWrapper game profile.
+pub mod diablo_first_person;
+pub mod thug2_coop;
+pub mod penumbra_black_plague;
+pub mod penumbra_requiem;
+pub mod gothic3_coop;
 pub mod subnautica_nitrox;
 pub mod the_long_dark;
 pub mod stardew_valley;
@@ -180,6 +185,11 @@ pub mod custom;
 
 pub fn resolve(profile: &str) -> Option<super::GameSpec> {
     match profile {
+        diablo_first_person::PROFILE => Some(diablo_first_person::SPEC),
+        thug2_coop::PROFILE => Some(thug2_coop::SPEC),
+        penumbra_black_plague::PROFILE => Some(penumbra_black_plague::SPEC),
+        penumbra_requiem::PROFILE => Some(penumbra_requiem::SPEC),
+        gothic3_coop::PROFILE => Some(gothic3_coop::SPEC),
         subnautica_nitrox::PROFILE => Some(subnautica_nitrox::SPEC),
         the_long_dark::PROFILE => Some(the_long_dark::SPEC),
         stardew_valley::PROFILE => Some(stardew_valley::SPEC),

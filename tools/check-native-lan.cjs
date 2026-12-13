@@ -33,7 +33,8 @@ const production = [
   `#[path=${JSON.stringify(path.join(root, 'src-tauri/src/dedicated_server.rs'))}] mod dedicated_server;`,
 ].join('\n');
 const fixture = fs.readFileSync(path.join(__dirname, 'tests/native-lan-config.rs'), 'utf8')
-  + '\n' + fs.readFileSync(path.join(__dirname, 'tests/survival-130-native.rs'), 'utf8');
+  + '\n' + fs.readFileSync(path.join(__dirname, 'tests/survival-130-native.rs'), 'utf8')
+  + '\n' + fs.readFileSync(path.join(__dirname, 'tests/coop-132-native.rs'), 'utf8');
 // Inner crate attributes must precede imports in the generated crate.
 const code = production + '\n' + fixture.replace('/* PRODUCTION_ITEMS */', '');
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'gnh-native-lan-'));

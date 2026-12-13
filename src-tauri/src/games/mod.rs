@@ -28,6 +28,11 @@ pub mod overlapped_udp;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GameId {
+    DiabloFirstPerson,
+    Thug2Coop,
+    PenumbraBlackPlague,
+    PenumbraRequiem,
+    Gothic3Together,
     SubnauticaNitrox,
     TheLongDarkSkyCoop,
     StardewValley,

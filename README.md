@@ -1,6 +1,6 @@
 # Game Network Helper (GNH)
 
-Current source version: **0.7.130**. [Release notes](docs/RELEASE_0.7.130.md).
+Current source version: **0.7.133**. [Release notes](docs/RELEASE_0.7.133.md).
 
 ![Siljo Planet](public/branding/siljo-planet.webp)
 

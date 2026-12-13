@@ -76,7 +76,7 @@ const exe = String.raw`D:\Games\Prey\Chairloader\ChairManager.exe`;
   // games/modes so Chairloader never leaks into another game's card.
   const source = fs.readFileSync(path.join(root, 'src/main.ts'), 'utf8');
   const ast = ts.createSourceFile('main.ts', source, ts.ScriptTarget.Latest, true);
-  const names = new Set(['setMelonLoaderButton', 'setEngineModButton', 'refreshGameInfo']);
+  const names = new Set(['setMelonLoaderButton', 'setExtraGameLinkButton', 'setEngineModButton', 'refreshGameInfo']);
   const functions = ast.statements.filter(n => ts.isFunctionDeclaration(n) && names.has(n.name?.text));
   const click = ast.statements.find(n => ts.isExpressionStatement(n)
     && n.getText(ast).startsWith('el.chairloaderBtn.addEventListener('));
@@ -88,6 +88,7 @@ const exe = String.raw`D:\Games\Prey\Chairloader\ChairManager.exe`;
   Object.assign(f.context, {
     refreshGameHelp() {}, setDosboxGameVisualSizing() {}, setStoreButton() {}, setServerListButton() {},
     refreshGameVisual() {}, emulatorDescriptions: {}, directEngineModLinks: f.context.assets.directEngineModLinks,
+    extraGameLinks: f.context.assets.extraGameLinks,
     shortProfileDescription: id => f.context.assets.gameDescriptions[id],
     gameProtocolLabel: profile => profile.protocol, pcGamingWikiUrl: id => f.context.assets.pcGamingWikiUrls[id],
     dosboxReferenceLabel: () => 'PCGamingWiki ↗', gameStoreLinkForDirect: id => f.context.assets.directStoreLinks[id],
@@ -97,6 +98,7 @@ const exe = String.raw`D:\Games\Prey\Chairloader\ChairManager.exe`;
   }).outputText, f.context);
   f.context.refreshGameInfo();
   assert.equal(f.el.chairloaderBtn.hidden, false);
+  assert.equal(f.el.extraGameLinkBtn.hidden, true);
   assert.equal(f.el.engineModBtn.dataset.url, f.context.assets.directEngineModLinks[id].url);
   f.calls.length = 0;
   await handler();

@@ -294,14 +294,19 @@
     "prey_2017_coop": "D:\\Games\\Prey\\Chairloader\\ChairManager.exe",
     "directplay_generic": "",
     "custom": "",
-    "penumbra_overture": "D:\\Games\\Penumbra Overture\\overture.exe",
+    "penumbra_overture": "D:\\Games\\Penumbra Collection\\Overture\\overture.exe",
     "thief2_metal_age": "D:\\Games\\Thief 2 - The Metal Age\\Thief2MP.exe",
     "gothic_coop": "D:\\Games\\Gothic\\system\\GothicMod.exe",
     "gothic2_coop": "D:\\Games\\Gothic 2 Gold\\system\\Gothic2.exe",
     "longbow2": "D:\\Games\\Longbow2\\Longbow2x64.exe",
     "stardew_valley": "D:\\Games\\Stardew Valley\\Stardew Valley.exe",
     "subnautica_nitrox": "D:\\Games\\Subnautica\\Subnautica_Nitrox\\Nitrox.Launcher.exe",
-    "the_long_dark": "D:\\Games\\TheLongDark\\tld.exe"
+    "the_long_dark": "D:\\Games\\TheLongDark\\tld.exe",
+    "diablo_first_person": "D:\\Games\\Diablo First Person\\Diablo First Person 1.0.2.exe",
+    "thug2_coop": "D:\\Games\\Tony Hawk's Underground 2\\THEMOD 1.3.exe",
+    "penumbra_black_plague": "D:\\Games\\Penumbra Collection\\Black Plague\\coop\\Black Plague Co-op.exe",
+    "penumbra_requiem": "D:\\Games\\Penumbra Collection\\Black Plague\\coop\\Requiem Co-op.exe",
+    "gothic3_coop": "D:\\Games\\Gothic 3\\Gothic3.exe"
   },
   "direct_game_arguments": {
     "devilutionx": "",
@@ -667,7 +672,17 @@
     "subnautica_nitrox:host": "",
     "subnautica_nitrox:join": "",
     "the_long_dark:host": "",
-    "the_long_dark:join": ""
+    "the_long_dark:join": "",
+    "diablo_first_person:host": "",
+    "diablo_first_person:join": "",
+    "thug2_coop:host": "",
+    "thug2_coop:join": "",
+    "penumbra_black_plague:host": "",
+    "penumbra_black_plague:join": "",
+    "penumbra_requiem:host": "",
+    "penumbra_requiem:join": "",
+    "gothic3_coop:host": "",
+    "gothic3_coop:join": ""
   },
   "direct_game_auto_launch": {
     "hidden_dangerous:host": true,
@@ -727,7 +742,17 @@
     "subnautica_nitrox:host": true,
     "subnautica_nitrox:join": true,
     "the_long_dark:host": true,
-    "the_long_dark:join": true
+    "the_long_dark:join": true,
+    "diablo_first_person:host": true,
+    "diablo_first_person:join": true,
+    "thug2_coop:host": true,
+    "thug2_coop:join": true,
+    "penumbra_black_plague:host": true,
+    "penumbra_black_plague:join": true,
+    "penumbra_requiem:host": true,
+    "penumbra_requiem:join": true,
+    "gothic3_coop:host": true,
+    "gothic3_coop:join": true
   },
   "direct_game_ports": {
     "hidden_dangerous": "",
@@ -758,7 +783,12 @@
     "longbow2": "26210",
     "stardew_valley": "24642",
     "subnautica_nitrox": "11000",
-    "the_long_dark": "37855"
+    "the_long_dark": "37855",
+    "diablo_first_person": "6112",
+    "thug2_coop": "5153,5154",
+    "penumbra_black_plague": "7790",
+    "penumbra_requiem": "7790",
+    "gothic3_coop": "34567"
   },
   "direct_iso_images": {
     "dark_colony": "D:\\Games\\Dark_Colony\\DarkColony.iso",
@@ -848,7 +878,12 @@
     "longbow2": "",
     "stardew_valley": "",
     "subnautica_nitrox": "",
-    "the_long_dark": ""
+    "the_long_dark": "",
+    "diablo_first_person": "",
+    "thug2_coop": "",
+    "penumbra_black_plague": "",
+    "penumbra_requiem": "",
+    "gothic3_coop": ""
   },
   "direct_server_arguments": {
     "devilutionx": "",
@@ -1076,7 +1111,12 @@
     "longbow2": "",
     "stardew_valley": "",
     "subnautica_nitrox": "",
-    "the_long_dark": ""
+    "the_long_dark": "",
+    "diablo_first_person": "",
+    "thug2_coop": "",
+    "penumbra_black_plague": "",
+    "penumbra_requiem": "",
+    "gothic3_coop": ""
   },
   "direct_use_dedicated_server": {
     "devilutionx": false,
@@ -1322,7 +1362,17 @@
     "subnautica_nitrox:host": false,
     "subnautica_nitrox:join": false,
     "the_long_dark:host": false,
-    "the_long_dark:join": false
+    "the_long_dark:join": false,
+    "diablo_first_person:host": false,
+    "diablo_first_person:join": false,
+    "thug2_coop:host": false,
+    "thug2_coop:join": false,
+    "penumbra_black_plague:host": false,
+    "penumbra_black_plague:join": false,
+    "penumbra_requiem:host": false,
+    "penumbra_requiem:join": false,
+    "gothic3_coop:host": false,
+    "gothic3_coop:join": false
   },
   "direct_add_hosts_entries": {
     "nfs_underground": false,
@@ -1373,7 +1423,12 @@
     "longbow2": false,
     "stardew_valley": false,
     "subnautica_nitrox": false,
-    "the_long_dark": false
+    "the_long_dark": false,
+    "diablo_first_person": false,
+    "thug2_coop": false,
+    "penumbra_black_plague": false,
+    "penumbra_requiem": false,
+    "gothic3_coop": false
   },
   "direct_upnp_enabled": {
     "devilutionx": false,
@@ -1599,7 +1654,12 @@
     "longbow2": false,
     "stardew_valley": false,
     "subnautica_nitrox": false,
-    "the_long_dark": false
+    "the_long_dark": false,
+    "diablo_first_person": false,
+    "thug2_coop": false,
+    "penumbra_black_plague": false,
+    "penumbra_requiem": false,
+    "gothic3_coop": false
   },
   "direct_local_base_port": 2300,
   "direct_bind_ip": "127.0.0.1",

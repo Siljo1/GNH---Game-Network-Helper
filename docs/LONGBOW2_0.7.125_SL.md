@@ -1,4 +1,4 @@
-> Zgodovinski zapis. Trenutna navodila: [0.7.127](LONGBOW2_0.7.127_SL.md).
+> Zgodovinski zapis. Za trenutni GNH 0.7.133 uporabi [Patch](LONGBOW2_0.7.127_SL.md), [nadaljevanje po pavzi](LONGBOW2_0.7.128_SL.md) in [trenutna preverjanja](VALIDATION.md).
 
 # Longbow 2 — preizkusni popravek GNH 0.7.125
 

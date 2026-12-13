@@ -8,10 +8,13 @@ neposredno povezavo med igralci in ohrani relay kot rezervno pot.
 
 Podpira Direct IP UDP/TCP, IPXWrapper, DOSBox IPX, PCem ter Screen Mirror za šest
 iger. HOST in JOIN imata ločene nastavitve. Priložen je tudi izvorni projekt
-izbirnega Relay Hosta. Igre, ROM-i in komercialne datoteke niso vključeni.
+izbirnega Relay Hosta. Katalog vsebuje **248 profilov iger in emulatorjev**,
+povezave do modov/pogonov ter neposredne vodiče. Na objavljenem seznamu imajo
+vsi vnosi po zahtevi vzdrževalca oznako **tested**; obseg potrditve je naveden v
+[preverjanjih](docs/VALIDATION.md). Igre, ROM-i in komercialne datoteke niso vključeni.
 
 - [Navodila za uporabo](docs/USER_GUIDE.md)
-- [Prva objava na GitHub in prijava za podpisovanje](docs/GITHUB_SETUP_SL.md)
+- [Posodobitve na GitHubu, izdaje in podpisovanje](docs/GITHUB_SETUP_SL.md)
 - [Gradnja iz kode](docs/BUILDING.md)
 - [Seznam profilov](docs/SUPPORTED_GAMES.md)
 - [Forum](https://www.siljo-planet.net/forum/game-network-helper-gnh.6)
@@ -19,9 +22,16 @@ izbirnega Relay Hosta. Igre, ROM-i in komercialne datoteke niso vključeni.
 
 Za igranje izberita isto igro in združljivo različico. HOST ustvari sobo,
 JOIN vnese njeno kodo. V igri uporabita naslov ali meni iz navodil profila.
-Naslov 127.0.0.1 in vrata niso enaki pri vseh profilih.
+Naslov 127.0.0.1 in vrata niso enaki pri vseh profilih. Pri THUG2 Story Co-op
+uporabita **F10/F11** in postopek iz [vodiča](docs/COOP_GAMES_0.7.132_SL.md).
+
+Objavljeni installerji so na [GitHub Releases](https://github.com/Siljo1/GNH---Game-Network-Helper/releases/latest).
+Izvorna koda je lahko novejša od zadnjega objavljenega installerja. Starejši
+updaterji s težavo preusmeritev potrebujejo enkratno ročno namestitev novega
+installerja po objavi; glej [navodila za posodobitev](docs/UPDATER_0.7.131_SL.md).
 
 Lastna koda je objavljena z [licenco MIT](LICENSE), ki je odprtokodna.
 Licence drugih komponent so navedene [posebej](THIRD_PARTY.md).
-[Podpisovanje](CODE_SIGNING.md) v tem paketu še ni aktivirano in odobritev
-ponudnika ni samodejna. Preberi tudi [zasebnost](PRIVACY.md).
+Prijava za SignPath Foundation je oddana; odobritev in nastavitev
+[podpisovanja](CODE_SIGNING.md) še nista potrjeni. Gradnje so nepodpisane.
+Preberi tudi [zasebnost](PRIVACY.md).

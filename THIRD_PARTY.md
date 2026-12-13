@@ -34,4 +34,4 @@ installation under Npcap's terms. The SDK download does not install a driver.
 See [Npcap redistribution information](https://npcap.com/oem/redist).
 
 The six Screen Mirror projects and the PCem shim source were supplied as part of
-GNH. Their game data is excluded. See [source provenance](docs/SOURCE_PROVENANCE.md).
+GNH. Their game data is excluded. See [source provenance](https://github.com/Siljo1/GNH---Game-Network-Helper/blob/main/docs/SOURCE_PROVENANCE.md).

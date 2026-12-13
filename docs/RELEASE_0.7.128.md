@@ -1,3 +1,5 @@
+> Historical source-release notes. Current source: [0.7.133](RELEASE_0.7.133.md); latest test status: [Validation](VALIDATION.md).
+
 # Game Network Helper 0.7.128 (unsigned)
 
 Fix Longbow 2's HOST-side UDP peer lifetime during long pauses. Previously,

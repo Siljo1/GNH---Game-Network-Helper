@@ -1,76 +1,64 @@
-# Prva objava GNH na GitHub
+# Posodobitve GNH na GitHubu
 
-## 1. Uporabi čisto mapo
+Trenutna izvorna različica je **0.7.133**. Repozitorij je že javen na
+[Siljo1/GNH---Game-Network-Helper](https://github.com/Siljo1/GNH---Game-Network-Helper).
 
-Ta paket je **celoten izvorni projekt**, ne popravek za prepis čez delovno mapo.
-Razpakiraj ga v novo mapo. Objavi vsebino mape `GNH`, skupaj s `.github`, `.cargo`,
-izvornimi projekti in licencami. Osebnih nastavitev, dnevnikov, iger,
-`node_modules`, `target`, `dist` in že zgrajenih EXE/DLL datotek ne dodajaj.
+## Posodobitev obstoječega projekta
 
-Lastna koda ima licenco **MIT**. MIT je odprtokodna licenca in dovoljuje uporabo,
-spreminjanje ter distribucijo. Licence tujih komponent se ohranijo ločeno.
-Sama izbira licence ali objava na GitHub še ne zagotavlja odobritve podpisovanja.
+Najprej lokalno zgradi aplikacijo in preizkusi spremenjene igre. Nato vse datoteke
+iste posodobitve prenesi skupaj v eno vejo/pull request. GitHub CI preverja stanje
+celotnega commita, zato delni prenosi lahko začasno povzročijo manjkajoče skripte,
+neujemanje različic ali manjkajoče datoteke.
 
-## 2. Najlažje: GitHub Desktop
+Pri izvornem paketu kopiraj **vsebino mape `patch`** v koren projekta. Ohrani
+podmape, tudi `.github`; same mape `patch` ne dodajaj kot novega nivoja.
+Skupni paket 0.7.133 že vključuje spremembe 0.7.131 in 0.7.132.
 
-1. Namesti GitHub Desktop in se prijavi s svojim računom.
-2. Izberi **File → New repository**; ime je lahko `GNH`.
-3. V mapo novega repozitorija kopiraj vsebino priložene mape `GNH`, tudi skrite
-   konfiguracijske mape. Ne ustvarjaj dodatnega nivoja `GNH/GNH` v repozitoriju.
-4. Preglej seznam datotek in ustvari prvi commit: `Publish GNH 0.7.120 source`.
-5. Klikni **Publish repository** in odstrani kljukico **Keep this code private**.
-6. Na GitHub preveri, da se README prikazuje in da sta licenci ter `.github/workflows`
-   res objavljeni. Opis in topics imaš pripravljene v `REPO_DESCRIPTION.txt`.
+Najlažje je z GitHub Desktop: v lokalni kopiji zamenjaj datoteke, preglej spremembe,
+ustvari commit in ga pošlji na svojo vejo. V spletnem GitHub urejevalniku lahko
+v **Add file → Upload files** povlečeš več datotek in map hkrati. Zaščiteni `main`
+posodobi prek pull requesta; zaščite zaradi običajnega popravka ni treba izklapljati.
 
-Če GitHub ob ustvarjanju ponudi svoj README ali licenco, ju ne dodajaj še enkrat.
-Račun in repozitorij ustvari pod svojim dejanskim GitHub imenom.
+Preveri usklajene različice v root in Relay Host `package.json`/lockfile,
+`Cargo.toml`/lockfile ter Tauri metapodatkih. Uporabi `npm ci`; odvisnosti namesti
+iz pripadajočih lockfile datotek. Ne objavljaj osebnega `config.json`, dnevnikov,
+iger, `node_modules`, `target`, `dist` ali zgrajenih EXE/DLL med izvorno kodo.
 
-## 3. Alternativa: ukazna vrstica
+## CI, Windows build in izdaja
 
-V mapi s projektom zaženi vsak ukaz posebej:
+1. Počakaj na uspešen **CI** in združi pull request v `main`.
+2. Za aplikacijsko posodobitev odpri **Actions → Windows build (unsigned) →
+   Run workflow**, izberi `main` in zaženi gradnjo.
+3. Iz uspešnega zagona prenesi **Artifacts** ZIP in na Windows preizkusi installer.
+4. V **Releases → Draft a new release** uporabi oznako `v0.7.133` in commit, iz
+   katerega je bil installer dejansko zgrajen. Prilagodi [predlogo](RELEASE_TEMPLATE.md).
+5. Priloži installer in celoten distribucijski paket z obvestili, viri odvisnosti
+   ter kontrolnimi vsotami. Samodejni GitHub »Source code« arhiv ne vsebuje vseh
+   tujih izvornih arhivov, prenesenih med gradnjo.
+6. V obstoječem admin obrazcu posodobi GNH update manifest z neposrednim URL-jem
+   novega GitHub Release installerja in njegovim SHA-256. Prenosi ostanejo na GitHubu.
 
-```sh
-git init -b main
-git add .
-git status --short
-git commit -m "Publish GNH 0.7.120 source"
-```
+Sama sprememba dokumentacije ne zahteva nove številke aplikacije ali novega
+installerja. Za to dokumentacijsko dopolnitev različica ostane **0.7.133**.
 
-Na GitHub ustvari prazen **Public** repozitorij. Nato uporabi točna ukaza za
-`git remote add origin ...` in `git push -u origin main`, ki ju pokaže GitHub.
-V ukaze ne zapisuj osebnega dostopnega žetona. Uporabi GitHub Desktop ali običajno
-Git prijavo. Če imaš že svoj Git repozitorij, ohrani njegovo zgodovino.
+Uporabniki s starim downloaderjem, ki zavrača preusmeritve, po objavi enkrat
+ročno namestijo novo različico. Namestitev starega 0.7.130 tega ne odpravi;
+[popravek](UPDATER_0.7.131_SL.md) je vključen od 0.7.131 naprej.
 
-## 4. Preveri gradnjo in prvo izdajo
+## Če projekt objavljaš prvič
 
-Po objavi odpri **Actions** in preveri samodejni **CI**. Nato izberi
-**Windows build (unsigned) → Run workflow** na veji `main`. Uspešen zagon ustvari
-ZIP v razdelku Artifacts na dnu zagona. Prenesi ga in preizkusi installer.
+Uporabi celoten čist izvorni projekt z licencami in podmapami. V GitHub Desktop
+ustvari repozitorij iz te mape in ga objavi kot **Public**. Pri ukazni vrstici
+uporabi običajno prijavo v Git in preglej `git status` pred commitom. Obstoječemu
+repozitoriju ohrani zgodovino; ne ustvarjaj dodatnega nivoja `GNH/GNH`.
 
-Za prvo izdajo izberi **Releases → Draft a new release**, oznako `v0.7.120` in
-ustrezni commit. Uporabi `docs/RELEASE_TEMPLATE.md`; relativne povezave do politike
-in zasebnosti zamenjaj z dejanskima povezavama repozitorija. Priloži installer,
-SHA256SUMS, obvestila in vse izvorne arhive iz workflow artefakta. Samodejni
-GitHub »Source code« arhiv ne vsebuje med gradnjo prenesenih tujih izvornih arhivov.
-Za prvo izdajo pošteno napiši, da je nepodpisana.
+## Podpisovanje
 
-V nastavitvah repozitorija vključi MFA za račun, zasebno prijavo ranljivosti in,
-kjer je na voljo, zaščito glavne veje s pregledi/CI. V `.github/CODEOWNERS` dodaj
-svoj pravi GitHub račun. `CODE_SIGNING.md` pred prijavo dopolni z dejanskimi računi
-za razvoj, pregled in ročno odobritev podpisovanja. Ne dodajaj izmišljenih oseb.
+Vzdrževalec je prijavo za SignPath Foundation že oddal. Odobritev in podpisna
+integracija še nista potrjeni, zato trenutni workflow gradi **unsigned** artefakte.
+Povezave in projektni opis so v [pregledu prijave](SIGNPATH_APPLICATION_READY.md).
 
-## 5. Vloga za brezplačno podpisovanje
-
-Preberi `docs/SIGNPATH_APPLICATION.md` in [pogoje](https://signpath.org/terms).
-Prijavo oddaš na [signpath.org/apply](https://signpath.org/apply). Priloži povezave
-do javnega repozitorija, izdaje, domače strani/foruma, funkcionalnosti, licence,
-politike podpisovanja in zasebnosti. Opis za obrazec je že pripravljen.
-
-Ponudnik preveri projekt in njegovo prepoznavnost. Odprta koda sama po sebi še
-ni zagotovilo odobritve. Trenutni workflow nima podpisnih skrivnosti in ničesar
-sam ne oddaja v podpis. Po odobritvi je treba nastaviti podpisovanje lastnih
-pomožnih EXE/DLL datotek **pred vgradnjo**, nato aplikacije ter installerja in
-uninstallerja. Začetni primer v `docs/examples` obravnava samo glavni EXE.
-
-To ne podpiše Rustovih razvojnih proc-macro DLL datotek ali tujih modov v igrah.
-Gradnje ne uporabljaj kot razloga za samodejno izklapljanje SAC/SmartScreen.
+Računi z dostopom do kode ali podpisovanja morajo uporabljati MFA. V zaščiti
+glavne veje izberi dejanski `source-checks` med zahtevanimi preverjanji. Zunanje
+prispevke pregleda vzdrževalec; projekt ne trdi, da ima neodvisnega drugega pregledovalca.
+Po odobritvi nastavi podpisovanje po [politiki](../CODE_SIGNING.md).

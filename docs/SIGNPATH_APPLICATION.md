@@ -1,6 +1,9 @@
 # SignPath application preparation
 
-This is an application aid, not a claim that GNH has been accepted. Read the
+The maintainer has submitted the application; provider approval and signing
+integration are pending. Keep this description and the [project links](SIGNPATH_APPLICATION_READY.md)
+for follow-up information requested by SignPath. This is not a claim that GNH
+has been accepted. Read the
 [current conditions](https://signpath.org/terms) and
 [application page](https://signpath.org/apply) before submitting.
 

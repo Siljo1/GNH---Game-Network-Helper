@@ -1,7 +1,10 @@
-# GNH 0.7.130 — Subnautica in The Long Dark
+# Subnautica in The Long Dark — GNH 0.7.133
 
-Obe novi igri sta za zdaj **alpha**: izvorni zajemi in koda modov potrjujejo
-vrata, igranje prek GNH pa je treba še potrditi z logoma HOST in JOIN.
+Profila sta bila uvedena v 0.7.130 in sta vključena v trenutni GNH.
+
+Oba profila imata status **tested** po potrjenem preizkusu vzdrževalca in
+pregledu pripadajočih GNH logov. UDP vrata ostajajo 11000 za Nitrox in 37855
+za Sky Co-op; dodatni voice kanal ni del te potrditve.
 Na obeh PC-jih uporabi nov GNH ter enake združljive različice igre in moda.
 Argumente za zagon pusti prazne. GNH ne namešča modov ali spreminja svetov.
 
@@ -68,7 +71,7 @@ Povezave: [Steam](https://store.steampowered.com/app/305620/The_Long_Dark/),
 [MelonLoader](https://github.com/LavaGang/MelonLoader),
 [Sky Co-op Reborn](https://github.com/Filigrani/SkyCoop/tree/Reborn).
 
-## Potrditev po testu
+## Ponovni preizkus in diagnostika
 
 Po priključitvi vsaj minuto skupaj igrajta. Preverita vidnost in premikanje
 obeh igralcev ter skupna dejanja v svetu. Nato shrani oba GNH loga in preveri:

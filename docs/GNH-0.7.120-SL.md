@@ -1,3 +1,5 @@
+> Historical preparation record for 0.7.120. Current source and instructions: [README](../README.md), [Build](BUILDING.md), [Validation](VALIDATION.md).
+
 # GNH 0.7.120 — forum povezave in privzete HOST nastavitve
 
 Osnova: priloženi projekt GNH 0.7.119 (`gnh(9).zip`). Nastavitve zagonov

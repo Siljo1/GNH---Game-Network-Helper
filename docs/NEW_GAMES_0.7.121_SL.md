@@ -1,11 +1,13 @@
-# GNH 0.7.121 — štiri nove igre
+# Penumbra: Overture, Thief II, Gothic in Gothic II — GNH 0.7.133
 
-GNH **0.7.121** podpira **Penumbra: Overture**, **Thief 2 - The Metal Age**, **Gothic** in **Gothic 2**. Vse štiri imajo status **tested**: uporabnik je 6. decembra 2026 potrdil uspešno pridružitev in igranje, oba GNH loga pa kažeta dejanski promet igre v obe smeri. Ta dopolnitev ohranja isto verzijo, dodaja neposredne Help / Forum povezave in odstranjuje neuporabljeno konstanto ROUTE_KEY. Mrežne poti in vrata ostanejo enaki. Igre in modi niso vključeni v patch.
+Profili so bili uvedeni v 0.7.121. Spodnja navodila veljajo tudi za trenutni GNH.
+
+GNH **0.7.133** podpira **Penumbra: Overture**, **Thief 2 - The Metal Age**, **Gothic** in **Gothic 2**. Vse štiri imajo status **tested**: uporabnik je 6. decembra 2026 potrdil uspešno pridružitev in igranje, oba GNH loga pa kažeta dejanski promet igre v obe smeri. Neposredne Help / Forum povezave so vključene. Overture ima od 0.7.132 novo privzeto pot, mrežne poti in vrata pa ostanejo enaki. Igre in modi niso vključeni v patch.
 
 ## Lokalna nadgradnja
 
-1. Zapri GNH in igre. Vsebino mape **patch** iz lokalnega paketa prekopiraj v koren svojega obstoječega projekta **GNH 0.7.120**, kjer je package.json, ter dovoli zamenjavo.
-2. Ohrani svoj config.json in podatke iger. Zaženi običajni lokalni build (installer ali portable). Glavni program bo imel različico **0.7.121**.
+1. Zapri GNH in igre. Uporabi trenutni installer ali ustrezni skupni izvorni paket **0.7.133**. Pri izvornem paketu vsebino mape **patch** kopiraj v koren projekta in ohrani podmape.
+2. Ohrani svoj config.json in podatke iger. Izvorni projekt zgradi po običajnem postopku; starega popravka 0.7.121 ni treba nanašati posebej.
 3. V razdelku Direct IP / DirectPlay / Native izberi novo igro. Vnesene so zahtevane privzete poti, slike, GOG, PCGamingWiki in povezava do moda.
 4. Igre zaženi prek GNH na obeh računalnikih; koda sobe in izbrani profil se morata ujemati. Gostitelj igra v isti igri — ti profili ne zaganjajo posebnega headless dedicated strežnika.
 
@@ -28,14 +30,14 @@ Vse datoteke v mapi patch so izvorne datoteke oziroma razvojna preverjanja. Test
 
 Uporabljene poti:
 
-- D:\Games\Penumbra Overture\overture.exe
+- D:\Games\Penumbra Collection\Overture\overture.exe
 - D:\Games\Thief 2 - The Metal Age\Thief2MP.exe
 - D:\Games\Gothic\system\GothicMod.exe
 - D:\Games\Gothic 2 Gold\system\Gothic2.exe
 
 Slike so vezane na obstoječe spletne datoteke /ab/public/assets/game_thumbs/gnh/overture.webp, thief2.webp, gothic1.webp in gothic2.webp.
 
-## Preverjanje
+## Preverjanja ob uvedbi 0.7.121
 
 Uspešni so TypeScript/Vite build, dejanski HOST/JOIN UI in launch testi vseh štirih novih profilov, 93 prenosljivih Rust testov native poti (vključno s Penumbra config/backup ter Thiefovim ločenim kontrolnim endpointom), 390 obstoječih x86 socket/DP8 regresijskih primerov, preverjanja starih profilov, shranjenih argumentov in relay build cache.
 

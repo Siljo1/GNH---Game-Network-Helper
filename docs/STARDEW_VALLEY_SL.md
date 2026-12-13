@@ -1,4 +1,6 @@
-# Stardew Valley prek GNH 0.7.129
+# Stardew Valley prek GNH 0.7.133
+
+Profil je bil uveden v 0.7.129; njegova vrata in način povezave ostajajo enaki.
 
 Profil uporablja domači LAN/IP način igre, UDP 24642. Privzeta pot je
 `D:\Games\Stardew Valley\Stardew Valley.exe`. Argumente pusti prazne.

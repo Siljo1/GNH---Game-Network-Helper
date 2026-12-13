@@ -1,8 +1,8 @@
-> Zgodovinski zapis. Trenutna navodila: [0.7.127](LONGBOW2_0.7.127_SL.md).
+> Zgodovinski zapis. Za trenutni GNH 0.7.133 uporabi [Patch](LONGBOW2_0.7.127_SL.md), [nadaljevanje po pavzi](LONGBOW2_0.7.128_SL.md) in [trenutna preverjanja](VALIDATION.md).
 
 # GNH 0.7.123 — Longbow 2, meritev med letom
 
-> Poznejši zajem je potrdil UDP let zunaj starega TCP tunela. Trenutna razlaga in preizkusna podpora sta v [opombah 0.7.125](LONGBOW2_0.7.125_SL.md).
+> Poznejši zajem je potrdil UDP let zunaj starega TCP tunela. Arhivska razlaga uvedbe UDP je v [opombah 0.7.125](LONGBOW2_0.7.125_SL.md).
 
 Posodobitev: [0.7.124 — ponavljanje paketov pri daljšem RTT](LONGBOW2_0.7.124_SL.md).
 

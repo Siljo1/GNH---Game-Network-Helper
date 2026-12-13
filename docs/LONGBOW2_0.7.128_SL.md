@@ -1,4 +1,6 @@
-# GNH 0.7.128 — Longbow 2: nadaljevanje po daljši pavzi
+# Longbow 2: nadaljevanje po daljši pavzi v GNH 0.7.133
+
+Popravek je bil uveden v 0.7.128 in je vključen v trenutni 0.7.133.
 
 ## Vzrok in sprememba
 
@@ -19,7 +21,7 @@ obstoječa izjema NFS Rivals ostane ohranjena. Globalna meja 120 sekund ni odstr
 ## Namestitev in preizkus na PC1 / PC3
 
 1. Zapri igro na obeh računalnikih ter ustavi sobo GNH.
-2. Posodobi izvorni projekt 0.7.127 s tem paketom in zgradi GNH 0.7.128.
+2. Namesti oziroma zgradi trenutni GNH 0.7.133; starega popravka 0.7.128 ni treba nanašati posebej.
 3. Namesti novo aplikacijo na oba računalnika ter ustvari novo sobo.
 4. Že nameščena low-ping in TEST4 ostaneta veljavna; gumba Patch ni treba ponovno
    uporabiti. Štirje podprti vhodni hashi in končni bajti popravka so nespremenjeni.
@@ -33,7 +35,7 @@ obstoječa izjema NFS Rivals ostane ohranjena. Globalna meja 120 sekund ni odstr
 Popravek ne obnavlja že pokvarjene povezave sredi stare misije. Za preizkus
 začni z zaprto igro in novo sobo na novi različici.
 
-## Preverjanja in meje potrditve
+## Preverjanja ob uvedbi 0.7.128 in meje potrditve
 
 - 19 testov prenosa/meritev: dejanske lokalne UDP vtičnice, produkcijska funkcija
   čiščenja in clock-skoki na 119, 120, 125, 180 ter 600 sekund nedejavnosti.

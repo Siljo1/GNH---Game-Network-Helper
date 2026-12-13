@@ -1,11 +1,11 @@
 # TypeScript 7.0.2 in orodja GNH
 
-Ta posodobitev spreminja razvojna orodja za GNH **0.7.130**. Različica aplikacije, nastavitve iger, njihove oznake, omrežna koda in namestitveni program ostanejo enaki.
+Razdelitev prevajalnika in klasičnega API-ja je bila uvedena pri GNH **0.7.130** in je vključena v trenutni **0.7.133**. Za že posodobljeni projekt ne uporabljaj ponovno starega popravka; namesti odvisnosti iz trenutnega lockfile z `npm ci`.
 
 ## Zakaj sta nameščena dva paketa
 
 - `typescript` **7.0.2** zagotavlja ukaz `tsc` za preverjanje in gradnjo aplikacije.
-- `@typescript/typescript6` **6.0.2** zagotavlja klasični JavaScript API za obstoječa preverjanja v mapi `tools`. Priloženi `package-lock.json` za ta API zaklene TypeScript **6.0.3**.
+- `@typescript/typescript6` **6.0.2** zagotavlja klasični JavaScript API za obstoječa preverjanja v mapi `tools`. Trenutni javni `package-lock.json` za ta API zaklene TypeScript **6.0.2**; lokalni paket lahko vsebuje drugo združljivo zaklenjeno različico 6.x.
 - Orodja dostopajo do klasičnega API-ja prek skupne datoteke `tools/typescript-api.cjs`. Tako klici `createSourceFile` in `transpileModule` delujejo tudi po prehodu glavnega prevajalnika na TypeScript 7.
 - `npm run check:typescript` preveri nameščeni različici, dejanski ukaz `tsc` in uporabo klasičnega API-ja. Ta preizkus se izvede tudi na začetku `npm run build`.
 
@@ -15,7 +15,7 @@ Uradna razlaga sočasne uporabe prevajalnika 7 in klasičnega API-ja 6: [Microso
 
 ## Namestitev popravka
 
-Uporabi paket, ki ustreza tvojemu projektu: `LOCAL` za lokalni projekt in `GITHUB` za javni repozitorij. Vsebino mape `patch` kopiraj v koren projekta GNH 0.7.130 ter zamenjaj vse priložene datoteke. Mape `patch` same ne dodajaj kot nove podmape projekta.
+Uporabi trenutni skupni paket **0.7.133**, ki ustreza tvojemu projektu: `LOCAL` za lokalni projekt in `GITHUB` za javni repozitorij. Vsebino mape `patch` kopiraj v koren projekta ter ohrani podmape. Za že posodobljeni projekt je dovolj `npm ci`; ločen stari TypeScript popravek ni potreben.
 
 `package.json`, `package-lock.json` in spremenjena orodja posodobi skupaj. Stari `node_modules` sam po sebi ne vsebuje novega API paketa.
 

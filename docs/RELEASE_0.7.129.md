@@ -1,3 +1,5 @@
+> Historical source-release notes. Current source: [0.7.133](RELEASE_0.7.133.md); latest test status: [Validation](VALIDATION.md).
+
 # Game Network Helper 0.7.129 (unsigned)
 
 - Added **Stardew Valley** native LAN/IP co-op, using UDP 24642 and

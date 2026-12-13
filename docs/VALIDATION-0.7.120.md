@@ -1,3 +1,5 @@
+> Historical preparation record for 0.7.120. Current source and instructions: [README](../README.md), [Build](BUILDING.md), [Validation](VALIDATION.md).
+
 # Validation — GNH 0.7.120
 
 Date: 2026-12-03. Base: supplied `gnh(9).zip` (0.7.119).

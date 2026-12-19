@@ -5,6 +5,8 @@
 //! switches are sourced only from the selected module. IPXWrapper titles remain
 //! intentionally grouped in ipxwrapper.rs.
 
+pub mod borderlands;
+pub mod ipx_path;
 pub mod ipxwrapper;
 pub mod profiles;
 pub mod longbow2_ping;
@@ -28,6 +30,10 @@ pub mod overlapped_udp;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GameId {
+    BorderlandsPreSequel,
+    Borderlands,
+    Borderlands2,
+    Borderlands3,
     DiabloFirstPerson,
     Thug2Coop,
     PenumbraBlackPlague,

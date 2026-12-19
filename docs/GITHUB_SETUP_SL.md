@@ -1,6 +1,6 @@
 # Posodobitve GNH na GitHubu
 
-Trenutna izvorna različica je **0.7.133**. Repozitorij je že javen na
+Trenutna izvorna različica je **0.7.134**. Repozitorij je že javen na
 [Siljo1/GNH---Game-Network-Helper](https://github.com/Siljo1/GNH---Game-Network-Helper).
 
 ## Posodobitev obstoječega projekta
@@ -10,9 +10,10 @@ iste posodobitve prenesi skupaj v eno vejo/pull request. GitHub CI preverja stan
 celotnega commita, zato delni prenosi lahko začasno povzročijo manjkajoče skripte,
 neujemanje različic ali manjkajoče datoteke.
 
-Pri izvornem paketu kopiraj **vsebino mape `patch`** v koren projekta. Ohrani
-podmape, tudi `.github`; same mape `patch` ne dodajaj kot novega nivoja.
-Skupni paket 0.7.133 že vključuje spremembe 0.7.131 in 0.7.132.
+Paket **LOCAL** uporabi samo za lokalni projekt. Vsebino mape `patch` prenesi v koren projekta.
+Paket **GITHUB** je pripravljen za javni projekt 0.7.133. Iz razširjenega ZIP-a
+prenesi vse datoteke in podmape skupaj neposredno v koren repozitorija.
+Spletni paket za sličice ostane ločen.
 
 Najlažje je z GitHub Desktop: v lokalni kopiji zamenjaj datoteke, preglej spremembe,
 ustvari commit in ga pošlji na svojo vejo. V spletnem GitHub urejevalniku lahko
@@ -30,16 +31,13 @@ iger, `node_modules`, `target`, `dist` ali zgrajenih EXE/DLL med izvorno kodo.
 2. Za aplikacijsko posodobitev odpri **Actions → Windows build (unsigned) →
    Run workflow**, izberi `main` in zaženi gradnjo.
 3. Iz uspešnega zagona prenesi **Artifacts** ZIP in na Windows preizkusi installer.
-4. V **Releases → Draft a new release** uporabi oznako `v0.7.133` in commit, iz
+4. V **Releases → Draft a new release** uporabi oznako `v0.7.134` in commit, iz
    katerega je bil installer dejansko zgrajen. Prilagodi [predlogo](RELEASE_TEMPLATE.md).
 5. Priloži installer in celoten distribucijski paket z obvestili, viri odvisnosti
    ter kontrolnimi vsotami. Samodejni GitHub »Source code« arhiv ne vsebuje vseh
    tujih izvornih arhivov, prenesenih med gradnjo.
 6. V obstoječem admin obrazcu posodobi GNH update manifest z neposrednim URL-jem
    novega GitHub Release installerja in njegovim SHA-256. Prenosi ostanejo na GitHubu.
-
-Sama sprememba dokumentacije ne zahteva nove številke aplikacije ali novega
-installerja. Za to dokumentacijsko dopolnitev različica ostane **0.7.133**.
 
 Uporabniki s starim downloaderjem, ki zavrača preusmeritve, po objavi enkrat
 ročno namestijo novo različico. Namestitev starega 0.7.130 tega ne odpravi;

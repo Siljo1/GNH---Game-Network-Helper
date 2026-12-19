@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),ts=require('./typescript-api.cjs');
 const {loadUi}=require('./audit-game-catalog.cjs');
-const ui=loadUi(root), windows=Object.entries(ui.profiles).map(([key,g])=>({key,name:g.name,protocol:g.protocol,ipxKey:g.ipxLobbyKey}));
+const ui=loadUi(root), windows=Object.entries(ui.profiles).map(([key,g])=>({key,name:g.name,legacyName:g.legacyName,protocol:g.protocol,ipxKey:g.ipxLobbyKey}));
 const dosSource=fs.readFileSync(path.join(root,'src-tauri/src/dosbox_profiles.rs'),'utf8');
 const dosbox=[...dosSource.matchAll(/DosboxEmbeddedProfile\s*\{\s*key:\s*"([^"]+)",\s*name:\s*"([^"]+)",\s*ini:\s*r###"([\s\S]*?)"###/g)]
  .map(m=>({key:m[1],name:m[2],network_mode:m[3].match(/^NETWORK_MODE=(\w+)/m)?.[1]||'ipx'}));
@@ -20,6 +20,15 @@ for(const game of windows){
   :base({game_key:game.key,direct_protocol:game.protocol});
  const selected=resolveAutoJoin(result(room),'AB12CD',windows,dosbox);
  assert.equal(selected.profile,game.key);assert.equal(selected.mode,game.protocol==='ipxwrapper'?'ipxwrapper':'direct_game');catalogChecks++;
+}
+for(const game of windows.filter(item => item.legacyName)){
+ for(const label of [game.name,game.legacyName.toUpperCase()]){
+  const oldRoom=base({game_name:label,direct_protocol:game.protocol});
+  const match=resolveAutoJoin(result(oldRoom),'AB12CD',windows,dosbox);
+  assert.equal(match.profile,game.key);assert.equal(match.name,game.name);
+  assert.throws(()=>resolveAutoJoin(result({...oldRoom,game_key:'unknown-game'}),'AB12CD',windows,dosbox));
+  assert.throws(()=>resolveAutoJoin(result({...oldRoom,game_name:label+' extra'}),'AB12CD',windows,dosbox));
+ }
 }
 for(const game of dosbox){
  if(game.network_mode==='none')continue;

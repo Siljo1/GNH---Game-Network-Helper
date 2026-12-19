@@ -1,12 +1,67 @@
-# Validation — GNH 0.7.133
+# Validation — GNH 0.7.134
 
-Current documentation review: **2026-12-13**. The catalog contains **248 profiles**,
-including the five games added in 0.7.132. All entries on the published catalog
-page are labelled `tested` at the maintainer's request. This is a reported-test
-classification; it is not a claim of exhaustive independent testing of every
-profile, game version, emulator, mod or network.
+## Borderlands and IPXWrapper, 2026-12-18
 
-## Latest paired game checks
+The catalog includes 252 profiles. The four new entries follow its `tested`
+label convention. Native LAN captures were available for each HOST and JOIN
+pair. The shared play port was UDP 7777. LAN browser packets used UDP 14001,
+and Borderlands 3 also showed traffic on UDP 8675.
+
+A local replay used the four captured advertisements with matching test queries.
+Each reply retained the session data and changed the advertised address to
+localhost, including the Spark address length in Borderlands 3. Two local
+P2P endpoints exchanged 412 sampled complete payloads unchanged. The test
+used simulated signaling and game sockets. It did not launch the Windows games.
+
+The maintainer then supplied paired Windows HOST and JOIN logs from GNH
+0.7.134. Both ends reported direct P2P for all four profiles. The following
+counts cover UDP 7777 only. For the first three games the final packet **and**
+byte counts agree across both ends in each direction.
+
+| Game | HOST to JOIN | JOIN to HOST | Counters |
+| --- | ---: | ---: | --- |
+| Borderlands - The Pre-Sequel | 10,000 | 3,235 | Final |
+| Borderlands (Classic) | 3,242 | 2,381 | Final |
+| Borderlands 2 | 7,177 | 2,658 | Final |
+| Borderlands 3 | 3,544 | 3,809 | Last HOST sample |
+
+The last Borderlands 3 JOIN sample precedes the HOST sample by six seconds.
+The difference cannot establish packet loss. Discovery on UDP 14001 and
+connection traffic on UDP 8675 agree across the two logs. These checks show
+traffic through GNH and cannot exclude additional native LAN traffic.
+
+The maintainer reported normal gameplay despite a HOST launch status error
+in Borderlands 3. Those sessions predate the UAC reporting fix. A loopback
+test reproduced the old premature exit on a nonblocking connection and
+verified delayed, fragmented confirmation with the new reader. Run
+`npm run check:road-rash-launch` to repeat the regression tests.
+
+The follow-up Borderlands 3 Windows HOST test recorded `GNH LAUNCH CONFIRMED`
+after UAC and normal play without a bridge error. All 85 samples over 14 minutes
+showed two-way traffic on UDP 7777. The final sample recorded 67,342 packets
+from the game and 69,867 sends to it. A launcher status warning appeared after
+the second player left.
+
+IPXWrapper was exercised using two local proxies, simulated signaling, a UDP
+hub and a simulated stale public mapping. Data moved from fallback to direct,
+back to fallback with an incomplete mesh and then back to direct. Each side
+accounted for 11 direct sends and receives and 2 relay sends and receives.
+The simulation does not establish which path was used by any remote players.
+
+Recheck the UI with `npm run check:borderlands` and `npm run check:ipx-path`.
+Use `npm run check:native-lan`, `npm run check:lobby-route` and
+`npm run check:p2p-reliable` for native regressions. See the
+[guide](USER_GUIDE.md#borderlands-lan).
+
+## Catalog update, 2026-12-19
+
+Run `npm run check:catalog-links` to verify the 16 display names, four forum
+guides, mod and project buttons, and the two removed actions. The test exercises
+the game card in a simulated browser and checks the URLs sent to the desktop
+app. It does not open third-party pages. `npm run check:room-profile` covers
+the exact current and older room titles and rejects partial names.
+
+## Previous paired game checks
 
 On 2026-12-13 the maintainer supplied HOST/JOIN logs from GNH 0.7.133 and reported
 successful joins for the five new games. THUG2 was then retested using the mod's

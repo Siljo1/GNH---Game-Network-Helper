@@ -26,6 +26,50 @@ pub fn start<T>(
     }
 }
 
+#[cfg(any(windows, test))]
+mod report_channel {
+    use std::io::{self, BufRead, BufReader, Read};
+    use std::net::TcpStream;
+    use std::time::Duration;
+
+    const MAX_LINE: u64 = 64 * 1024;
+
+    pub(super) fn read_report(reader: &mut impl BufRead, line: &mut String) -> io::Result<bool> {
+        line.clear();
+        let count = reader.take(MAX_LINE).read_line(line)?;
+        if count == 0 {
+            return Ok(false);
+        }
+        if !line.ends_with('\n') {
+            return Err(if count as u64 == MAX_LINE {
+                io::Error::new(io::ErrorKind::InvalidData, "oversized launcher report")
+            } else {
+                io::Error::new(io::ErrorKind::UnexpectedEof, "incomplete launcher report")
+            });
+        }
+        Ok(true)
+    }
+
+    pub(super) fn authenticate(
+        stream: TcpStream,
+        valid_token: impl FnOnce(&str) -> bool,
+    ) -> io::Result<BufReader<TcpStream>> {
+        // On Windows accept can inherit the listener's nonblocking mode.
+        // Only this dedicated reader should block, never the UI or listener.
+        stream.set_nonblocking(false)?;
+        stream.set_read_timeout(Some(Duration::from_secs(1)))?;
+        let mut reader = BufReader::new(stream);
+        let mut line = String::new();
+        if !read_report(&mut reader, &mut line)? || !valid_token(&line) {
+            return Err(io::Error::new(io::ErrorKind::PermissionDenied, "invalid launcher handshake"));
+        }
+        // The worker authenticates before Tauri initialization and spawning the
+        // game. Keep buffered bytes and allow quiet periods until the worker exits.
+        reader.get_ref().set_read_timeout(None)?;
+        Ok(reader)
+    }
+}
+
 #[cfg(windows)]
 mod windows {
     use super::*;
@@ -34,7 +78,7 @@ mod windows {
     use std::collections::hash_map::RandomState;
     use std::ffi::{c_void, OsStr};
     use std::hash::{BuildHasher, Hasher};
-    use std::io::{BufRead, BufReader, Read, Write};
+    use std::io::Write;
     use std::net::{Ipv4Addr, TcpListener, TcpStream};
     use std::os::windows::ffi::OsStrExt;
     use std::os::windows::io::{AsHandle, AsRawHandle, FromRawHandle, OwnedHandle};
@@ -205,22 +249,14 @@ mod windows {
         Ok(())
     }
 
-    fn read_line(reader: &mut impl BufRead, line: &mut String) -> io::Result<usize> {
-        line.clear();
-        (&mut *reader).take(64 * 1024).read_line(line)
-    }
-
     fn watch_reports(app: AppHandle, listener: TcpListener, token: [u64; 2], track_wheel: bool, track_tnp: bool, udp_host: Option<(u16,std::path::PathBuf)>) {
         let deadline = Instant::now() + Duration::from_secs(30);
         let mut line = String::new();
         let mut reader = loop {
             if let Ok((stream, _)) = listener.accept() {
-                let _ = stream.set_read_timeout(Some(Duration::from_secs(1)));
-                let mut reader = BufReader::new(stream);
-                if read_line(&mut reader, &mut line).is_ok()
-                    && serde_json::from_str::<[u64; 2]>(&line).is_ok_and(|value| value == token)
-                {
-                    let _ = reader.get_ref().set_read_timeout(None);
+                if let Ok(reader) = report_channel::authenticate(stream, |hello| {
+                    serde_json::from_str::<[u64; 2]>(hello).is_ok_and(|value| value == token)
+                }) {
                     break reader;
                 }
             }
@@ -232,7 +268,12 @@ mod windows {
         };
         drop(listener);
         let mut outcome_reported = false;
-        while read_line(&mut reader, &mut line).is_ok_and(|count| count != 0) {
+        let end_reason = loop {
+            match report_channel::read_report(&mut reader, &mut line) {
+                Ok(true) => {}
+                Ok(false) => break None,
+                Err(error) => break Some(format!("could not read the launcher status ({error})")),
+            }
             match serde_json::from_str(&line) {
                 Ok(Report::Log { kind, message }) => {
                     if kind == "error" {
@@ -246,6 +287,7 @@ mod windows {
                     emit_bridge_simple(&app, &kind, message);
                 }
                 Ok(Report::Started(pid)) => {
+                    emit_bridge_simple(&app, "hook-status", format!("GNH LAUNCH CONFIRMED: elevated game process started (PID {pid})."));
                     if let Some((route,engine)) = &udp_host {
                         if let Err(error) = crate::games::local_udp_target::register_host(*route, pid) {
                             emit_bridge_simple(&app, "hook-status", format!("Elevated HOST native UDP listener lookup: {error}; keeping the configured local target."));
@@ -264,12 +306,17 @@ mod windows {
                         crate::TNP_PROCESS_ID.store(pid, std::sync::atomic::Ordering::Relaxed);
                     }
                 }
-                _ => {}
+                Err(_) => {
+                    emit_bridge_simple(&app, "channel-warning", "Invalid elevated launcher message. Waiting for the next report.".into());
+                }
             }
-        }
+        };
         if !outcome_reported {
             if let Some((55022,engine)) = &udp_host { let _=crate::games::new_game_launch::cancel_crysis_host(engine); }
-            emit_bridge_simple(&app, "error", "The elevated launcher closed before starting the game.".into());
+            let reason = end_reason.as_deref().unwrap_or("the launcher status connection closed");
+            emit_bridge_simple(&app, "channel-warning", format!("GNH LAUNCH UNCONFIRMED: {reason} before confirmation. Check the game window before trying again."));
+        } else if let Some(reason) = end_reason {
+            emit_bridge_simple(&app, "channel-warning", format!("GNH launcher status updates stopped: {reason}."));
         }
     }
 
@@ -393,7 +440,69 @@ pub use windows::{is_worker, report_log, request, run, spawn, start_game, Route,
 #[cfg(test)]
 mod tests {
     use super::*;
+    use super::report_channel::{authenticate, read_report};
     use std::cell::Cell;
+    use std::io::Write;
+    use std::net::{TcpListener, TcpStream};
+    use std::time::Duration;
+
+    fn launcher_sockets() -> (TcpStream, TcpStream) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let worker = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let (reports, _) = listener.accept().unwrap();
+        // Exercise the WinSock inheritance case on every platform.
+        reports.set_nonblocking(true).unwrap();
+        (worker, reports)
+    }
+
+    #[test]
+    fn delayed_start_on_nonblocking_accept_is_not_a_closed_launcher() {
+        let (mut worker, reports) = launcher_sockets();
+        worker.write_all(b"[11,22]\n").unwrap();
+        let mut reader = authenticate(reports, |line| line == "[11,22]\n").unwrap();
+        assert_eq!(reader.get_ref().read_timeout().unwrap(), None);
+        let writer = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(80));
+            worker.write_all(b"{\"Started\":").unwrap();
+            std::thread::sleep(Duration::from_millis(20));
+            worker.write_all(b"777}\n").unwrap();
+        });
+        let mut line = String::new();
+        assert!(read_report(&mut reader, &mut line).unwrap());
+        assert_eq!(line, "{\"Started\":777}\n");
+        writer.join().unwrap();
+        assert!(!read_report(&mut reader, &mut line).unwrap());
+    }
+
+    #[test]
+    fn launch_failure_buffered_with_token_is_preserved() {
+        let (mut worker, reports) = launcher_sockets();
+        let failure = "{\"Log\":{\"kind\":\"error\",\"message\":\"launch failed\"}}\n";
+        worker.write_all(format!("[1,2]\n{failure}").as_bytes()).unwrap();
+        drop(worker);
+        let mut reader = authenticate(reports, |line| line == "[1,2]\n").unwrap();
+        let mut line = String::new();
+        assert!(read_report(&mut reader, &mut line).unwrap());
+        assert_eq!(line, failure);
+        assert!(!read_report(&mut reader, &mut line).unwrap());
+    }
+
+    #[test]
+    fn mismatched_launcher_token_is_rejected() {
+        let (mut worker, reports) = launcher_sockets();
+        worker.write_all(b"[1,2]\n{\"Started\":123}\n").unwrap();
+        assert_eq!(authenticate(reports, |line| line == "[2,1]\n").unwrap_err().kind(),
+                   io::ErrorKind::PermissionDenied);
+    }
+
+    #[test]
+    fn partial_and_oversized_reports_are_not_clean_eof() {
+        let mut line = String::new();
+        let mut partial = &b"{\"Started\":1}"[..];
+        assert_eq!(read_report(&mut partial, &mut line).unwrap_err().kind(), io::ErrorKind::UnexpectedEof);
+        let oversized = vec![b'x'; 64 * 1024];
+        assert_eq!(read_report(&mut oversized.as_slice(), &mut line).unwrap_err().kind(), io::ErrorKind::InvalidData);
+    }
 
     #[test]
     fn one_elevation_retry_for_any_game_command_on_740() {

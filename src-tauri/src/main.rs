@@ -567,6 +567,10 @@ fn normalize_captured_lan_config(cfg: &mut AppConfig) {
     }
     // The added co-op profiles use fixed localhost endpoints on every saved config.
     let manual_coop: Option<(&str, &[u16], u16)> = match games::resolve(&cfg.direct_profile).id {
+        games::GameId::BorderlandsPreSequel => Some(("udp", games::profiles::borderlands_pre_sequel::PORTS, games::borderlands::GAME_PORT)),
+        games::GameId::Borderlands => Some(("udp", games::profiles::borderlands::PORTS, games::borderlands::GAME_PORT)),
+        games::GameId::Borderlands2 => Some(("udp", games::profiles::borderlands_2::PORTS, games::borderlands::GAME_PORT)),
+        games::GameId::Borderlands3 => Some(("udp", games::profiles::borderlands_3::PORTS, games::borderlands::GAME_PORT)),
         games::GameId::DiabloFirstPerson => Some(("tcp", games::profiles::diablo_first_person::PORTS, games::profiles::diablo_first_person::LOCAL_BASE_PORT)),
         games::GameId::Thug2Coop => Some(("mixed", games::profiles::thug2_coop::PORTS, games::profiles::thug2_coop::LOCAL_BASE_PORT)),
         games::GameId::PenumbraBlackPlague => Some(("udp", games::profiles::penumbra_black_plague::PORTS, games::profiles::penumbra_black_plague::LOCAL_BASE_PORT)),
@@ -576,6 +580,9 @@ fn normalize_captured_lan_config(cfg: &mut AppConfig) {
     };
     if let Some((protocol, ports, base)) = manual_coop {
         cfg.direct_protocol = protocol.into();
+        if games::borderlands::enabled(games::resolve(&cfg.direct_profile).id) {
+            cfg.data_transport = "udp".into();
+        }
         cfg.direct_udp_ports = ports.iter().map(|port| port.to_string()).collect::<Vec<_>>().join(",");
         cfg.direct_local_base_port = base;
         cfg.direct_bind_ip = "127.0.0.1".into();
@@ -1833,6 +1840,8 @@ fn spawn_ipxwrapper_dosbox_p2p_proxy(
         .send(IPXWRAPPER_RELAY_HELLO)
         .map_err(|e| format!("Could not register IPXWrapper relay fallback {relay_target}: {e}"))?;
 
+    let flow = p2p_lane.ipx.clone().ok_or("Missing IPXWrapper data path.")?;
+    flow.attach(&relay_socket).map_err(|e| format!("Could not share the IPXWrapper fallback socket: {e}"))?;
     let info = DosboxP2pProxyInfo {
         host: "127.0.0.2".to_string(),
         port,
@@ -1853,30 +1862,51 @@ fn spawn_ipxwrapper_dosbox_p2p_proxy(
         let mut local_buffer = [0_u8; 65535];
         let mut relay_buffer = [0_u8; 65535];
         let mut last_hello = Instant::now();
-        let mut direct_log_state = false;
+        let _ = flow.proxy.set(std::thread::current());
+        let stats = Arc::new(Mutex::new(BridgeCounters::default()));
+        let mut previous = games::ipx_path::Counts::default();
+        let mut last_log = Instant::now();
+        let mut last_stats = Instant::now() - Duration::from_secs(2);
+        let mut last_state = None;
 
         while !stop.load(Ordering::SeqCst) {
             let direct_active = p2p_lane.is_active();
-            if direct_active != direct_log_state {
-                direct_log_state = direct_active;
-                if direct_active {
-                    emit_bridge_simple(
-                        &app,
-                        "connected",
-                        "IPXWRAPPER DOSBOX-ENCAP DIRECT P2P ACTIVE: standard IPX datagrams now flow player-to-player; UDPHub is receive-ready standby only.".to_string(),
-                    );
-                } else if p2p_lane.peers() >= 2 {
-                    emit_bridge_simple(
-                        &app,
-                        "warning",
-                        format!(
-                            "IPXWRAPPER DOSBOX-ENCAP P2P FALLBACK: direct path is unavailable; standard IPX datagrams are using UDPHub {relay_target} while hole punching continues."
-                        ),
-                    );
+            let peers = p2p_lane.peers();
+            let changed = last_state != Some((peers, direct_active));
+            if changed || last_stats.elapsed() >= Duration::from_secs(1) {
+                let (now, path) = flow.snapshot(peers, direct_active);
+                if changed {
+                    emit_bridge_simple(&app, "hook-status", format!(
+                        "IPXWRAPPER PATH [{}] peers={peers}. {}",
+                        path.mode, if direct_active { "Direct path ready. Check FLOW for actual game data." }
+                        else if peers >= 2 { "UDPHub fallback selected while direct negotiation continues." }
+                        else { "Waiting for a peer in the signaling room." }
+                    ));
+                    last_state = Some((peers, direct_active));
+                }
+                bump(&stats, |c| {
+                    c.link_mode = path.mode.into();
+                    c.peers = peers as u64;
+                    c.cap_packets = now.local;
+                    c.cap_bytes = now.bytes;
+                    c.relay_tx = now.direct_tx + now.relay_tx;
+                    c.relay_rx = now.direct_rx + now.relay_rx;
+                    c.injected = c.relay_rx;
+                    c.dropped = now.dropped;
+                    c.relay_rtt_ms = path.rtt.unwrap_or_default();
+                });
+                emit_bridge(&app, &stats, "ipx-path", String::new());
+                last_stats = Instant::now();
+                if last_log.elapsed() >= Duration::from_secs(10) {
+                    if peers >= 2 || now.local != previous.local || now.relay_rx != previous.relay_rx || now.direct_rx != previous.direct_rx {
+                        emit_bridge_simple(&app, "hook-status", now.report(previous, "10s", &path));
+                    }
+                    previous = now;
+                    last_log = Instant::now();
                 }
             }
 
-            loop {
+            for _ in 0..128 {
                 match local_socket.recv_from(&mut local_buffer) {
                     Ok((size, source)) => {
                         let packet = &local_buffer[..size];
@@ -1897,9 +1927,11 @@ fn spawn_ipxwrapper_dosbox_p2p_proxy(
                             continue;
                         }
 
-                        let sent_direct = direct_active && p2p_lane.send_unreliable(packet);
-                        if !sent_direct {
-                            let _ = relay_socket.send(packet);
+                        flow.local(size);
+                        if p2p_lane.send_unreliable(packet) {
+                            flow.wake_worker();
+                        } else {
+                            flow.relay(packet);
                         }
                     }
                     Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => break,
@@ -1913,7 +1945,7 @@ fn spawn_ipxwrapper_dosbox_p2p_proxy(
                 for _ in 0..128 {
                     let Some(packet) = p2p_lane.try_recv() else { break; };
                     if packet.len() >= 30 {
-                        let _ = local_socket.send_to(&packet, client);
+                        flow.delivered(true, local_socket.send_to(&packet, client).is_ok_and(|n| n == packet.len()));
                     }
                 }
             } else {
@@ -1923,14 +1955,14 @@ fn spawn_ipxwrapper_dosbox_p2p_proxy(
             // Keep the UDPHub receive side armed at all times. A peer that has
             // not completed hole punching yet may still legitimately send its
             // next packet through fallback while this side is already direct.
-            loop {
+            for _ in 0..128 {
                 match relay_socket.recv(&mut relay_buffer) {
                     Ok(size) => {
                         if &relay_buffer[..size] == IPXWRAPPER_RELAY_HELLO || size < 30 {
                             continue;
                         }
                         if let Some(client) = local_client {
-                            let _ = local_socket.send_to(&relay_buffer[..size], client);
+                            flow.delivered(false, local_socket.send_to(&relay_buffer[..size], client).is_ok_and(|n| n == size));
                         }
                     }
                     Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => break,
@@ -1942,8 +1974,12 @@ fn spawn_ipxwrapper_dosbox_p2p_proxy(
                 let _ = relay_socket.send(IPXWRAPPER_RELAY_HELLO);
                 last_hello = Instant::now();
             }
-            std::thread::sleep(Duration::from_millis(1));
+            std::thread::park_timeout(Duration::from_millis(1));
         }
+        // The worker clears its active flag on shutdown. Retain the last live choice.
+        let (last_peers, last_ready) = last_state.unwrap_or((0, false));
+        let (totals, path) = flow.snapshot(last_peers, last_ready);
+        emit_bridge_simple(&app, "hook-status", totals.report(Default::default(), "FINAL", &path));
 
         emit_bridge_simple(
             &app,
@@ -2712,11 +2748,11 @@ fn start_ipxwrapper_session(
         "connected",
         if role == "host" {
             format!(
-                "IPXWRAPPER HOST READY: room={code} game_key={game_key} relay={relay_host}:{relay_port}; {transport_ready_detail}; ini_present={ini_present}; ipxwrapper.ini={ini_path}. HOST heartbeat is active every 20s."
+                "IPXWRAPPER HOST READY: room={code} game_key={game_key} fallback={relay_host}:{relay_port}; {transport_ready_detail}; ini_present={ini_present}; ipxwrapper.ini={ini_path}. HOST heartbeat is active every 20s."
             )
         } else {
             format!(
-                "IPXWRAPPER JOIN READY: room={code} game_key={game_key} relay={relay_host}:{relay_port}; {transport_ready_detail}; ini_present={ini_present}; ipxwrapper.ini={ini_path}."
+                "IPXWRAPPER JOIN READY: room={code} game_key={game_key} fallback={relay_host}:{relay_port}; {transport_ready_detail}; ini_present={ini_present}; ipxwrapper.ini={ini_path}."
             )
         },
     );
@@ -3876,7 +3912,7 @@ fn launch_dosbox_screen_mirror(
         let logging = settings.logging_enabled;
         let journal_path = helper_dir.join(format!("gnh-screenmirror-{role}-supervisor.log"));
         let mut journal = screen_mirror::Journal::open(&journal_path, logging)?;
-        journal.record(&format!("GNH 0.7.133 LAUNCH REQUEST: room={} profile={} role={role} host={advertised_host} input=UDP {input} video=TCP {} helper={}", session.code, profile.key, input.saturating_add(1), helper.display()));
+        journal.record(&format!("GNH 0.7.134 LAUNCH REQUEST: room={} profile={} role={role} host={advertised_host} input=UDP {input} video=TCP {} helper={}", session.code, profile.key, input.saturating_add(1), helper.display()));
         let mut command = Command::new(&helper);
         command.current_dir(&helper_dir).env("GNH_NETPLAY_LOGS", if logging { "1" } else { "0" });
         if role == "host" {
@@ -6683,6 +6719,7 @@ struct GnhP2pRouteSnapshot {
 
 #[derive(Clone)]
 struct GnhP2pLane {
+    ipx: Option<Arc<games::ipx_path::Traffic>>,
     active: Arc<AtomicBool>,
     room_peers: Arc<AtomicU32>,
     outbound: std_mpsc::Sender<GnhP2pOutbound>,
@@ -7217,14 +7254,17 @@ fn spawn_gnh_p2p_lane(
     let namespace_thread = namespace.clone();
     let direct_game_outbound_thread = direct_game_outbound.clone();
     let direct_game_inbound_thread = direct_game_inbound.clone();
+    let ipx = (namespace == "IPXWRAPPER").then(|| Arc::new(games::ipx_path::Traffic::default()));
+    let ipx_lane = ipx.clone();
     let data_handle = std::thread::spawn(move || {
+        if let Some(flow) = &ipx_lane { let _ = flow.worker.set(std::thread::current()); }
         let socket = match UdpSocket::bind(SocketAddrV4::new(Ipv4Addr::UNSPECIFIED, 0)) {
             Ok(value) => value,
             Err(error) => {
                 emit_bridge_simple(
                     &app,
                     "warning",
-                    format!("GNH 0.7.133 P2P {namespace_thread}: UDP socket failed ({error}); relay fallback remains active."),
+                    format!("GNH 0.7.134 P2P {namespace_thread}: UDP socket failed ({error}); relay fallback remains active."),
                 );
                 return;
             }
@@ -7233,7 +7273,7 @@ fn spawn_gnh_p2p_lane(
             emit_bridge_simple(
                 &app,
                 "warning",
-                format!("GNH 0.7.133 P2P {namespace_thread}: nonblocking setup failed ({error}); relay fallback remains active."),
+                format!("GNH 0.7.134 P2P {namespace_thread}: nonblocking setup failed ({error}); relay fallback remains active."),
             );
             return;
         }
@@ -7256,7 +7296,7 @@ fn spawn_gnh_p2p_lane(
             &app,
             "status",
             format!(
-                "GNH 0.7.133 P2P {namespace_thread}: rendezvous active; direct UDP hole punching is starting and relay stays on standby."
+                "GNH 0.7.134 P2P {namespace_thread}: rendezvous active; direct UDP hole punching is starting and relay stays on standby."
             ),
         );
 
@@ -7270,7 +7310,13 @@ fn spawn_gnh_p2p_lane(
             room_peers_thread.store(peer_count, Ordering::SeqCst);
             let expected_remote = peer_count.saturating_sub(1) as usize;
 
-            if public_candidate.is_none() && last_stun_request.elapsed() >= Duration::from_secs(3) {
+            // An IPX host can wait in a room longer than its original NAT mapping lives.
+            let request_mapping = if ipx_lane.is_some() {
+                games::ipx_path::refresh_due(public_candidate.is_some(), last_mesh_state, last_stun_request.elapsed())
+            } else {
+                public_candidate.is_none() && last_stun_request.elapsed() >= Duration::from_secs(3)
+            };
+            if request_mapping {
                 if let Some(stun_addr) = stun_target {
                     let txid = pcem_p2p_stun_transaction_id(
                         local_token ^ (chrono_millis() as u64).rotate_left(11),
@@ -7304,6 +7350,9 @@ fn spawn_gnh_p2p_lane(
                             peer.last_signal = Instant::now();
                             if remote_role.is_some() {
                                 peer.role = remote_role;
+                            }
+                            if ipx_lane.is_some() && peer.active_addr.is_none() && !candidates.is_empty() {
+                                peer.candidates.clear();
                             }
                             peer.candidates.extend(candidates);
                         }
@@ -7425,6 +7474,9 @@ fn spawn_gnh_p2p_lane(
             let mesh_ready = expected_remote > 0
                 && active_count == expected_remote
                 && recent_count == expected_remote;
+            if let Some(flow) = &ipx_lane {
+                flow.topology(active_count, recent_count, public_candidate.is_some(), mesh_ready);
+            }
             active_thread.store(mesh_ready, Ordering::SeqCst);
             if let Ok(mut snapshot) = routes_thread.lock() {
                 snapshot.active_peers = peers
@@ -7446,19 +7498,19 @@ fn spawn_gnh_p2p_lane(
                     "status",
                     if mesh_ready {
                         format!(
-                            "GNH 0.7.133 DIRECT P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; relay is standby only."
+                            "GNH 0.7.134 DIRECT P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; relay is standby only."
                         )
                     } else if expected_remote > 0 && adaptive_direct_ip && active_count > 0 {
                         format!(
-                            "GNH 0.7.133 PARTIAL P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; known Direct IP channels stay DIRECT per peer and only unresolved/offline peer paths use relay fallback."
+                            "GNH 0.7.134 PARTIAL P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; known Direct IP channels stay DIRECT per peer and only unresolved/offline peer paths use relay fallback."
                         )
                     } else if expected_remote > 0 {
                         format!(
-                            "GNH 0.7.133 P2P [{namespace_thread}] direct mesh not ready ({active_count}/{expected_remote}); relay fallback is active while hole punching continues."
+                            "GNH 0.7.134 P2P [{namespace_thread}] direct mesh not ready ({active_count}/{expected_remote}); relay fallback is active while hole punching continues."
                         )
                     } else {
                         format!(
-                            "GNH 0.7.133 P2P [{namespace_thread}] waiting for another player; relay/rendezvous remains ready."
+                            "GNH 0.7.134 P2P [{namespace_thread}] waiting for another player; relay/rendezvous remains ready."
                         )
                     },
                 );
@@ -7508,8 +7560,11 @@ fn spawn_gnh_p2p_lane(
                             continue;
                         }
                         if outgoing.target_peer.is_none() && !mesh_ready {
+                            // The mesh may have gone away after the proxy enqueued this frame.
+                            if let Some(flow) = &ipx_lane { flow.relay(&outgoing.payload); }
                             continue;
                         }
+                        let mut ipx_attempted = false;
                         for (peer_id, peer) in peers.iter_mut() {
                             if !gnh_p2p_peer_active(peer) {
                                 continue;
@@ -7563,7 +7618,7 @@ fn spawn_gnh_p2p_lane(
                                             &app,
                                             "status",
                                             format!(
-                                                "GNH 0.7.133 RELIABLE FRAME RETAINED [{namespace_thread}]: id={id} bytes={} fragments={}; initial UDP send was incomplete. The full frame remains queued for the existing retry/ACK path. Incomplete initial sends={reliable_initial_send_failures}.",
+                                                "GNH 0.7.134 RELIABLE FRAME RETAINED [{namespace_thread}]: id={id} bytes={} fragments={}; initial UDP send was incomplete. The full frame remains queued for the existing retry/ACK path. Incomplete initial sends={reliable_initial_send_failures}.",
                                                 outgoing.payload.len(),
                                                 (outgoing.payload.len() + GNH_P2P_FRAGMENT_PAYLOAD - 1) / GNH_P2P_FRAGMENT_PAYLOAD,
                                             ),
@@ -7572,6 +7627,13 @@ fn spawn_gnh_p2p_lane(
                                 }
                             }
                             // GNH_RELIABLE_INITIAL_SEND_END
+                            if let Some(flow) = &ipx_lane {
+                                ipx_attempted = true;
+                                flow.direct(sent, expected_remote, &outgoing.payload);
+                            }
+                        }
+                        if !ipx_attempted {
+                            if let Some(flow) = &ipx_lane { flow.relay(&outgoing.payload); }
                         }
                     }
                     Err(std_mpsc::TryRecvError::Empty) => break,
@@ -7587,6 +7649,9 @@ fn spawn_gnh_p2p_lane(
                         if let (Some(stun_addr), Some(txid)) = (stun_target, pending_stun_txid) {
                             if source == stun_addr {
                                 if let Some(mapped) = pcem_p2p_parse_stun_response(data, &txid) {
+                                    if ipx_lane.is_some() && public_candidate != Some(mapped) {
+                                        last_candidate_signal = Instant::now() - Duration::from_secs(3);
+                                    }
                                     public_candidate = Some(mapped);
                                     pending_stun_txid = None;
                                 }
@@ -7646,6 +7711,7 @@ fn spawn_gnh_p2p_lane(
                             let timestamp = u64::from_be_bytes(data[16..24].try_into().unwrap());
                             let rtt = (chrono_millis() as u64).saturating_sub(timestamp);
                             gnh_p2p_note_rtt(peer, rtt);
+                            if let Some(flow) = &ipx_lane { flow.pong(rtt); }
                             continue;
                         }
                         if data.starts_with(GNH_P2P_DATA_ACK_MAGIC) && data.len() >= 20 {
@@ -7691,7 +7757,7 @@ fn spawn_gnh_p2p_lane(
                                                     &app,
                                                     "status",
                                                     format!(
-                                                        "GNH 0.7.133 Direct IP TCP ACK-gap fast repair active [{namespace_thread}]: direct RTT={} ms, smoothed RTT={} ms, adaptive retry timeout={} ms.",
+                                                        "GNH 0.7.134 Direct IP TCP ACK-gap fast repair active [{namespace_thread}]: direct RTT={} ms, smoothed RTT={} ms, adaptive retry timeout={} ms.",
                                                         peer.last_rtt_ms.unwrap_or(0),
                                                         peer.srtt_ms.unwrap_or(peer.last_rtt_ms.unwrap_or(0)),
                                                         adaptive_timeout.as_millis()
@@ -7747,6 +7813,7 @@ fn spawn_gnh_p2p_lane(
                                     }
                                 } else {
                                     let _ = in_tx.send(payload);
+                                    if let Some(flow) = &ipx_lane { flow.wake_proxy(); }
                                 }
                             }
                         }
@@ -7761,7 +7828,8 @@ fn spawn_gnh_p2p_lane(
                 peer.seen_reliable.retain(|_, seen| seen.elapsed() < GNH_P2P_RELIABLE_SEEN_TTL);
             }
             if !did_work {
-                std::thread::sleep(Duration::from_millis(1));
+                if ipx_lane.is_some() { std::thread::park_timeout(Duration::from_millis(1)); }
+                else { std::thread::sleep(Duration::from_millis(1)); }
             }
         }
         active_thread.store(false, Ordering::SeqCst);
@@ -7769,6 +7837,7 @@ fn spawn_gnh_p2p_lane(
 
     Ok((
         GnhP2pLane {
+            ipx,
             active,
             room_peers,
             outbound: out_tx,
@@ -13574,7 +13643,7 @@ fn spawn_swat3_udp_thread(
                                         &counters,
                                         "connected",
                                         format!(
-                                            "GNH 0.7.133 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X} [SWAT 3 LAN/P2P bridge]",
+                                            "GNH 0.7.134 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X} [SWAT 3 LAN/P2P bridge]",
                                             role.to_uppercase(),
                                             room_code.trim().to_uppercase(),
                                             udp_peers,
@@ -13633,7 +13702,7 @@ fn spawn_swat3_udp_thread(
         }
 
         let _ = direct_udp_send_with_p2p(&relay_socket, p2p_lane.as_ref(), &unregister);
-        emit_bridge(&app, &counters, "stopped", "GNH 0.7.133 SWAT 3 UDP bridge stopped.".to_string());
+        emit_bridge(&app, &counters, "stopped", "GNH 0.7.134 SWAT 3 UDP bridge stopped.".to_string());
     })
 }
 
@@ -14953,7 +15022,7 @@ fn spawn_step_on_it_udp_thread(
                                         &app,
                                         &counters,
                                         "connected",
-                                        format!("GNH 0.7.133 Step On It UDP/WebRTC tunnel registered. role={} room={} peers={} channel={channel_id:08X}", role.to_uppercase(), room_code.trim().to_uppercase(), udp_peers),
+                                        format!("GNH 0.7.134 Step On It UDP/WebRTC tunnel registered. role={} room={} peers={} channel={channel_id:08X}", role.to_uppercase(), room_code.trim().to_uppercase(), udp_peers),
                                     );
                                 }
                             } else if kind == "error" {
@@ -15259,7 +15328,17 @@ fn spawn_direct_game_udp_thread(
                 }
             }
         } else { None };
-        let captured_lobby = games::captured_lan::resolve(games::resolve(&profile_key).id).is_some() || batch_route.is_some();
+        let profile_id = games::resolve(&profile_key).id;
+        let mut borderlands_lan = if games::borderlands::enabled(profile_id) {
+            match games::borderlands::Discovery::bind(profile_id, is_host) {
+                Ok(lan) => Some(lan),
+                Err(error) => {
+                    emit_bridge(&app, &counters, "error", format!("Could not open {game_name} LAN discovery on 127.0.0.1:40140: {error}"));
+                    return;
+                }
+            }
+        } else { None };
+        let captured_lobby = borderlands_lan.is_some() || games::captured_lan::resolve(profile_id).is_some() || batch_route.is_some();
         let mut batch_discovery = if let Some(route) = batch_route {
             match games::batch_discovery::Discovery::bind(route, is_host, local_base_port) {
                 Ok(value) => Some(value),
@@ -16637,6 +16716,10 @@ fn spawn_direct_game_udp_thread(
                 );
             } else {
                 for (index, remote_port) in ports.iter().enumerate() {
+                    // The games own UDP 14001. Their LAN broadcasts go to a private collector.
+                    if borderlands_lan.is_some() && *remote_port == games::borderlands::DISCOVERY_PORT {
+                        continue;
+                    }
                     let local_port = if nfs_mw_redirect {
                         match *remote_port {
                             NFSMW_DISCOVERY_PORT => NFSMW_DISCOVERY_PROXY_PORT,
@@ -17194,6 +17277,8 @@ fn spawn_direct_game_udp_thread(
                 &app, &counters, "status",
                 format!("Direct IP JOIN tunnel ready. {game_name} uses this PC's DirectPlay IPv4 helper {ip}:{}. Open the in-game LAN browser normally; the remote HOST is reached through GNH.", games::dp8_session::control_port(route.key, local_base_port).unwrap()),
             );
+        } else if borderlands_lan.is_some() {
+            emit_bridge(&app, &counters, "status", format!("Direct IP JOIN tunnel ready. {game_name} LAN browser uses the GNH discovery collector on 127.0.0.1:40140. Check UDP 7777 for gameplay."));
         } else if exact_local_ports {
             emit_bridge(
                 &app,
@@ -17271,6 +17356,23 @@ fn spawn_direct_game_udp_thread(
             // patched GGC2LanModule route shim forces ConnectViaIP(string) to the
             // helper-owned virtual HOST only inside a GNH-launched JOIN process.
 
+            if let Some(lan) = borderlands_lan.as_mut() {
+                let port = games::borderlands::DISCOVERY_PORT;
+                let kind = if is_host { DIRECT_GAME_HOST_TO_CLIENT } else { DIRECT_GAME_CLIENT_TO_HOST };
+                if registered {
+                    lan.poll(channel_id, |peer, packet| {
+                        did_work = true;
+                        if let Some(diag) = game_flow_diag.as_mut() { diag.local_tx(port, packet.len(), Instant::now()); }
+                        let frame = encode_direct_game_datagram(kind, peer, port, packet);
+                        let sent = direct_udp_send_with_p2p(&relay_socket, p2p_lane.as_ref(), &frame);
+                        bump(&counters, |c| {
+                            c.cap_packets += 1;
+                            c.cap_bytes += packet.len() as u64;
+                            if sent.is_ok_and(|n| n == frame.len()) { c.relay_tx += 1; } else { c.dropped += 1; }
+                        });
+                    });
+                }
+            }
             if let Some(discovery) = batch_discovery.as_mut() {
                 if registered && udp_peers >= 2 {
                     discovery.tick(channel_id, |host_reply, channel, port, payload| {
@@ -20707,6 +20809,19 @@ fn spawn_direct_game_udp_thread(
                                 continue;
                             }
                         } else if let Some((kind, channel, port, client_source_port, payload)) = decode_direct_game_datagram(data) {
+                            if let Some(lan) = borderlands_lan.as_mut() {
+                                if port == games::borderlands::DISCOVERY_PORT {
+                                    let direction_ok = kind == if is_host { DIRECT_GAME_CLIENT_TO_HOST } else { DIRECT_GAME_HOST_TO_CLIENT };
+                                    if direction_ok && lan.receive(channel, channel_id, payload) {
+                                        if let Some(diag) = game_flow_diag.as_mut() { diag.local_rx(port, payload.len(), Instant::now()); }
+                                        bump(&counters, |c| { c.relay_rx += 1; c.injected += 1; });
+                                    } else {
+                                        bump(&counters, |c| c.dropped += 1);
+                                    }
+                                    continue;
+                                }
+                                if !ports.contains(&port) { bump(&counters, |c| c.dropped += 1); continue; }
+                            }
                             let normalized_batch_reply = if !is_host && kind == DIRECT_GAME_HOST_TO_CLIENT {
                                 batch_route.map(|route| games::batch_lan::join_payload(route.key, port, payload))
                             } else { None };
@@ -24906,7 +25021,7 @@ fn spawn_direct_game_udp_thread(
                                         &counters,
                                         "connected",
                                         format!(
-                                            "GNH 0.7.133 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X}",
+                                            "GNH 0.7.134 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X}",
                                             role.to_uppercase(),
                                             room_code.trim().to_uppercase(),
                                             udp_peers,
@@ -25105,7 +25220,7 @@ fn spawn_direct_game_udp_thread(
             }
         }
         let _ = direct_udp_send_with_p2p(&relay_socket, p2p_lane.as_ref(), &unregister);
-        emit_bridge(&app, &counters, "stopped", "GNH 0.7.133 Direct IP UDP tunnel stopped.".to_string());
+        emit_bridge(&app, &counters, "stopped", "GNH 0.7.134 Direct IP UDP tunnel stopped.".to_string());
     })
 }
 
@@ -27021,7 +27136,7 @@ fn directplay_sanitizes_public_wan_sockaddr(game_name: &str) -> bool {
         || matches!(
             game_name.trim(),
             "Star Trek: Away Team"
-                | "Claw / Captain Claw"
+                | "Captain Claw" | "Claw / Captain Claw"
                 | "Crimson Skies"
                 | "MechWarrior 3"
                 | "MechWarrior 4: Mercenaries"
@@ -27071,7 +27186,7 @@ fn directplay_rewrites_nested_winsock_spdata(game_name: &str) -> bool {
         game_name.trim(),
         "Star Trek: Away Team"
             | "Star Wars: Galactic Battlegrounds Saga"
-            | "Claw / Captain Claw"
+            | "Captain Claw" | "Claw / Captain Claw"
             | "Crimson Skies"
             | "MechWarrior 3"
             | "Outlaws (Classic)"
@@ -28115,7 +28230,7 @@ fn spawn_swat3_tcp_thread(
                 let _ = command_tx.send(DirectTcpCommand::Close);
             }
             listener_handle.abort();
-            emit_bridge(&app, &counters, "stopped", "GNH 0.7.133 SWAT 3 TCP bridge stopped.".to_string());
+            emit_bridge(&app, &counters, "stopped", "GNH 0.7.134 SWAT 3 TCP bridge stopped.".to_string());
         });
     })
 }
@@ -30250,7 +30365,7 @@ fn spawn_direct_game_tcp_thread(
             for handle in listener_handles {
                 handle.abort();
             }
-            emit_bridge(&app, &counters, "stopped", "GNH 0.7.133 Direct IP TCP tunnel stopped.".to_string());
+            emit_bridge(&app, &counters, "stopped", "GNH 0.7.134 Direct IP TCP tunnel stopped.".to_string());
         });
     })
 }
@@ -31367,7 +31482,7 @@ fn start_direct_game_bridge(
 
     // These profiles advertise a loopback endpoint independently of the
     // saved bind and target settings used by the other profiles.
-    let fixed_loopback = batch_lan_route.is_some() || matches!(resolved_game.id, games::GameId::ZeroAd | games::GameId::VampireRedemption | games::GameId::AlienNations | games::GameId::Gforce | games::GameId::AmnesiaDarkDescent | games::GameId::Crysis)
+    let fixed_loopback = games::borderlands::enabled(resolved_game.id) || batch_lan_route.is_some() || matches!(resolved_game.id, games::GameId::ZeroAd | games::GameId::VampireRedemption | games::GameId::AlienNations | games::GameId::Gforce | games::GameId::AmnesiaDarkDescent | games::GameId::Crysis)
         || games::is_native_emulator(resolved_game.id)
         || matches!(resolved_game.id, games::GameId::DiabloFirstPerson | games::GameId::Thug2Coop | games::GameId::PenumbraBlackPlague | games::GameId::PenumbraRequiem | games::GameId::Gothic3Together)
         || matches!(resolved_game.id, games::GameId::SubnauticaNitrox | games::GameId::TheLongDarkSkyCoop | games::GameId::StardewValley | games::GameId::Terraria | games::GameId::Prey2017Coop | games::GameId::PenumbraOverture | games::GameId::Thief2MetalAge | games::GameId::GothicCoop | games::GameId::Gothic2Coop)
@@ -31894,6 +32009,8 @@ fn start_direct_game_bridge(
                 cfg.direct_local_base_port.saturating_add(1),
                 cfg.direct_local_base_port.saturating_add(2),
             )
+        } else if games::borderlands::enabled(resolved_game.id) {
+            format!("host_ports={ports_text} discovery=14001->127.0.0.1:40140 gameplay=127.0.0.1:7777")
         } else if lithtech_lan_capture {
             format!("host_ports={} local_ports=fixed udp_bind={} lan_discovery=captured", ports_text, udp_bind_ip)
         } else {
@@ -32004,7 +32121,7 @@ fn start_direct_game_bridge(
         "started",
         if direct_protocol == "native_room" {
             format!(
-                "GNH 0.7.133 native multiplayer rendezvous room starting. role={} game={} room={} {}. GNH does not relay this game's native packets.",
+                "GNH 0.7.134 native multiplayer rendezvous room starting. role={} game={} room={} {}. GNH does not relay this game's native packets.",
                 role.to_uppercase(),
                 cfg.game_name,
                 cfg.room_code.trim().to_uppercase(),
@@ -32012,7 +32129,7 @@ fn start_direct_game_bridge(
             )
         } else {
             format!(
-                "GNH 0.7.133 Direct IP {} tunnel starting. role={} game={} room={} {}",
+                "GNH 0.7.134 Direct IP {} tunnel starting. role={} game={} room={} {}",
                 direct_protocol.to_uppercase(),
                 role.to_uppercase(),
                 cfg.game_name,
@@ -34325,7 +34442,7 @@ unsafe fn sacred_gold_process_snapshot() -> HashMap<u32, (u32, String)> {
 
 #[cfg(all(windows, target_pointer_width = "32"))]
 compile_error!(
-    "GNH 0.7.133 requires a 64-bit Windows build. NFS Rivals uses native x64 NFS14.exe; build GNH for x86_64-pc-windows-msvc."
+    "GNH 0.7.134 requires a 64-bit Windows build. NFS Rivals uses native x64 NFS14.exe; build GNH for x86_64-pc-windows-msvc."
 );
 
 #[cfg(windows)]

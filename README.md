@@ -1,6 +1,6 @@
 # Game Network Helper (GNH)
 
-Current source version: **0.7.133**. [Release notes](docs/RELEASE_0.7.133.md).
+Current source version: **0.7.134**. [Release notes](docs/RELEASE_0.7.134.md).
 
 ![Siljo Planet](public/branding/siljo-planet.webp)
 
@@ -16,8 +16,8 @@ and keeps a compatible relay available as fallback.
 ## What it does
 
 - Direct IP UDP/TCP game profiles, with separate HOST and JOIN settings.
-- IPXWrapper profiles, DOSBox IPX and PCem networking modes.
-- A catalog of 248 game/emulator profiles, plus the embedded DOSBox game catalog,
+- IPXWrapper with separate direct and relay counters, DOSBox IPX and PCem networking modes.
+- A catalog of 252 game/emulator profiles, plus the embedded DOSBox game catalog,
   with executable paths, launch arguments, mod/engine links and individual guides.
 - Game-specific LAN discovery and routing where supported; no VPN adapter is
   required for the local tunnel modes.
@@ -32,9 +32,9 @@ and keeps a compatible relay available as fallback.
 The helper does not include commercial games, ROMs, mods, game servers or game
 licenses. Install a compatible game/mod separately and follow its profile guide.
 The published [catalog](docs/SUPPORTED_GAMES.md) marks its entries **tested**
-following the maintainer's reports. This records reported profile tests, not a
-guarantee for every game version, mod or NAT. See [Validation](docs/VALIDATION.md)
-for the latest paired game tests and the scope of each confirmation.
+by catalog convention. Paired HOST and JOIN logs confirm two-way traffic through
+GNH for all four Borderlands games. See [Validation](docs/VALIDATION.md) for
+the scope of each check.
 
 ## Getting started
 

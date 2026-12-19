@@ -188,63 +188,96 @@ jobs:
           if review:
               (root.parent / "review16").touch()
 
-      - name: Scan ZIP, separate files and installer components
+      - name: Update ClamAV signatures with Ubuntu FreshClam
+        id: signatures
         if: ${{ !cancelled() && steps.manifest.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP"
+          export LC_ALL=C TZ=UTC
           sudo apt-get -qq update
           sudo apt-get install -y --no-install-recommends clamav clamav-freshclam
-          mkdir db16
-          printf 'DatabaseOwner %s\nDatabaseDirectory %s/db16\nDatabaseMirror database.clamav.net\nTestDatabases yes\nMaxAttempts 2\n' "$(id -un)" "$PWD" > fresh16.conf
-          db="$PWD/db16"
-          if ! timeout 240 freshclam --config-file="$PWD/fresh16.conf" --stdout; then
-            echo "FreshClam unavailable. Checking for recent official definitions."
-            # Only copy databases from the official image. No code in it runs.
-            image=clamav/clamav@sha256:46eb6eaa5c37f92e472b9347090a5bb09f6d2ed57a0fce36af0843ddea98eddd
-            cid=$(docker create --network=none "$image")
-            trap 'docker rm -v "$cid" >/dev/null' EXIT
-            mkdir db16-image
-            docker cp "$cid:/var/lib/clamav/." db16-image/
-            db="$PWD/db16-image"
-            echo 'Signature update unavailable. The scan uses the official image database and needs review.' >> "$GITHUB_STEP_SUMMARY"
-            touch review16
+
+          # Use Ubuntu's packaged config and database paths under AppArmor.
+          # The service may already be filling the database after installation.
+          db=/var/lib/clamav
+          signature_error() {
+            echo "::error::$1"
+            printf '### Signature update incomplete\n\n%s No scan was performed.\n' "$1" >> "$GITHUB_STEP_SUMMARY"
+            sudo tail -n 12 /var/log/clamav/freshclam.log || true
+            exit 2
+          }
+          database_ready() {
+            local name ext version built
+            for name in main daily bytecode; do
+              for ext in cvd cld; do
+                if [[ -s "$db/$name.$ext" && -r "$db/$name.$ext" ]]; then
+                  continue 2
+                fi
+              done
+              return 1
+            done
+            version=$(clamscan --version --database="$db") || return 1
+            [[ "$version" =~ ^ClamAV[[:space:]][^/]+/[0-9]+/(.+)$ ]] || return 1
+            built=$(date -u -d "${BASH_REMATCH[1]}" +%s) || return 1
+            local age=$(( $(date -u +%s) - built ))
+            (( age >= 0 && age <= 172800 ))
+          }
+
+          if systemctl is-active --quiet clamav-freshclam.service; then
+            echo "Waiting for Ubuntu's active FreshClam service."
+            for attempt in {1..60}; do
+              if database_ready; then break; fi
+              if ! systemctl is-active --quiet clamav-freshclam.service; then break; fi
+              sleep 5
+            done
           fi
-          for name in main daily bytecode; do
-            if [[ ! -s "$db/$name.cvd" && ! -s "$db/$name.cld" ]]; then
-              echo 'Missing ClamAV database. Scan incomplete.' >> "$GITHUB_STEP_SUMMARY"
-              exit 2
-            fi
-          done
-          export LC_ALL=C
+          if ! database_ready && ! systemctl is-active --quiet clamav-freshclam.service; then
+            echo "Running one update with the packaged configuration."
+            sudo -u clamav timeout --kill-after=15s 300s freshclam --config-file=/etc/clamav/freshclam.conf --stdout ||
+              signature_error "FreshClam could not update the official databases."
+          fi
+          database_ready || signature_error "The databases are missing, unreadable or the daily definitions are over 48 hours old."
+          printf '### Official signatures\n\n' >> "$GITHUB_STEP_SUMMARY"
           clamscan --version --database="$db" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Scan ZIP, separate files and installer components
+        id: scan
+        if: ${{ !cancelled() && steps.signatures.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C TZ=UTC
+          cd "$RUNNER_TEMP"
+          db=/var/lib/clamav
           rc=0
-          clamscan --database="$db" --official-db-only=yes --fail-if-cvd-older-than=7 \
+          clamscan --database="$db" --official-db-only=yes --fail-if-cvd-older-than=2 \
             --recursive --infected --scan-archive=yes --alert-exceeds-max=yes \
             --alert-encrypted=yes --max-filesize=256M --max-scansize=512M \
             --max-files=20000 --max-recursion=30 gnh16 > scan16.log 2>&1 || rc=$?
+          printf '### ClamAV scan\n\n' >> "$GITHUB_STEP_SUMMARY"
           sed 's/^/    /' scan16.log | tee -a "$GITHUB_STEP_SUMMARY"
-          if grep -q 'Heuristics.Limits.Exceeded\|Heuristics.Encrypted' scan16.log; then
+          if grep -Eq 'Heuristics\.(Limits\.Exceeded|Encrypted)' scan16.log; then
             echo 'Scan incomplete. Review limits, encrypted content and any other matches.' >> "$GITHUB_STEP_SUMMARY"
-            exit 1
+            exit 2
           fi
           if [ "$rc" -eq 1 ]; then
             echo 'ClamAV reported a match. Keep the release on hold and investigate the file and signature.' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
           count=$(find gnh16 -type f -print | wc -l)
-          if [ "$rc" -ne 0 ] || ! grep -qx "Scanned files: $count" scan16.log ||
+          if [ "$rc" -ne 0 ] || [ "$count" -eq 0 ] || ! grep -qx "Scanned files: $count" scan16.log ||
              ! grep -qx 'Infected files: 0' scan16.log || grep -Eq '(^Total errors: [1-9]|ERROR|WARNING:)' scan16.log; then
             echo 'Scan incomplete. Check the scanner log and signature database.' >> "$GITHUB_STEP_SUMMARY"
             exit 2
           fi
           echo 'ClamAV reported no matches. Chrome uses a different assessment. Keep the release on hold.' >> "$GITHUB_STEP_SUMMARY"
-          if [ -e review16 ]; then
-            echo 'Review required for changed supporting files, components or unavailable signature updates.' >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
 
-      - name: Report incomplete checks
-        if: failure()
-        run: echo 'One or more checks need review. See the failed step above. This does not by itself establish malware.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Report unexpected component or document changes
+        if: ${{ !cancelled() && steps.manifest.outcome == 'success' }}
+        shell: bash
+        run: |
+          if [ -e "$RUNNER_TEMP/review16" ]; then
+            echo 'Review the differences in the document and component tables above.' >> "$GITHUB_STEP_SUMMARY"
+            exit 3
+          fi

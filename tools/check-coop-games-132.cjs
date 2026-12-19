@@ -51,6 +51,8 @@ const cases=[
  assert.ok(setter&&listener);
  let mode=true,handler;const calls=[];
  const links=fixture('gothic3_coop').context.assets.extraGameLinks;
+ assert.equal(links.diablo_first_person,undefined);
+ assert.ok(links.gothic3_coop.url.includes('parallel-universe-patch'));
  const el={directProfile:{value:'gothic3_coop'},extraGameLinkBtn:{hidden:true,disabled:true,textContent:'',addEventListener:(event,fn)=>{assert.equal(event,'click');handler=fn;}}};
  const context={el,extraGameLinks:links,isWindowsGameMode:()=>mode,invoke:async(method,args)=>calls.push({method,args}),log:()=>{}};
  vm.createContext(context);vm.runInContext(ts.transpileModule(setter.getText(ast)+'\n'+listener.getText(ast),{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,context);
@@ -65,5 +67,5 @@ const cases=[
  assert.ok(native.includes('let thug2_ports = games::profiles::thug2_coop::transport_ports(resolved_game.id)'));
  assert.ok(native.includes('let tcp_ports = if let Some((tcp, _)) = thug2_ports'));
  assert.ok(native.includes('let udp_ports = if let Some((_, udp)) = thug2_ports'));
- console.log('PASS: five isolated co-op profiles; both launch roles retain exact/custom launchers and arguments; stale dedicated flags ignored; distinct THUG2 UDP/TCP planning; Overture default/custom paths; scoped DevilutionX/PUP links and supplied metadata.');
+ console.log('PASS: five isolated co-op profiles; both launch roles retain exact/custom launchers and arguments; stale dedicated flags ignored; distinct THUG2 UDP/TCP planning; Overture default/custom paths; standalone Diablo First Person and Gothic 3 patch links and supplied metadata.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

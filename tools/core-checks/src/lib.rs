@@ -1,3 +1,6 @@
+#[cfg(all(test, not(windows)))]
+#[path = "../../../src-tauri/src/game_elevation.rs"]
+mod game_elevation;
 #[path="../../../src-tauri/src/longbow2_patch.rs"]mod longbow2_patch;
 #[path="../../../src-tauri/src/ggc2_route.rs"]mod ggc2_route;
 #[path="../../../src-tauri/src/config_cleanup.rs"]mod config_cleanup;

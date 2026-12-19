@@ -7,6 +7,10 @@ mod coop_132_contracts {
     fn new_coop_profiles_repair_stale_transport_and_keep_game_endpoints_local() {
         use games::GameId;
         let cases = [
+            ("borderlands_pre_sequel", GameId::BorderlandsPreSequel, "udp", "7777,14001", 7777, vec![7777,14001]),
+            ("borderlands", GameId::Borderlands, "udp", "7777,14001", 7777, vec![7777,14001]),
+            ("borderlands_2", GameId::Borderlands2, "udp", "7777,14001", 7777, vec![7777,14001]),
+            ("borderlands_3", GameId::Borderlands3, "udp", "7777,8675,14001", 7777, vec![7777,8675,14001]),
             ("diablo_first_person", GameId::DiabloFirstPerson, "tcp", "6112", 6112, vec![6112]),
             ("thug2_coop", GameId::Thug2Coop, "mixed", "5153,5154", 5153, vec![5153,5154]),
             ("penumbra_black_plague", GameId::PenumbraBlackPlague, "udp", "7790", 7790, vec![7790]),

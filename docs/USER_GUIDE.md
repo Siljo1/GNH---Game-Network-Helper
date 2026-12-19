@@ -1,4 +1,4 @@
-# Using GNH 0.7.133
+# Using GNH 0.7.134
 
 ## Before playing
 
@@ -20,6 +20,37 @@ Some games join in their own menus and deliberately have no connect argument.
 HOST/JOIN launch arguments and dedicated choices are independent. Changing a
 JOIN setting does not overwrite HOST arguments. Select a saved server argument
 preset or use **+**, **Save** and **Remove** to manage per-game presets.
+
+## Borderlands LAN
+
+On both PCs enable the game launch option and choose matching editions. The
+**Borderlands (Classic)** profile uses the original `Borderlands.exe`. Its Steam link opens the
+Enhanced edition. Use the same game build and DLC on both PCs.
+
+1. HOST creates a GNH room and starts the campaign in LAN mode.
+2. JOIN enters the GNH code and clicks **Join**. Let GNH launch the game.
+3. Choose LAN, refresh the game browser and select the host.
+4. Check for matching in-game actions and two-way `GNH UDP FLOW` on port 7777.
+
+Use **Help / Forum** on the game card for instructions specific to the selected game.
+
+LAN searches use UDP 14001. GNH handles them on a private collector at
+127.0.0.1:40140. Leave it on loopback. Borderlands 3 also uses UDP 8675 when
+joining. An empty browser calls for checking `GNH LOBBY ROUTE` and UDP 14001
+on both PCs. A visible lobby alone only confirms discovery.
+
+## IPXWrapper diagnostics
+
+After both players join, play for at least one minute. Compare the same
+`IPXWRAPPER FLOW [10s]` samples on each PC. The two values under each route
+are completed local sends and packets delivered to the game. For example,
+`direct TX/RX=56/60 relay TX/RX=0/0` shows direct game traffic during that
+interval. The final line includes the initial connection period. A relay
+address in the room settings alone cannot identify the data path.
+
+**Path RTT** measures recent direct P2P round trips for a pair of players.
+A dash means that a current direct sample is unavailable. Send the two
+players’ PATH and FLOW lines and the time of the slowdown when reporting lag.
 
 ## Recent co-op profiles
 

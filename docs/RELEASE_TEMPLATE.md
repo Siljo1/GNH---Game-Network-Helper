@@ -1,14 +1,14 @@
-# Game Network Helper 0.7.133 (unsigned)
+# Game Network Helper 0.7.134 (unsigned)
 
 Windows x64 release with game-specific room-code networking and an optional Relay Host.
 
 ## Changes
 
-- Include Diablo First Person, THUG2 Story Co-op, Penumbra: Black Plague,
-  Penumbra: Requiem and Gothic 3 / G3 Together, with their direct forum guides.
-- Include the GitHub updater redirect repair and the updated Penumbra: Overture factory path.
-- Publish the current catalog with mod/engine links and reported testing status.
-- For THUG2 Story Co-op, use F10/F11 with the localhost address in `coop.ini`.
+- Add LAN co-op profiles and forum guides for Borderlands (Classic), Borderlands 2, Borderlands 3 and Borderlands - The Pre-Sequel.
+- Use matching versions and launch both games from GNH. The first profile targets the original Borderlands.
+- Fix a false bridge error when a game takes time to start after Windows administrator approval.
+- Simplify 16 profile names and add 12 links to mods and multiplayer tools. Older room titles still work.
+- Refresh IPXWrapper connection information while waiting for a peer and show direct and relay traffic separately.
 
 ## Downloads and validation
 

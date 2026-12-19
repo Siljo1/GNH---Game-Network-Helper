@@ -36,7 +36,7 @@ fn watch(app: AppHandle, mut child: std::process::Child, native64: bool, native_
         let process=OpenProcess(PROCESS_QUERY_INFORMATION_FLAG|PROCESS_VM_OPERATION_FLAG|PROCESS_VM_READ_FLAG|PROCESS_VM_WRITE_FLAG,0,pid);
         if process.is_null() {
             let _=child.kill(); let _=child.wait();
-            emit_bridge_simple(&app,"error",format!("GNH LOBBY ROUTE [{profile}]: could not open JOIN PID {pid}; game was closed before an unhooked connection could be used: {}",std::io::Error::last_os_error()));
+            emit_bridge_simple(&app,"error",format!("GNH LOBBY ROUTE [{profile}]: could not open game PID {pid}; game was closed before an unhooked connection could be used: {}",std::io::Error::last_os_error()));
             return;
         }
         let mut context=[0_u8;24]; context[..2].copy_from_slice(&2_u16.to_le_bytes());
@@ -84,7 +84,7 @@ fn watch(app: AppHandle, mut child: std::process::Child, native64: bool, native_
                         else { nfs_mw_patch_iat_pointer(process,*slot,remote as u32,name)?; }
                         installed.insert(*slot);
                         emit_bridge_simple(&app,"hook-status",format!(
-                            "GNH LOBBY ROUTE [{profile} JOIN PID {pid}]: {name}!{api:?} installed ({}-bit); native UDP {native_port}/{selected_port}, LAN broadcast/multicast and selected server destinations use helper 127.0.0.1:{helper_port}. Game-port IPv6 is blocked inside this JOIN process so the IPv4 lobby path is used.", if native64 {64}else{32}));
+                            "GNH LOBBY ROUTE [{profile} LAN PID {pid}]: {name}!{api:?} installed ({}-bit); native UDP {native_port}/{selected_port}, LAN broadcast/multicast and selected server destinations use helper 127.0.0.1:{helper_port}. Game-port IPv6 is blocked inside this game process so the IPv4 lobby path is used.", if native64 {64}else{32}));
                         Ok(())
                     })();
                     if let Err(error)=result { if errors.insert((*slot,error.clone())) { emit_bridge_simple(&app,"hook-status",format!("GNH LOBBY ROUTE [{profile}]: waiting for {name}!{api:?}: {error}")); } }
@@ -93,7 +93,7 @@ fn watch(app: AppHandle, mut child: std::process::Child, native64: bool, native_
             let mut counts=[0_u32;2]; let mut read=0_usize;
             if ReadProcessMemory(process,(context+16) as *const c_void,counts.as_mut_ptr() as *mut c_void,8,&mut read)!=0 && read==8
                 && counts!=last_counts && (last_counts==[0,0] || last_report.elapsed()>=Duration::from_secs(30)) {
-                emit_bridge_simple(&app,"hook-status",format!("GNH LOBBY ROUTE [{profile} JOIN]: IPv4 calls redirected={}, native game-port IPv6 calls blocked={}. UDP FLOW counters separately report payloads crossing GNH in both directions.",counts[0],counts[1]));
+                emit_bridge_simple(&app,"hook-status",format!("GNH LOBBY ROUTE [{profile} LAN]: IPv4 calls redirected={}, native game-port IPv6 calls blocked={}. UDP FLOW counters separately report payloads crossing GNH in both directions.",counts[0],counts[1]));
                 last_counts=counts; last_report=Instant::now();
             }
             if installed.is_empty() && !waiting_reported && started.elapsed()>=Duration::from_secs(15) {
@@ -217,8 +217,17 @@ pub fn launch_captured_lan_program(app: AppHandle, path: String, args: Vec<Strin
     { let _=(app,path,args,profile,game_port,helper_port); return Err("Game lobby hooks require Windows.".into()); }
     #[cfg(windows)]
     {
-    let route=games::captured_lan::resolve(games::resolve(&profile).id).ok_or("Lobby routing is not supported for this game profile.")?;
-    if game_port==0 || helper_port!=route.game_port { return Err("Lobby route ports do not match the selected GNH profile.".into()); }
+    let id=games::resolve(&profile).id;
+    let native_port = if games::borderlands::enabled(id) {
+        if game_port != games::borderlands::DISCOVERY_PORT || helper_port != games::borderlands::COLLECTOR_PORT {
+            return Err("Invalid Borderlands discovery route.".into());
+        }
+        games::borderlands::DISCOVERY_PORT
+    } else {
+        let route=games::captured_lan::resolve(id).ok_or("Lobby routing is not supported for this game profile.")?;
+        if game_port==0 || helper_port!=route.game_port { return Err("Lobby route ports do not match the selected GNH profile.".into()); }
+        route.game_port
+    };
     let path=PathBuf::from(path.trim());
     if !path.is_file() { return Err(format!("Game executable not found: {}",path.display())); }
     let image=fs::read(&path).map_err(|error|error.to_string())?;
@@ -234,8 +243,8 @@ pub fn launch_captured_lan_program(app: AppHandle, path: String, args: Vec<Strin
     let game_elevation::Started::Native(child) = started else {
         return Ok("Game launch handed to the elevated game launcher for its GNH lobby hooks.".into());
     };
-    let pid=child.id(); watch(app,child,native64,route.game_port,game_port,helper_port,profile);
-    Ok(format!("Game launched: {} [GNH JOIN lobby route watcher armed for PID {pid}; waiting for native Winsock hook installation. Choose the normal in-game LAN lobby.]",path.display()))
+    let pid=child.id(); watch(app,child,native64,native_port,game_port,helper_port,profile);
+    Ok(format!("Game launched: {} [GNH LAN lobby route watcher armed for PID {pid}; waiting for native Winsock hook installation. Choose the normal in-game LAN lobby.]",path.display()))
     }
 }
 

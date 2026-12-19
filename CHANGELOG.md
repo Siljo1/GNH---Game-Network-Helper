@@ -1,8 +1,15 @@
 # Changelog
 
-Current source: **0.7.133**. Older entries describe their initial release state;
-see [Validation](docs/VALIDATION.md) and [the catalog](docs/SUPPORTED_GAMES.md)
-for the latest reported test results.
+Current source version **0.7.134**. See [Validation](docs/VALIDATION.md) for test coverage.
+
+## 0.7.134 — Borderlands LAN and IPXWrapper
+
+- Add four Borderlands profiles with LAN searches, local game addresses, Steam, PCGamingWiki and game-specific forum links.
+- Rename 16 profiles, including Borderlands (Classic) and Captain Claw. Keep previous names for room lookups and search.
+- Add 12 mod and tool links, update the 0 A.D. button and remove redundant buttons from Diablo First Person and Minecraft Java Edition.
+- Wait for delayed game startup reports after Windows administrator approval. A closed status connection before confirmation now produces a launch warning.
+- Refresh the IPXWrapper public endpoint while waiting for peers and keep the fallback available during path changes.
+- Separate game packet counts from control traffic and show recent direct RTT for a two-player session.
 
 ## 0.7.133 — direct guides and current documentation
 

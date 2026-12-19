@@ -6,7 +6,7 @@ export type AutoJoinRoom = {
   dedicated: boolean | null; relay_key: string; relay_url: string;
 };
 export type AutoJoinResult = { code: string; rooms: AutoJoinRoom[]; warnings: string[] };
-export type AutoJoinWindowsGame = { key: string; name: string; protocol: string; ipxKey?: string };
+export type AutoJoinWindowsGame = { key: string; name: string; legacyName?: string; protocol: string; ipxKey?: string };
 export type AutoJoinDosboxGame = { key: string; name: string; network_mode: string };
 export type AutoJoinSelection = {
   room: AutoJoinRoom; mode: AutoJoinMode; profile: string; name: string; title: string;
@@ -97,8 +97,11 @@ export function resolveAutoJoin(
       && game.key === room.game_key);
     // Older HOSTs have only a title: accept an exact, unique catalog name.
     // Never infer a game from a partial/fuzzy title or a JOIN player's selection.
-    if (!room.game_key) matches = windows.filter(game => game.protocol !== "ipxwrapper" && game.protocol !== "native"
-      && game.name.toLowerCase() === title(room.game_name).toLowerCase());
+    if (!room.game_key) {
+      const roomName = title(room.game_name).toLowerCase();
+      matches = windows.filter(game => game.protocol !== "ipxwrapper" && game.protocol !== "native"
+        && (game.name.toLowerCase() === roomName || game.legacyName?.toLowerCase() === roomName));
+    }
     if (matches.length !== 1) throw Error("This HOST does not identify a unique installed GNH game profile. Update the HOST or use manual Join room.");
     const game = matches[0];
     if (room.direct_protocol && room.direct_protocol !== game.protocol) throw Error("The room protocol does not match this game profile.");

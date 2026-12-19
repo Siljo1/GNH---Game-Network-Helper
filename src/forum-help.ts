@@ -5,6 +5,10 @@ const directForum = "/forum/game-network-helper-gnh.6";
 const legacyForum = "/forum/games-web-lobby-and-servers.3";
 
 const directThreads: Record<string, string> = {
+  "borderlands_pre_sequel": "/thread/guide-borderlands-the-pre-sequel.954",
+  "borderlands": "/thread/guide-borderlands.955",
+  "borderlands_2": "/thread/guide-borderlands-2.956",
+  "borderlands_3": "/thread/guide-borderlands-3.957",
   "diablo_first_person": "/thread/guide-diablo-first-person.949",
   "gothic3_coop": "/thread/guide-gothic-3.950",
   "penumbra_black_plague": "/thread/guide-penumbra-black-plague.951",

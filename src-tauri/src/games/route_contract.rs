@@ -6,6 +6,10 @@ use super::GameId;
 
 pub fn validate(id: GameId, protocol: &str, local_base: u16, native_ports: &[u16]) -> Result<(), String> {
     let (name, expected, base, required): (&str, &str, Option<u16>, &[u16]) = match id {
+        GameId::BorderlandsPreSequel => ("Borderlands - The Pre-Sequel", "udp", Some(super::borderlands::GAME_PORT), super::profiles::borderlands_pre_sequel::PORTS),
+        GameId::Borderlands => ("Borderlands (Classic)", "udp", Some(super::borderlands::GAME_PORT), super::profiles::borderlands::PORTS),
+        GameId::Borderlands2 => ("Borderlands 2", "udp", Some(super::borderlands::GAME_PORT), super::profiles::borderlands_2::PORTS),
+        GameId::Borderlands3 => ("Borderlands 3", "udp", Some(super::borderlands::GAME_PORT), super::profiles::borderlands_3::PORTS),
         GameId::DiabloFirstPerson => ("Diablo First Person", "tcp", Some(super::profiles::diablo_first_person::LOCAL_BASE_PORT), super::profiles::diablo_first_person::PORTS),
         GameId::Thug2Coop => ("Tony Hawk's Underground 2", "mixed", Some(super::profiles::thug2_coop::LOCAL_BASE_PORT), super::profiles::thug2_coop::PORTS),
         GameId::PenumbraBlackPlague => ("Penumbra: Black Plague", "udp", Some(super::profiles::penumbra_black_plague::LOCAL_BASE_PORT), super::profiles::penumbra_black_plague::PORTS),
@@ -48,7 +52,7 @@ pub fn validate(id: GameId, protocol: &str, local_base: u16, native_ports: &[u16
             "Worms World Party Remastered", "mixed", Some(super::profiles::worms_world_party_remastered::CAPTURE_PORT),
             &[super::profiles::worms_world_party_remastered::GAME_PORT, super::profiles::worms_world_party_remastered::DISCOVERY_PORT],
         ),
-        GameId::MorrowindTes3mp => ("Morrowind / TES3MP", "udp", Some(40000), &[25565]),
+        GameId::MorrowindTes3mp => ("The Elder Scrolls III: Morrowind", "udp", Some(40000), &[25565]),
         GameId::CallOfJuarezBoundInBlood => ("Call of Juarez: Bound in Blood", "udp", Some(40000), &[27632]),
         GameId::CallOfJuarez => ("Call of Juarez", "udp", Some(40000), &[26000,26100]),
         GameId::BrothersInArmsEarnedInBlood => ("Brothers in Arms: Earned in Blood", "udp", Some(40000), &[7777,7778,8777]),

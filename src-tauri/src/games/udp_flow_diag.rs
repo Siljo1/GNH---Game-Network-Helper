@@ -34,6 +34,10 @@ impl UdpFlowDiagnostics {
             Vec::new()
         };
         let (profile, allowed): (&'static str, &[u16]) = match profile {
+            "borderlands_pre_sequel" => ("borderlands_pre_sequel", super::profiles::borderlands_pre_sequel::PORTS),
+            "borderlands" => ("borderlands", super::profiles::borderlands::PORTS),
+            "borderlands_2" => ("borderlands_2", super::profiles::borderlands_2::PORTS),
+            "borderlands_3" => ("borderlands_3", super::profiles::borderlands_3::PORTS),
             "subnautica_nitrox" => ("subnautica_nitrox", &[super::profiles::subnautica_nitrox::PORT]),
             "the_long_dark" => ("the_long_dark", &[super::profiles::the_long_dark::PORT]),
             "stardew_valley" => ("stardew_valley", &[super::profiles::stardew_valley::PORT]),

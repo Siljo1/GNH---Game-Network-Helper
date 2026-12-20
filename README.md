@@ -1,6 +1,6 @@
 # Game Network Helper (GNH)
 
-Current source version: **0.7.134**. [Release notes](docs/RELEASE_0.7.134.md).
+Current source version: **0.7.145**. [Release notes](docs/RELEASE_0.7.145.md).
 
 ![Siljo Planet](public/branding/siljo-planet.webp)
 
@@ -17,7 +17,7 @@ and keeps a compatible relay available as fallback.
 
 - Direct IP UDP/TCP game profiles, with separate HOST and JOIN settings.
 - IPXWrapper with separate direct and relay counters, DOSBox IPX and PCem networking modes.
-- A catalog of 252 game/emulator profiles, plus the embedded DOSBox game catalog,
+- A catalog of 253 game/emulator profiles, plus the embedded DOSBox game catalog,
   with executable paths, launch arguments, mod/engine links and individual guides.
 - Game-specific LAN discovery and routing where supported; no VPN adapter is
   required for the local tunnel modes.

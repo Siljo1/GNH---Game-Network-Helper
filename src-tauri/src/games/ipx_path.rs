@@ -222,3 +222,51 @@ mod tests {
         assert!(hub.recv(&mut buf).is_err());
     }
 }
+// Isolate burst handling from reliable modes that require ordered delivery.
+use std::sync::mpsc;
+pub enum DataSender<T> {
+    Standard(mpsc::Sender<T>),
+    Native(mpsc::SyncSender<T>),
+}
+impl<T> Clone for DataSender<T> {
+    fn clone(&self) -> Self {
+        match self {
+            Self::Standard(s) => Self::Standard(s.clone()),
+            Self::Native(s) => Self::Native(s.clone()),
+        }
+    }
+}
+impl<T> DataSender<T> {
+    pub fn send(&self, value: T) -> Result<(), mpsc::TrySendError<T>> {
+        match self {
+            Self::Standard(s) => s
+                .send(value)
+                .map_err(|e| mpsc::TrySendError::Disconnected(e.0)),
+            Self::Native(s) => s.try_send(value),
+        }
+    }
+}
+pub fn channel<T>(native: bool) -> (DataSender<T>, mpsc::Receiver<T>) {
+    if native {
+        let (tx, rx) = mpsc::sync_channel(128);
+        (DataSender::Native(tx), rx)
+    } else {
+        let (tx, rx) = mpsc::channel();
+        (DataSender::Standard(tx), rx)
+    }
+}
+impl Traffic {
+    pub fn overflow(&self) {
+        self.state.lock().unwrap().counts.dropped += 1;
+    }
+}
+#[test]
+fn bursts_do_not_block_or_affect_reliable_modes() {
+    for ipx in [true, false] {
+        let (tx, _rx) = channel(ipx);
+        for i in 0..128 {
+            tx.send(i).unwrap();
+        }
+        assert_eq!(tx.send(128).is_err(), ipx);
+    }
+}

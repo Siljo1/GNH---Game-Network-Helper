@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod games;
+mod ipx_native;
+mod ipx_metrics;
 mod longbow2_patch;
 mod dosbox_profiles;
 mod room_identity;
@@ -571,6 +573,7 @@ fn normalize_captured_lan_config(cfg: &mut AppConfig) {
         games::GameId::Borderlands => Some(("udp", games::profiles::borderlands::PORTS, games::borderlands::GAME_PORT)),
         games::GameId::Borderlands2 => Some(("udp", games::profiles::borderlands_2::PORTS, games::borderlands::GAME_PORT)),
         games::GameId::Borderlands3 => Some(("udp", games::profiles::borderlands_3::PORTS, games::borderlands::GAME_PORT)),
+        games::GameId::CruisnUsa => Some(("tcp", games::profiles::cruisinusa::PORTS, games::profiles::cruisinusa::LOCAL_BASE_PORT)),
         games::GameId::DiabloFirstPerson => Some(("tcp", games::profiles::diablo_first_person::PORTS, games::profiles::diablo_first_person::LOCAL_BASE_PORT)),
         games::GameId::Thug2Coop => Some(("mixed", games::profiles::thug2_coop::PORTS, games::profiles::thug2_coop::LOCAL_BASE_PORT)),
         games::GameId::PenumbraBlackPlague => Some(("udp", games::profiles::penumbra_black_plague::PORTS, games::profiles::penumbra_black_plague::LOCAL_BASE_PORT)),
@@ -991,7 +994,7 @@ fn bump<F: FnOnce(&mut BridgeCounters)>(counters: &Arc<Mutex<BridgeCounters>>, f
 
 const IPXWRAPPER_API_BASE: &str = "https://www.siljo-planet.net";
 const IPXWRAPPER_RELAY_HOST: &str = "relay.siljo-planet.net";
-const IPXWRAPPER_DEFAULT_BROADCAST_PORT: u16 = 54792;
+
 const IPXWRAPPER_RELAY_HELLO: &[u8] = b"\x00GNH-IPXWRAPPER-DIRECT-HELLO-V1\x00";
 const RELAY_CONFIG_API: &str = "https://www.siljo-planet.net/ab/api/relay_config.php";
 
@@ -1186,7 +1189,7 @@ $r | ConvertTo-Json -Compress -Depth 6
 "#;
     let port_text = legacy_port.to_string();
     let envs = vec![
-        ("SILJO_IPX_TITLE".to_string(), game_name.to_string()),
+        ("SILJO_IPX_TITLE".to_string(), format!("[IPX5] {game_name}")),
         ("SILJO_IPX_LEGACY_PORT".to_string(), port_text),
         ("SILJO_IPX_GAME_KEY".to_string(), game_key.to_string()),
         (
@@ -1620,13 +1623,14 @@ $r | ConvertTo-Json -Compress -Depth 6
     }
     // This getter is shared by Windows IPXWrapper and DOSBox multiplayer.
     // Windows IPXWrapper rooms keep their existing isolated UDPHub allocation.
-    // In 0.7.081 the Windows wrapper itself talks DOSBox encapsulation only to a
-    // local GNH proxy; standard IPX payloads then use P2P first and this UDPHub
-    // endpoint as fallback. DOSBox profiles retain their separate room modes.
+    // Windows profiles use native UDP. DOSBox profiles retain separate room modes.
     let is_dosbox_multiplayer_profile = dosbox_embedded_profile(expected_game_key).is_some();
+    if !is_dosbox_multiplayer_profile && !room.get("title").and_then(Value::as_str).is_some_and(|s|s.starts_with("[IPX5] ")) {
+        return Err("Incompatible IPXWrapper room. Create a fresh room with native r5 on every PC.".into());
+    }
     if !is_dosbox_multiplayer_profile && mode != "portforward" && mode != "vpn" {
         return Err(format!(
-            "Room {code} uses an incompatible legacy IPXWrapper relay mode. Create a new room with GNH 0.7.081 so both players use the local DOSBox-encapsulation P2P proxy with UDPHub fallback."
+            "Room {code} uses an incompatible legacy IPXWrapper relay mode. Create a new room with r5 on both PCs."
         ));
     }
     if relay_host.is_empty() || relay_port == 0 {
@@ -1658,20 +1662,6 @@ Write-Output 'ok'
     ];
     let _ = run_ipxwrapper_powershell(script, &envs)?;
     Ok(())
-}
-
-fn ipxwrapper_ini_is_dosbox_relay_directive(line: &str) -> bool {
-    let trimmed = line.trim_start_matches('\u{feff}').trim();
-    if trimmed.is_empty() || trimmed.starts_with(';') || trimmed.starts_with('#') {
-        return false;
-    }
-    let Some((key, _)) = trimmed.split_once('=') else {
-        return false;
-    };
-    matches!(
-        key.trim().to_ascii_lowercase().as_str(),
-        "dosbox server address" | "dosbox server port"
-    )
 }
 
 fn resolve_ipxwrapper_install(game_exe: &str) -> Result<(PathBuf, bool), String> {
@@ -1715,465 +1705,6 @@ fn resolve_ipxwrapper_install(game_exe: &str) -> Result<(PathBuf, bool), String>
     Ok((game_dir.join("ipxwrapper.ini"), wrapper_detected))
 }
 
-fn write_ipxwrapper_local_dosbox_proxy_config(
-    ini_path: &PathBuf,
-    proxy_host: &str,
-    proxy_port: u16,
-) -> Result<bool, String> {
-    if proxy_port == 0 {
-        return Err("IPXWrapper local DOSBox-encapsulation proxy port is invalid.".to_string());
-    }
-
-    let existed = ini_path.exists();
-    let existing = if existed {
-        fs::read_to_string(ini_path).map_err(|e| {
-            format!(
-                "Could not read existing IPXWrapper configuration {}: {e}",
-                ini_path.display()
-            )
-        })?
-    } else {
-        String::new()
-    };
-
-    // Keep one stable pre-P2P backup instead of creating a new backup every
-    // session (the local proxy port is intentionally ephemeral).
-    if existed {
-        let backup = ini_path.with_file_name("ipxwrapper.ini.bak_gnh_pre_p2p");
-        if !backup.exists() {
-            fs::copy(ini_path, &backup).map_err(|e| {
-                format!(
-                    "Could not back up existing {} to {}: {e}",
-                    ini_path.display(),
-                    backup.display()
-                )
-            })?;
-        }
-    }
-
-    // IPXWrapper's DOSBox server directives are top-level directives. Put the
-    // GNH endpoint first so even an old/invalid section later in the user's INI
-    // (for example [network]) cannot swallow these two required settings.
-    let mut preserved = String::new();
-    for segment in existing.split_inclusive('\n') {
-        let line = segment.trim_end_matches('\n').trim_end_matches('\r');
-        if ipxwrapper_ini_is_dosbox_relay_directive(line) {
-            continue;
-        }
-        preserved.push_str(segment);
-    }
-    if !existing.is_empty() && !existing.ends_with('\n') {
-        // split_inclusive already retained the final non-newline segment.
-    }
-
-    let mut managed = format!(
-        "; GNH 0.7.081 local DOSBox-IPX P2P proxy. Do not edit these two lines while a room is active.\r\ndosbox server address = {proxy_host}\r\ndosbox server port = {proxy_port}\r\n\r\n"
-    );
-    managed.push_str(&preserved);
-    fs::write(ini_path, managed.as_bytes()).map_err(|e| {
-        format!(
-            "Could not write IPXWrapper local P2P proxy configuration {}: {e}",
-            ini_path.display()
-        )
-    })?;
-
-    let verified = fs::read_to_string(ini_path).map_err(|e| {
-        format!(
-            "IPXWrapper configuration was written but could not be read back from {}: {e}",
-            ini_path.display()
-        )
-    })?;
-    let expected_address = format!("dosbox server address = {}", proxy_host.to_ascii_lowercase());
-    let expected_port = format!("dosbox server port = {proxy_port}");
-    let mut address_ok = false;
-    let mut port_ok = false;
-    for line in verified.lines() {
-        let normalized = line.trim().to_ascii_lowercase();
-        if normalized == expected_address {
-            address_ok = true;
-        }
-        if normalized == expected_port {
-            port_ok = true;
-        }
-    }
-    if !address_ok || !port_ok {
-        return Err(format!(
-            "IPXWrapper local P2P proxy verification failed for {}.",
-            ini_path.display()
-        ));
-    }
-
-    Ok(existed)
-}
-
-fn spawn_ipxwrapper_dosbox_p2p_proxy(
-    app: AppHandle,
-    stop: Arc<AtomicBool>,
-    p2p_lane: GnhP2pLane,
-    relay_host: String,
-    relay_port: u16,
-) -> Result<(DosboxP2pProxyInfo, JoinHandle<()>), String> {
-    let relay_target = resolve_udp_target(&relay_host, relay_port)?;
-    let local_socket = UdpSocket::bind(SocketAddrV4::new(Ipv4Addr::new(127, 0, 0, 2), 0))
-        .map_err(|e| format!("Could not bind IPXWrapper local DOSBox-IPX P2P proxy: {e}"))?;
-    local_socket
-        .set_nonblocking(true)
-        .map_err(|e| format!("Could not configure IPXWrapper local DOSBox-IPX P2P proxy: {e}"))?;
-    let port = local_socket
-        .local_addr()
-        .map_err(|e| format!("Could not read IPXWrapper local P2P proxy port: {e}"))?
-        .port();
-
-    // The existing Windows IPXWrapper room backend remains a raw UDP hub.
-    // The local proxy handles DOSBox-IPX registration itself, so the relay only
-    // needs to forward the resulting standard 30+ byte IPX datagrams as a
-    // fallback when the peer-to-peer lane is unavailable.
-    let relay_socket = UdpSocket::bind(SocketAddrV4::new(Ipv4Addr::UNSPECIFIED, 0))
-        .map_err(|e| format!("Could not create IPXWrapper relay-fallback socket: {e}"))?;
-    relay_socket
-        .connect(relay_target)
-        .map_err(|e| format!("Could not connect IPXWrapper relay fallback {relay_target}: {e}"))?;
-    relay_socket
-        .set_nonblocking(true)
-        .map_err(|e| format!("Could not configure IPXWrapper relay-fallback socket: {e}"))?;
-    relay_socket
-        .send(IPXWRAPPER_RELAY_HELLO)
-        .map_err(|e| format!("Could not register IPXWrapper relay fallback {relay_target}: {e}"))?;
-
-    let flow = p2p_lane.ipx.clone().ok_or("Missing IPXWrapper data path.")?;
-    flow.attach(&relay_socket).map_err(|e| format!("Could not share the IPXWrapper fallback socket: {e}"))?;
-    let info = DosboxP2pProxyInfo {
-        host: "127.0.0.2".to_string(),
-        port,
-        network_mode: "ipxwrapper-dosbox".to_string(),
-    };
-    emit_bridge_simple(
-        &app,
-        "status",
-        format!(
-            "IPXWRAPPER DOSBOX-ENCAP P2P PROXY READY: IPXWrapper server=127.0.0.2:{port}; physical-LAN UDP 54792 is bypassed; direct raw IPX is preferred, UDPHub fallback={relay_host}:{relay_port}."
-        ),
-    );
-
-    let handle = std::thread::spawn(move || {
-        let synthetic_node = dosbox_ipx_local_node();
-        let synthetic_network = [0_u8; 4];
-        let mut local_client: Option<SocketAddr> = None;
-        let mut local_buffer = [0_u8; 65535];
-        let mut relay_buffer = [0_u8; 65535];
-        let mut last_hello = Instant::now();
-        let _ = flow.proxy.set(std::thread::current());
-        let stats = Arc::new(Mutex::new(BridgeCounters::default()));
-        let mut previous = games::ipx_path::Counts::default();
-        let mut last_log = Instant::now();
-        let mut last_stats = Instant::now() - Duration::from_secs(2);
-        let mut last_state = None;
-
-        while !stop.load(Ordering::SeqCst) {
-            let direct_active = p2p_lane.is_active();
-            let peers = p2p_lane.peers();
-            let changed = last_state != Some((peers, direct_active));
-            if changed || last_stats.elapsed() >= Duration::from_secs(1) {
-                let (now, path) = flow.snapshot(peers, direct_active);
-                if changed {
-                    emit_bridge_simple(&app, "hook-status", format!(
-                        "IPXWRAPPER PATH [{}] peers={peers}. {}",
-                        path.mode, if direct_active { "Direct path ready. Check FLOW for actual game data." }
-                        else if peers >= 2 { "UDPHub fallback selected while direct negotiation continues." }
-                        else { "Waiting for a peer in the signaling room." }
-                    ));
-                    last_state = Some((peers, direct_active));
-                }
-                bump(&stats, |c| {
-                    c.link_mode = path.mode.into();
-                    c.peers = peers as u64;
-                    c.cap_packets = now.local;
-                    c.cap_bytes = now.bytes;
-                    c.relay_tx = now.direct_tx + now.relay_tx;
-                    c.relay_rx = now.direct_rx + now.relay_rx;
-                    c.injected = c.relay_rx;
-                    c.dropped = now.dropped;
-                    c.relay_rtt_ms = path.rtt.unwrap_or_default();
-                });
-                emit_bridge(&app, &stats, "ipx-path", String::new());
-                last_stats = Instant::now();
-                if last_log.elapsed() >= Duration::from_secs(10) {
-                    if peers >= 2 || now.local != previous.local || now.relay_rx != previous.relay_rx || now.direct_rx != previous.direct_rx {
-                        emit_bridge_simple(&app, "hook-status", now.report(previous, "10s", &path));
-                    }
-                    previous = now;
-                    last_log = Instant::now();
-                }
-            }
-
-            for _ in 0..128 {
-                match local_socket.recv_from(&mut local_buffer) {
-                    Ok((size, source)) => {
-                        let packet = &local_buffer[..size];
-                        local_client = Some(source);
-
-                        // DOSBox encapsulation clients first send a 30-byte IPX
-                        // echo registration. Answer locally so IPXWrapper learns
-                        // a virtual network/node and never needs to expose its
-                        // native 54792 broadcast socket to the physical LAN.
-                        if dosbox_ipx_is_registration(packet) {
-                            let mut reply = packet.to_vec();
-                            reply[6..10].copy_from_slice(&synthetic_network);
-                            reply[10..16].copy_from_slice(&synthetic_node);
-                            let _ = local_socket.send_to(&reply, source);
-                            continue;
-                        }
-                        if size < 30 {
-                            continue;
-                        }
-
-                        flow.local(size);
-                        if p2p_lane.send_unreliable(packet) {
-                            flow.wake_worker();
-                        } else {
-                            flow.relay(packet);
-                        }
-                    }
-                    Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => break,
-                    Err(_) => break,
-                }
-            }
-
-            // Always accept direct packets when they exist, even during a brief
-            // asymmetric transition where only one peer has promoted yet.
-            if let Some(client) = local_client {
-                for _ in 0..128 {
-                    let Some(packet) = p2p_lane.try_recv() else { break; };
-                    if packet.len() >= 30 {
-                        flow.delivered(true, local_socket.send_to(&packet, client).is_ok_and(|n| n == packet.len()));
-                    }
-                }
-            } else {
-                while p2p_lane.try_recv().is_some() {}
-            }
-
-            // Keep the UDPHub receive side armed at all times. A peer that has
-            // not completed hole punching yet may still legitimately send its
-            // next packet through fallback while this side is already direct.
-            for _ in 0..128 {
-                match relay_socket.recv(&mut relay_buffer) {
-                    Ok(size) => {
-                        if &relay_buffer[..size] == IPXWRAPPER_RELAY_HELLO || size < 30 {
-                            continue;
-                        }
-                        if let Some(client) = local_client {
-                            flow.delivered(false, local_socket.send_to(&relay_buffer[..size], client).is_ok_and(|n| n == size));
-                        }
-                    }
-                    Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => break,
-                    Err(_) => break,
-                }
-            }
-
-            if last_hello.elapsed() >= Duration::from_secs(20) {
-                let _ = relay_socket.send(IPXWRAPPER_RELAY_HELLO);
-                last_hello = Instant::now();
-            }
-            std::thread::park_timeout(Duration::from_millis(1));
-        }
-        // The worker clears its active flag on shutdown. Retain the last live choice.
-        let (last_peers, last_ready) = last_state.unwrap_or((0, false));
-        let (totals, path) = flow.snapshot(last_peers, last_ready);
-        emit_bridge_simple(&app, "hook-status", totals.report(Default::default(), "FINAL", &path));
-
-        emit_bridge_simple(
-            &app,
-            "stopped",
-            format!(
-                "IPXWRAPPER DOSBOX-ENCAP P2P PROXY STOPPED: local server=127.0.0.2:{port}; UDPHub fallback={relay_host}:{relay_port}."
-            ),
-        );
-    });
-
-    Ok((info, handle))
-}
-
-
-fn ipxwrapper_ini_has_active_content(content: &str) -> bool {
-    content.lines().any(|line| {
-        let trimmed = line.trim_start_matches('\u{feff}').trim();
-        !trimmed.is_empty() && !trimmed.starts_with(';') && !trimmed.starts_with('#')
-    })
-}
-
-fn clean_ipxwrapper_ini_dosbox_relay(ini_path: &PathBuf) -> Result<bool, String> {
-    if !ini_path.exists() {
-        return Ok(false);
-    }
-
-    let existing = fs::read_to_string(ini_path).map_err(|e| {
-        format!(
-            "Could not read existing IPXWrapper configuration {}: {e}",
-            ini_path.display()
-        )
-    })?;
-
-    let mut changed = false;
-    let mut cleaned = String::with_capacity(existing.len());
-    for segment in existing.split_inclusive('\n') {
-        let line = segment.trim_end_matches('\n').trim_end_matches('\r');
-        if ipxwrapper_ini_is_dosbox_relay_directive(line) {
-            changed = true;
-            continue;
-        }
-        cleaned.push_str(segment);
-    }
-
-    // split_inclusive() includes a final non-newline segment, so every byte is
-    // retained above except the two active DOSBox relay directives.
-    if !changed {
-        return Ok(true);
-    }
-
-    let game_dir = ini_path
-        .parent()
-        .ok_or_else(|| "Could not resolve the IPXWrapper configuration directory.".to_string())?;
-    let stamp = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs();
-    let backup = game_dir.join(format!("ipxwrapper.ini.bak_helper_{stamp}"));
-    fs::copy(ini_path, &backup).map_err(|e| {
-        format!(
-            "Could not back up existing {} to {}: {e}",
-            ini_path.display(),
-            backup.display()
-        )
-    })?;
-
-    if ipxwrapper_ini_has_active_content(&cleaned) {
-        fs::write(ini_path, cleaned.as_bytes()).map_err(|e| {
-            format!(
-                "Could not remove DOSBox relay directives from {}: {e}",
-                ini_path.display()
-            )
-        })?;
-
-        let verified = fs::read_to_string(ini_path).map_err(|e| {
-            format!(
-                "IPXWrapper configuration was updated but could not be read back from {}: {e}",
-                ini_path.display()
-            )
-        })?;
-        if verified
-            .lines()
-            .any(ipxwrapper_ini_is_dosbox_relay_directive)
-        {
-            return Err(format!(
-                "IPXWrapper direct-mode verification failed for {}: a DOSBox relay directive is still active.",
-                ini_path.display()
-            ));
-        }
-        Ok(true)
-    } else {
-        // A generated two-line DOSBox relay INI (or comments/whitespace only
-        // after removing those directives) would still make IPXWrapper ignore
-        // its normal registry configuration. Remove it and keep the backup.
-        fs::remove_file(ini_path).map_err(|e| {
-            format!(
-                "Could not remove obsolete DOSBox-only IPXWrapper configuration {}: {e}",
-                ini_path.display()
-            )
-        })?;
-        Ok(false)
-    }
-}
-
-fn ensure_ipxwrapper_registry_direct_mode() -> Result<u16, String> {
-    let script = r#"
-$ErrorActionPreference = 'Stop'
-$path = 'HKCU:\Software\IPXWrapper'
-if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
-$port = 54792
-try {
-  $candidate = [int](Get-ItemProperty -Path $path -Name 'port' -ErrorAction Stop).port
-  if ($candidate -ge 1 -and $candidate -le 65535) { $port = $candidate }
-} catch {}
-# Direct UDP/IPXWrapper encapsulation. Preserve every other registry value.
-New-ItemProperty -Path $path -Name 'use_pcap' -PropertyType DWord -Value 0 -Force | Out-Null
-Write-Output $port
-"#;
-    let raw = run_ipxwrapper_powershell(script, &[])?;
-    raw.lines()
-        .rev()
-        .find_map(|line| line.trim().parse::<u16>().ok())
-        .filter(|port| *port != 0)
-        .ok_or_else(|| {
-            format!(
-                "Could not determine the IPXWrapper direct UDP broadcast port from the registry. PowerShell returned: {}",
-                raw.trim()
-            )
-        })
-}
-
-fn prepare_ipxwrapper_direct_config(
-    game_exe: &str,
-) -> Result<(String, bool, bool, u16), String> {
-    let exe_path = PathBuf::from(game_exe.trim());
-    if !exe_path.is_file() {
-        return Err(format!(
-            "Selected game executable does not exist: {}",
-            exe_path.display()
-        ));
-    }
-    let exe_dir = exe_path
-        .parent()
-        .ok_or_else(|| "Could not resolve the selected game's directory.".to_string())?;
-
-    // DxWnd profiles are often selected from a nested \DxWnd\ folder, while
-    // IPXWrapper itself lives in the actual game directory one level above.
-    let mut game_dir = exe_dir.to_path_buf();
-    for candidate in exe_dir.ancestors().take(4) {
-        if candidate.join("wsock32.dll").is_file()
-            || candidate.join("ipxwrapper.dll").is_file()
-            || candidate.join("ipxwrapper.ini").is_file()
-        {
-            game_dir = candidate.to_path_buf();
-            break;
-        }
-    }
-    if game_dir == exe_dir
-        && exe_path
-            .file_name()
-            .and_then(|value| value.to_str())
-            .map(|value| value.eq_ignore_ascii_case("dxwnd.exe"))
-            .unwrap_or(false)
-    {
-        if let Some(parent) = exe_dir.parent() {
-            game_dir = parent.to_path_buf();
-        }
-    }
-
-    let ini_path = game_dir.join("ipxwrapper.ini");
-    let ini_present = clean_ipxwrapper_ini_dosbox_relay(&ini_path)?;
-
-    // An INI that remains after cleanup uses IPXWrapper's direct encapsulation
-    // defaults; the upstream INI format does not expose the main UDP port, so
-    // its direct broadcast port is the upstream default. Without an INI,
-    // preserve the user's registry port and only force the encapsulation mode
-    // itself back to native IPXWrapper/direct UDP.
-    let broadcast_port = if ini_present {
-        IPXWRAPPER_DEFAULT_BROADCAST_PORT
-    } else {
-        ensure_ipxwrapper_registry_direct_mode()?
-    };
-
-    let wrapper_detected = game_dir.join("wsock32.dll").is_file()
-        || game_dir.join("ipxwrapper.dll").is_file();
-
-    Ok((
-        ini_path.display().to_string(),
-        ini_present,
-        wrapper_detected,
-        broadcast_port,
-    ))
-}
-
 fn bind_ipxwrapper_broadcast_listener(port: u16) -> Result<UdpSocket, String> {
     let socket = Socket::new(Domain::IPV4, Type::DGRAM, Some(Protocol::UDP))
         .map_err(|e| format!("Could not create the IPXWrapper capture socket: {e}"))?;
@@ -2193,274 +1724,384 @@ fn bind_ipxwrapper_broadcast_listener(port: u16) -> Result<UdpSocket, String> {
     Ok(socket.into())
 }
 
-fn ipxwrapper_packet_is_broadcast_or_unknown(packet: &[u8]) -> bool {
-    // Native IPX packets have a 30-byte header. The packet-length field is
-    // big-endian at bytes 2..4 and the destination node occupies bytes 10..16.
-    // Treat anything that does not look like a complete IPX datagram as control
-    // traffic so it stays on the proven relay path instead of accidentally
-    // promoting a non-IPX frame to P2P.
-    if packet.len() < 30 {
-        return true;
-    }
-    let ipx_len = u16::from_be_bytes([packet[2], packet[3]]) as usize;
-    if ipx_len < 30 || ipx_len > packet.len() {
-        return true;
-    }
-
-    packet[10..16].iter().all(|byte| *byte == 0xFF)
-}
-
-fn spawn_ipxwrapper_udp_bridge_thread(
+fn spawn_ipxwrapper_native(
     app: AppHandle,
     stop: Arc<AtomicBool>,
+    p2p_lane: GnhP2pLane,
     relay_host: String,
     relay_port: u16,
-    broadcast_port: u16,
-    p2p_lane: Option<GnhP2pLane>,
+    exe: PathBuf,
+    dir: PathBuf,
 ) -> Result<JoinHandle<()>, String> {
+    let capture = bind_ipxwrapper_broadcast_listener(ipx_native::PORT)?;
     let relay_target = resolve_udp_target(&relay_host, relay_port)?;
-    let capture_socket = bind_ipxwrapper_broadcast_listener(broadcast_port)?;
-
-    let proxy_socket = UdpSocket::bind(SocketAddrV4::new(Ipv4Addr::UNSPECIFIED, 0))
-        .map_err(|e| format!("Could not create the local IPXWrapper proxy socket: {e}"))?;
-    proxy_socket
-        .set_broadcast(true)
-        .map_err(|e| format!("Could not enable local IPXWrapper broadcast injection: {e}"))?;
-    proxy_socket
-        .set_nonblocking(true)
-        .map_err(|e| format!("Could not make the local IPXWrapper proxy socket nonblocking: {e}"))?;
-    let proxy_port = proxy_socket
-        .local_addr()
-        .map_err(|e| format!("Could not read the local IPXWrapper proxy port: {e}"))?
-        .port();
-
     let relay_socket = UdpSocket::bind(SocketAddrV4::new(Ipv4Addr::UNSPECIFIED, 0))
-        .map_err(|e| format!("Could not create the IPXWrapper relay socket: {e}"))?;
+        .map_err(|e| format!("Could not create IPXWrapper relay-fallback socket: {e}"))?;
     relay_socket
         .connect(relay_target)
-        .map_err(|e| format!("Could not connect the IPXWrapper UDP bridge to {relay_target}: {e}"))?;
+        .map_err(|e| format!("Could not connect IPXWrapper relay fallback {relay_target}: {e}"))?;
     relay_socket
         .set_nonblocking(true)
-        .map_err(|e| format!("Could not make the IPXWrapper relay socket nonblocking: {e}"))?;
-
-    // Register immediately. The relay consumes this control datagram instead
-    // of forwarding it to another IPXWrapper client.
+        .map_err(|e| format!("Could not configure IPXWrapper relay-fallback socket: {e}"))?;
     relay_socket
         .send(IPXWRAPPER_RELAY_HELLO)
-        .map_err(|e| format!("Could not register with IPXWrapper UDP relay {relay_target}: {e}"))?;
+        .map_err(|e| format!("Could not register IPXWrapper relay fallback {relay_target}: {e}"))?;
 
-    let injection_target = SocketAddrV4::new(Ipv4Addr::BROADCAST, broadcast_port);
-    emit_bridge_simple(
-        &app,
-        "status",
-        format!(
-            "IPXWRAPPER AUTO P2P BRIDGE STARTED: broadcast_port={broadcast_port}; local_proxy_port={proxy_port}; relay is authoritative during join warmup, broadcast/discovery stays on relay, established unicast gameplay promotes to direct P2P; fallback={relay_host}:{relay_port}."
-        ),
-    );
+    let flow = p2p_lane
+        .ipx
+        .clone()
+        .ok_or("Missing IPXWrapper data path.")?;
+    flow.attach(&relay_socket)
+        .map_err(|e| format!("Could not share the IPXWrapper fallback socket: {e}"))?;
 
-    Ok(std::thread::spawn(move || {
-        let mut buffer = [0_u8; 65535];
+    let ip = match relay_socket.local_addr() {
+        Ok(SocketAddr::V4(a)) if !a.ip().is_loopback() && !a.ip().is_unspecified() => *a.ip(),
+        _ => return Err("IPXWrapper requires a local IPv4 adapter.".into()),
+    };
+    let proxy = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0))
+        .map_err(|e| e.to_string())?;
+    proxy.set_nonblocking(true).map_err(|e| e.to_string())?;
+    let owner = move |observed: Option<SocketAddrV4>| {
+        #[cfg(windows)]
+        {
+            games::local_udp_target::ipx_owner(
+                &exe,
+                &dir,
+                ipx_native::PORT,
+                observed,
+                ip,
+            )
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = (&exe, &dir, observed);
+            None
+        }
+    };
+    Ok(run_native_worker(
+        app,
+        stop,
+        p2p_lane,
+        relay_socket,
+        flow,
+        ip,
+        capture,
+        proxy,
+        owner,
+    ))
+}
+
+fn run_native_worker(
+    app: AppHandle,
+    stop: Arc<AtomicBool>,
+    p2p_lane: GnhP2pLane,
+    relay_socket: UdpSocket,
+    flow: Arc<games::ipx_path::Traffic>,
+    ip: Ipv4Addr,
+    capture: UdpSocket,
+    proxy: UdpSocket,
+    owner: impl Fn(Option<SocketAddrV4>) -> Option<SocketAddrV4> + Send + 'static,
+) -> JoinHandle<()> {
+    std::thread::spawn(move || {
+        use std::hash::{BuildHasher, Hasher};
+        let mut rng = std::collections::hash_map::RandomState::new().build_hasher();
+        rng.write(make_udp_client_id().as_bytes());
+        let id = rng.finish();
+        let mut route = ipx_native::Native::new(id);
+        let _resolution = ipx_metrics::Resolution::start();
+        let mut meter = ipx_metrics::Meter::default();
+        let mut last_probe = Instant::now() - Duration::from_secs(10);
+        let mut probes = (0u64, 0u64);
+        let mut raw = (0u64, 0u64, 0u64, 0u64);
+        let mut last_peer = None::<Instant>;
+        let mut adapters = std::collections::HashMap::<Ipv4Addr, (Instant, bool)>::new();
+        let mut target = None;
+        let mut last_check = Instant::now() - Duration::from_secs(2);
+        let mut last_candidate = last_check;
+        let mut observed = None;
+        let mut last_lan = 0;
+        let mut owner_events = 0;
+        emit_bridge_simple(&app,"hook-status",format!("IPXWRAPPER NATIVE UDP 54792 adapter={ip} mode=AUTO. Native LAN may bypass GNH."));
+        let mut local_buffer = [0_u8; 65535];
+        let mut relay_buffer = [0_u8; 65535];
         let mut last_hello = Instant::now();
-
-        // 0.7.081 IPXWrapper relay-authoritative warmup:
-        // - IPX broadcast/unknown control traffic always stays on UDPHub relay.
-        // - Unicast is mirrored to the direct P2P lane from the start, but the game
-        //   keeps receiving the proven relay copy during session establishment.
-        // - Only after the direct unicast lane has been continuously useful for a
-        //   short warmup window do we promote it to the authoritative gameplay path.
-        // - If direct traffic goes stale, promotion is cancelled immediately and
-        //   relay becomes authoritative again without changing the local proxy endpoint.
-        // This preserves Atomic Bomberman's relay-only join timing/order while still
-        // moving established unicast gameplay player-to-player.
-        const IPX_P2P_WARMUP: Duration = Duration::from_secs(8);
-        const IPX_P2P_WARMUP_MIN_PACKETS: u32 = 8;
-        const IPX_P2P_STALE: Duration = Duration::from_millis(3500);
-
-        let mut direct_unicast_promoted = false;
-        let mut direct_unicast_shadow_started: Option<Instant> = None;
-        let mut direct_unicast_shadow_packets: u32 = 0;
-        let mut last_direct_unicast_rx: Option<Instant> = None;
-        let mut broadcast_relay_log_emitted = false;
-        let mut warmup_log_emitted = false;
+        let _ = flow.proxy.set(std::thread::current());
+        let stats = Arc::new(Mutex::new(BridgeCounters::default()));
+        let mut previous = games::ipx_path::Counts::default();
+        let mut last_log = Instant::now();
+        let mut last_stats = Instant::now() - Duration::from_secs(2);
+        let mut last_state = None;
 
         while !stop.load(Ordering::SeqCst) {
-            let direct_stale = direct_unicast_promoted
-                && (!p2p_lane.as_ref().map(|lane| lane.is_active()).unwrap_or(false)
-                    || last_direct_unicast_rx
-                        .map(|last| last.elapsed() > IPX_P2P_STALE)
-                        .unwrap_or(true));
-            if direct_stale {
-                direct_unicast_promoted = false;
-                direct_unicast_shadow_started = None;
-                direct_unicast_shadow_packets = 0;
-                warmup_log_emitted = false;
-                emit_bridge_simple(
-                    &app,
-                    "status",
-                    "IPXWRAPPER P2P GAME-DATA FALLBACK: direct unicast IPX became stale; relay is authoritative again while the P2P lane re-warms. Broadcast/discovery remains on relay throughout.".to_string(),
-                );
-            }
-
-            // Native IPXWrapper broadcast/discovery packets arrive on its shared
-            // broadcast port. Ignore packets that GNH injected itself. During
-            // warmup, unicast is mirrored to both transports but relay remains
-            // authoritative for what the local game receives.
-            loop {
-                match capture_socket.recv_from(&mut buffer) {
-                    Ok((size, source)) => {
-                        if source.port() == proxy_port {
-                            continue;
-                        }
-
-                        let packet = &buffer[..size];
-                        let is_broadcast = ipxwrapper_packet_is_broadcast_or_unknown(packet);
-                        if is_broadcast {
-                            let _ = relay_socket.send(packet);
-                            if !broadcast_relay_log_emitted {
-                                broadcast_relay_log_emitted = true;
-                                emit_bridge_simple(
-                                    &app,
-                                    "status",
-                                    "IPXWRAPPER BROADCAST CONTROL PATH ACTIVE: IPX broadcast/discovery packets stay on the UDPHub relay; unicast P2P is promoted only after relay-authoritative warmup.".to_string(),
-                                );
+            let direct_active = p2p_lane.is_active();
+            let peers = p2p_lane.peers();
+            let changed = last_state != Some((peers, direct_active));
+            if changed || last_stats.elapsed() >= Duration::from_secs(1) {
+                let (now, path) = flow.snapshot(peers, direct_active);
+                if changed {
+                    meter.reset();
+                    emit_bridge_simple(
+                        &app,
+                        "hook-status",
+                        format!(
+                            "IPXWRAPPER PATH [{}] peers={peers}. {}",
+                            path.mode,
+                            if direct_active {
+                                "Direct path ready. Check FLOW for actual game data."
+                            } else if peers >= 2 {
+                                "UDPHub fallback selected while direct negotiation continues."
+                            } else {
+                                "Waiting for a peer in the signaling room."
                             }
-                        } else {
-                            let direct_sent = p2p_lane
-                                .as_ref()
-                                .map(|lane| lane.is_active() && lane.send_unreliable(packet))
-                                .unwrap_or(false);
-                            if !direct_unicast_promoted || !direct_sent {
-                                let _ = relay_socket.send(packet);
-                            }
-                        }
+                        ),
+                    );
+                    last_state = Some((peers, direct_active));
+                }
+                bump(&stats, |c| {
+                    c.link_mode = path.mode.into();
+                    c.peers = peers as u64;
+                    c.cap_packets = now.local;
+                    c.cap_bytes = now.bytes;
+                    c.relay_tx = now.direct_tx + now.relay_tx;
+                    c.relay_rx = now.direct_rx + now.relay_rx;
+                    c.injected = c.relay_rx;
+                    c.dropped = now.dropped;
+                    c.relay_rtt_ms = if !direct_active && peers == 2 {
+                        meter.latest(Instant::now())
+                    } else {
+                        path.rtt
                     }
-                    Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => break,
-                    Err(_) => break,
+                    .unwrap_or_default();
+                });
+                emit_bridge(&app, &stats, "ipx-path", String::new());
+                last_stats = Instant::now();
+                if last_log.elapsed() >= Duration::from_secs(10) {
+                    if peers >= 2
+                        || now.local != previous.local
+                        || now.relay_rx != previous.relay_rx
+                        || now.direct_rx != previous.direct_rx
+                    {
+                        emit_bridge_simple(&app, "hook-status", now.report(previous, "10s", &path));
+                    }
+                    emit_bridge_simple(&app,"hook-status",format!("IPXWRAPPER NATIVE [10s] game-socket={} lan-suppressed={} skipped={} limited={}",target.is_some(),route.lan_hits,route.skipped,route.limited));
+                    emit_bridge_simple(&app,"hook-status",format!("IPXWRAPPER DIAG cumulative target={target:?} local-udp={} invalid={} unowned={} remote-before-owner={} hub-probe TX/RX={}/{} peer-seen-last-12s={}",raw.0,raw.1,raw.2,raw.3,probes.0,probes.1,last_peer.is_some_and(|v|v.elapsed()<Duration::from_secs(12))));
+                    if peers >= 2 && !direct_active {
+                        emit_bridge_simple(&app,"hook-status",format!("IPXWRAPPER AUTO direct paths={}/{} recent candidates={} public mapping={} UDPHub selected. Negotiation continues.", path.active,peers-1,path.recent,path.mapped));
+                    }
+                    if peers == 2 && !direct_active {
+                        emit_bridge_simple(&app, "hook-status", meter.report(Instant::now()));
+                    }
+                    previous = now;
+                    last_log = Instant::now();
                 }
             }
 
-            // Once IPXWrapper has learned the stable local GNH proxy endpoint,
-            // native unicasts arrive here. Keep the exact same outbound policy as
-            // the capture socket path so both discovery and learned peer traffic
-            // preserve the old relay-only setup semantics until promotion.
-            loop {
-                match proxy_socket.recv_from(&mut buffer) {
-                    Ok((size, _source)) => {
-                        let packet = &buffer[..size];
-                        let is_broadcast = ipxwrapper_packet_is_broadcast_or_unknown(packet);
-                        if is_broadcast {
-                            let _ = relay_socket.send(packet);
-                            if !broadcast_relay_log_emitted {
-                                broadcast_relay_log_emitted = true;
-                                emit_bridge_simple(
-                                    &app,
-                                    "status",
-                                    "IPXWRAPPER BROADCAST CONTROL PATH ACTIVE: IPX broadcast/discovery packets stay on the UDPHub relay; unicast P2P is promoted only after relay-authoritative warmup.".to_string(),
-                                );
-                            }
-                        } else {
-                            let direct_sent = p2p_lane
-                                .as_ref()
-                                .map(|lane| lane.is_active() && lane.send_unreliable(packet))
-                                .unwrap_or(false);
-                            if !direct_unicast_promoted || !direct_sent {
-                                let _ = relay_socket.send(packet);
-                            }
-                        }
+            let now = Instant::now();
+            if last_check.elapsed() >= Duration::from_millis(250) {
+                let next = owner(observed).or_else(|| {
+                    if observed.is_some() {
+                        owner(None)
+                    } else {
+                        None
                     }
-                    Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => break,
-                    Err(_) => break,
+                });
+                if next != target {
+                    target = next;
+                    route.reset();
+                    observed = None;
+                    if owner_events < 12 {
+                        emit_bridge_simple(
+                            &app,
+                            "hook-status",
+                            format!(
+                                "IPXWRAPPER NATIVE [OWNER] {}",
+                                if target.is_some() {
+                                    "Game UDP socket ready."
+                                } else {
+                                    "Waiting for a unique game UDP socket."
+                                }
+                            ),
+                        );
+                        owner_events += 1;
+                    }
                 }
+                last_check = now;
             }
-
-            // Direct packets are shadow-observed during connection setup. Until
-            // promotion, they are deliberately NOT injected into IPXWrapper; the
-            // matching relay packets remain the only authoritative receive path.
-            // This avoids changing Atomic Bomberman's handshake timing/order.
-            if let Some(lane) = p2p_lane.as_ref() {
-                for _ in 0..128 {
-                    let Some(packet) = lane.try_recv() else { break; };
-                    let is_broadcast = ipxwrapper_packet_is_broadcast_or_unknown(&packet);
-                    if is_broadcast {
-                        // Broadcast/control stays relay-authoritative permanently.
+            // Only packets from the local game may leave the PC. Neighbour broadcasts
+            // provide evidence for suppressing a second copy, never input to the tunnel.
+            for (source_sock, shared) in [(&capture, true), (&proxy, false)] {
+                for _ in 0..64 {
+                    let Ok((size, SocketAddr::V4(src))) = source_sock.recv_from(&mut local_buffer)
+                    else {
+                        break;
+                    };
+                    let data = &local_buffer[..size];
+                    let addr = *src.ip();
+                    // Only a locally bindable IPv4 address AND a verified game port may originate traffic.
+                    if addr.is_unspecified()
+                        || addr.is_multicast()
+                        || addr.is_broadcast()
+                        || (addr.is_loopback() && addr != ip)
+                    {
                         continue;
                     }
-
-                    let now = Instant::now();
-                    last_direct_unicast_rx = Some(now);
-                    if !direct_unicast_promoted {
-                        direct_unicast_shadow_started.get_or_insert(now);
-                        direct_unicast_shadow_packets = direct_unicast_shadow_packets.saturating_add(1);
-                        if !warmup_log_emitted {
-                            warmup_log_emitted = true;
-                            emit_bridge_simple(
-                                &app,
-                                "status",
-                                "IPXWRAPPER P2P SHADOW WARMUP: direct unicast packets are reaching the peer, but relay remains authoritative during the game join handshake before P2P promotion.".to_string(),
-                            );
+                    let local = addr == ip
+                        || if let Some((_, cached)) = adapters
+                            .get(&addr)
+                            .filter(|(at, _)| at.elapsed() < Duration::from_secs(3))
+                        {
+                            *cached
+                        } else {
+                            let ok = UdpSocket::bind((addr, 0)).is_ok();
+                            if adapters.len() >= 64 {
+                                adapters.clear();
+                            }
+                            adapters.insert(addr, (now, ok));
+                            ok
+                        };
+                    if !local {
+                        if shared {
+                            route.observe(data, now);
                         }
-
-                        let warm_enough = direct_unicast_shadow_started
-                            .map(|started| started.elapsed() >= IPX_P2P_WARMUP)
-                            .unwrap_or(false)
-                            && direct_unicast_shadow_packets >= IPX_P2P_WARMUP_MIN_PACKETS
-                            && lane.is_active();
-                        if warm_enough {
-                            direct_unicast_promoted = true;
-                            emit_bridge_simple(
-                                &app,
-                                "status",
-                                format!(
-                                    "IPXWRAPPER DIRECT UNICAST P2P PROMOTED: direct path stayed healthy for at least {}s with {}+ unicast packets; established gameplay now flows player-to-player while broadcast/discovery remains on relay.",
-                                    IPX_P2P_WARMUP.as_secs(),
-                                    IPX_P2P_WARMUP_MIN_PACKETS
-                                ),
-                            );
-                            let _ = proxy_socket.send_to(&packet, injection_target);
+                        continue;
+                    }
+                    raw.0 += 1;
+                    if ipx_native::addresses(data).is_none() {
+                        raw.1 += 1;
+                        continue;
+                    }
+                    if Some(src) != target
+                        && shared
+                        && last_candidate.elapsed() >= Duration::from_millis(100)
+                    {
+                        last_candidate = now;
+                        if owner(Some(src)) == Some(src) {
+                            if target.is_none_or(|a| a.port() != src.port()) {
+                                route.reset();
+                            }
+                            target = Some(src);
+                            last_check = now;
+                        }
+                    }
+                    if Some(src) != target {
+                        raw.2 += 1;
+                        continue;
+                    }
+                    observed = Some(src);
+                    let Some(packet) = route.tx(data, now) else {
+                        continue;
+                    };
+                    flow.local(size);
+                    if p2p_lane.is_active() {
+                        match p2p_lane.outbound.send(GnhP2pOutbound {
+                            reliable: false,
+                            payload: packet,
+                            target_peer: None,
+                        }) {
+                            Ok(()) => flow.wake_worker(),
+                            Err(std_mpsc::TrySendError::Full(_)) => flow.overflow(),
+                            Err(std_mpsc::TrySendError::Disconnected(p)) => flow.relay(&p.payload),
                         }
                     } else {
-                        let _ = proxy_socket.send_to(&packet, injection_target);
+                        flow.relay(&packet);
                     }
                 }
             }
-
-            // Relay is authoritative for all traffic during warmup. After P2P
-            // promotion it remains authoritative only for broadcast/unknown control;
-            // unicast relay copies are discarded to avoid mixed-path ordering.
-            loop {
-                match relay_socket.recv(&mut buffer) {
-                    Ok(size) => {
-                        if &buffer[..size] == IPXWRAPPER_RELAY_HELLO {
-                            continue;
-                        }
-
-                        let packet = &buffer[..size];
-                        let is_broadcast = ipxwrapper_packet_is_broadcast_or_unknown(packet);
-                        if is_broadcast || !direct_unicast_promoted {
-                            let _ = proxy_socket.send_to(packet, injection_target);
-                        }
-                    }
-                    Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => break,
-                    Err(_) => break,
+            for _ in 0..64 {
+                let Some(b) = p2p_lane.try_recv() else { break };
+                if target.is_some() {
+                    route.receive(&b, true, now)
+                } else {
+                    raw.3 += 1;
                 }
             }
-
+            // One-way presence markers. Never echo, inject or count as game data.
+            const MARK: &[u8] = b"GNH6-HUB";
+            if !direct_active && peers == 2 && last_probe.elapsed() >= ipx_metrics::PERIOD {
+                let b = meter.request(id, Instant::now());
+                if relay_socket.send(&b).is_ok() {
+                    probes.0 += 1;
+                }
+                last_probe = now;
+            } else if !direct_active && peers != 2 && last_probe.elapsed() >= Duration::from_secs(4)
+            {
+                let mut probe = [0u8; 16];
+                probe[..8].copy_from_slice(MARK);
+                probe[8..].copy_from_slice(&id.to_be_bytes());
+                if relay_socket.send(&probe).is_ok() {
+                    probes.0 += 1;
+                }
+                last_probe = now;
+            }
+            for _ in 0..64 {
+                let Ok(n) = relay_socket.recv(&mut relay_buffer) else {
+                    break;
+                };
+                if ipx_metrics::Meter::control(&relay_buffer[..n]) {
+                    if !direct_active && peers == 2 {
+                        let at = Instant::now();
+                        if let Some(reply) = meter.receive(&relay_buffer[..n], id, at) {
+                            let _ = relay_socket.send(&reply);
+                            last_peer = Some(at);
+                            probes.1 += 1;
+                        }
+                    }
+                    continue;
+                }
+                if n == 16 && relay_buffer.starts_with(MARK) {
+                    if relay_buffer[8..16] != id.to_be_bytes() {
+                        if last_peer.is_none() {
+                            emit_bridge_simple(&app,"hook-status","IPXWRAPPER UDPHub peer marker received. Check FLOW separately for game data.".into());
+                        }
+                        last_peer = Some(now);
+                        probes.1 += 1;
+                    }
+                    continue;
+                }
+                if &relay_buffer[..n] == IPXWRAPPER_RELAY_HELLO {
+                    continue;
+                }
+                if target.is_none() {
+                    raw.3 += 1;
+                    continue;
+                }
+                {
+                    route.receive(&relay_buffer[..n], false, now)
+                }
+            }
+            if let Some(port) = target {
+                route.drain(now, |direct, b| {
+                    flow.delivered(direct, proxy.send_to(b, port).is_ok_and(|n| n == b.len()))
+                });
+            }
+            if route.lan_hits > 0 && last_lan == 0 {
+                emit_bridge_simple(&app,"hook-status","IPXWRAPPER NATIVE [LAN] Local IPX peer observed. Suppressing matching helper copies.".into());
+                last_lan = route.lan_hits;
+            }
             if last_hello.elapsed() >= Duration::from_secs(20) {
                 let _ = relay_socket.send(IPXWRAPPER_RELAY_HELLO);
                 last_hello = Instant::now();
             }
-
-            std::thread::sleep(Duration::from_millis(2));
+            std::thread::park_timeout(Duration::from_millis(1));
         }
+        // The worker clears its active flag on shutdown. Retain the last live choice.
+        let (last_peers, last_ready) = last_state.unwrap_or((0, false));
+        let (totals, path) = flow.snapshot(last_peers, last_ready);
+        emit_bridge_simple(
+            &app,
+            "hook-status",
+            totals.report(Default::default(), "FINAL", &path),
+        );
 
         emit_bridge_simple(
             &app,
             "stopped",
             format!(
-                "IPXWRAPPER AUTO P2P BRIDGE STOPPED: broadcast_port={broadcast_port}; relay fallback={relay_host}:{relay_port}."
+                "IPXWRAPPER NATIVE [FINAL] lan-suppressed={} skipped={} limited={}",
+                route.lan_hits, route.skipped, route.limited
             ),
         );
-    }))
+    })
 }
 
 #[tauri::command]
@@ -2500,10 +2141,8 @@ fn start_ipxwrapper_session(
         return Err("IPXWrapper legacy profile port is invalid.".to_string());
     }
 
-
     let stop = Arc::new(AtomicBool::new(false));
     let mut handles = Vec::new();
-
 
     let (code, relay_host, relay_port, online, host_secret) = if role == "host" {
         let (code, secret, relay_host, relay_port) = ipxwrapper_create_room(
@@ -2528,11 +2167,9 @@ fn start_ipxwrapper_session(
         if code.len() != 6 || !code.chars().all(|c| c.is_ascii_alphanumeric()) {
             return Err("IPXWrapper JOIN requires a 6-character room code.".to_string());
         }
-        let (code, relay_host, relay_port, online) =
-            ipxwrapper_get_room(&code, &game_key)?;
+        let (code, relay_host, relay_port, online) = ipxwrapper_get_room(&code, &game_key)?;
         (code, relay_host, relay_port, online, None)
     };
-
 
     let signal_url = relay_url.trim().to_string();
     if signal_url.is_empty() {
@@ -2547,7 +2184,7 @@ fn start_ipxwrapper_session(
         signal_url,
         code.clone(),
         game_name.trim().to_string(),
-        "IPXWRAPPER".to_string(),
+        "IPXWRAPPER5".to_string(),
         relay_host.clone(),
         relay_port,
         None,
@@ -2562,123 +2199,46 @@ fn start_ipxwrapper_session(
     };
     handles.append(&mut ipx_p2p_handles);
 
-    // 0.7.081: the DOSBox-encapsulation local GNH proxy proven with Atomic
-    // Bomberman is now the standard transport for every Windows IPXWrapper
-    // profile. This keeps IPXWrapper off the physical-LAN/native-54792 path,
-    // sends standard IPX datagrams P2P first, and retains the room UDPHub as
-    // an automatic fallback. Keep the legacy native bridge compiled below as
-    // an emergency compatibility path, but do not select it in normal rooms.
-    let use_local_dosbox_proxy = true;
-    let (ini_path, ini_present, wrapper_detected, broadcast_port, transport_ready_detail) =
-        if use_local_dosbox_proxy {
-            let (ini_file, wrapper_detected) = match resolve_ipxwrapper_install(&game_exe) {
-                Ok(value) => value,
-                Err(error) => {
-                    stop.store(true, Ordering::SeqCst);
-                    for handle in handles.drain(..) {
-                        let _ = handle.join();
-                    }
-                    if let Some(secret) = host_secret.as_ref() {
-                        let _ = ipxwrapper_host_api_post("room_close.php", &code, secret);
-                    }
-                    return Err(error);
-                }
-            };
-
-            let (proxy_info, proxy_handle) = match spawn_ipxwrapper_dosbox_p2p_proxy(
-                app.clone(),
-                stop.clone(),
-                ipx_p2p_lane,
-                relay_host.clone(),
-                relay_port,
-            ) {
-                Ok(value) => value,
-                Err(error) => {
-                    stop.store(true, Ordering::SeqCst);
-                    for handle in handles.drain(..) {
-                        let _ = handle.join();
-                    }
-                    if let Some(secret) = host_secret.as_ref() {
-                        let _ = ipxwrapper_host_api_post("room_close.php", &code, secret);
-                    }
-                    return Err(error);
-                }
-            };
-            handles.push(proxy_handle);
-
-            let previous_ini_present = match write_ipxwrapper_local_dosbox_proxy_config(
-                &ini_file,
-                &proxy_info.host,
-                proxy_info.port,
-            ) {
-                Ok(value) => value,
-                Err(error) => {
-                    stop.store(true, Ordering::SeqCst);
-                    for handle in handles.drain(..) {
-                        let _ = handle.join();
-                    }
-                    if let Some(secret) = host_secret.as_ref() {
-                        let _ = ipxwrapper_host_api_post("room_close.php", &code, secret);
-                    }
-                    return Err(error);
-                }
-            };
-
-            (
-                ini_file.display().to_string(),
-                true,
-                wrapper_detected,
-                proxy_info.port,
-                format!(
-                    "local_dosbox_proxy={}:{}; previous_ini_present={previous_ini_present}; native UDP 54792 LAN transport is bypassed for this IPXWrapper game",
-                    proxy_info.host, proxy_info.port
-                ),
-            )
-        } else {
-            let (ini_path, ini_present, wrapper_detected, broadcast_port) =
-                match prepare_ipxwrapper_direct_config(&game_exe) {
-                    Ok(value) => value,
-                    Err(error) => {
-                        stop.store(true, Ordering::SeqCst);
-                        for handle in handles.drain(..) {
-                            let _ = handle.join();
-                        }
-                        if let Some(secret) = host_secret.as_ref() {
-                            let _ = ipxwrapper_host_api_post("room_close.php", &code, secret);
-                        }
-                        return Err(error);
-                    }
-                };
-
-            let bridge_handle = match spawn_ipxwrapper_udp_bridge_thread(
-                app.clone(),
-                stop.clone(),
-                relay_host.clone(),
-                relay_port,
-                broadcast_port,
-                Some(ipx_p2p_lane),
-            ) {
-                Ok(handle) => handle,
-                Err(error) => {
-                    stop.store(true, Ordering::SeqCst);
-                    for handle in handles.drain(..) {
-                        let _ = handle.join();
-                    }
-                    if let Some(secret) = host_secret.as_ref() {
-                        let _ = ipxwrapper_host_api_post("room_close.php", &code, secret);
-                    }
-                    return Err(error);
-                }
-            };
-            handles.push(bridge_handle);
-            (
-                ini_path,
-                ini_present,
-                wrapper_detected,
-                broadcast_port,
-                format!("native_broadcast_udp={broadcast_port}"),
-            )
-        };
+    let setup = (|| -> Result<_, String> {
+        let (ini, detected) = resolve_ipxwrapper_install(&game_exe)?;
+        let exe = PathBuf::from(game_exe.trim())
+            .canonicalize()
+            .map_err(|e| e.to_string())?;
+        let dir = ini
+            .parent()
+            .ok_or("Missing game directory")?
+            .canonicalize()
+            .map_err(|e| e.to_string())?;
+        ipx_native::prepare(&ini)
+            .map_err(|e| format!("Cannot prepare native IPXWrapper INI: {e}"))?;
+        let worker = spawn_ipxwrapper_native(
+            app.clone(),
+            stop.clone(),
+            ipx_p2p_lane,
+            relay_host.clone(),
+            relay_port,
+            exe,
+            dir,
+        )?;
+        handles.push(worker);
+        Ok((ini.display().to_string(), detected))
+    })();
+    let (ini_path, wrapper_detected) = match setup {
+        Ok(v) => v,
+        Err(e) => {
+            stop.store(true, Ordering::SeqCst);
+            for h in handles.drain(..) {
+                let _ = h.join();
+            }
+            if let Some(s) = host_secret.as_ref() {
+                let _ = ipxwrapper_host_api_post("room_close.php", &code, s);
+            }
+            return Err(e);
+        }
+    };
+    let ini_present = true;
+    let broadcast_port = ipx_native::PORT;
+    let transport_ready_detail = "native IPXWrapper UDP 54792, STUN/P2P with UDPHub fallback";
 
     if let Some(secret) = host_secret {
         let stop_thread = stop.clone();
@@ -2738,10 +2298,9 @@ fn start_ipxwrapper_session(
             handles,
             upnp_mappings: Vec::new(),
             dosbox_proxy: None,
-        screen_mirror_session: None,
+            screen_mirror_session: None,
         });
     }
-
 
     emit_bridge_simple(
         &app,
@@ -2769,6 +2328,7 @@ fn start_ipxwrapper_session(
         online,
     })
 }
+
 
 #[derive(Debug, Serialize)]
 struct DosboxProfileInfo {
@@ -3912,7 +3472,7 @@ fn launch_dosbox_screen_mirror(
         let logging = settings.logging_enabled;
         let journal_path = helper_dir.join(format!("gnh-screenmirror-{role}-supervisor.log"));
         let mut journal = screen_mirror::Journal::open(&journal_path, logging)?;
-        journal.record(&format!("GNH 0.7.134 LAUNCH REQUEST: room={} profile={} role={role} host={advertised_host} input=UDP {input} video=TCP {} helper={}", session.code, profile.key, input.saturating_add(1), helper.display()));
+        journal.record(&format!("GNH 0.7.145 LAUNCH REQUEST: room={} profile={} role={role} host={advertised_host} input=UDP {input} video=TCP {} helper={}", session.code, profile.key, input.saturating_add(1), helper.display()));
         let mut command = Command::new(&helper);
         command.current_dir(&helper_dir).env("GNH_NETPLAY_LOGS", if logging { "1" } else { "0" });
         if role == "host" {
@@ -6722,7 +6282,7 @@ struct GnhP2pLane {
     ipx: Option<Arc<games::ipx_path::Traffic>>,
     active: Arc<AtomicBool>,
     room_peers: Arc<AtomicU32>,
-    outbound: std_mpsc::Sender<GnhP2pOutbound>,
+    outbound: games::ipx_path::DataSender<GnhP2pOutbound>,
     inbound: Arc<Mutex<std_mpsc::Receiver<Vec<u8>>>>,
     routes: Arc<Mutex<GnhP2pRouteSnapshot>>,
     low_latency_direct_game: bool,
@@ -7190,8 +6750,8 @@ fn spawn_gnh_p2p_lane(
     let route_target = resolve_udp_target(&route_probe_host, route_probe_port)?;
     let (signal_out_tx, signal_out_rx) = std_mpsc::channel::<Vec<u8>>();
     let (signal_in_tx, signal_in_rx) = std_mpsc::channel::<Vec<u8>>();
-    let (out_tx, out_rx) = std_mpsc::channel::<GnhP2pOutbound>();
-    let (in_tx, in_rx) = std_mpsc::channel::<Vec<u8>>();
+    let (out_tx, out_rx) = games::ipx_path::channel::<GnhP2pOutbound>(namespace=="IPXWRAPPER5");
+    let (in_tx, in_rx) = games::ipx_path::channel::<Vec<u8>>(namespace=="IPXWRAPPER5");
     let low_latency_direct_game = namespace.to_ascii_lowercase().contains("nfs_rivals");
     let direct_game_outbound = Arc::new(Mutex::new(VecDeque::<GnhP2pOutbound>::with_capacity(
         GNH_P2P_LOW_LATENCY_DIRECT_GAME_QUEUE,
@@ -7254,7 +6814,7 @@ fn spawn_gnh_p2p_lane(
     let namespace_thread = namespace.clone();
     let direct_game_outbound_thread = direct_game_outbound.clone();
     let direct_game_inbound_thread = direct_game_inbound.clone();
-    let ipx = (namespace == "IPXWRAPPER").then(|| Arc::new(games::ipx_path::Traffic::default()));
+    let ipx = (namespace == "IPXWRAPPER5").then(|| Arc::new(games::ipx_path::Traffic::default()));
     let ipx_lane = ipx.clone();
     let data_handle = std::thread::spawn(move || {
         if let Some(flow) = &ipx_lane { let _ = flow.worker.set(std::thread::current()); }
@@ -7264,7 +6824,7 @@ fn spawn_gnh_p2p_lane(
                 emit_bridge_simple(
                     &app,
                     "warning",
-                    format!("GNH 0.7.134 P2P {namespace_thread}: UDP socket failed ({error}); relay fallback remains active."),
+                    format!("GNH 0.7.145 P2P {namespace_thread}: UDP socket failed ({error}); relay fallback remains active."),
                 );
                 return;
             }
@@ -7273,13 +6833,20 @@ fn spawn_gnh_p2p_lane(
             emit_bridge_simple(
                 &app,
                 "warning",
-                format!("GNH 0.7.134 P2P {namespace_thread}: nonblocking setup failed ({error}); relay fallback remains active."),
+                format!("GNH 0.7.145 P2P {namespace_thread}: nonblocking setup failed ({error}); relay fallback remains active."),
             );
             return;
         }
         let local_candidate = pcem_p2p_local_candidate(&socket, route_target);
+        let mut punch=[0u64;6];
+        let mut diag=Instant::now();
         let stun_target = resolve_udp_target(PCEM_P2P_STUN_HOST, PCEM_P2P_STUN_PORT).ok();
-        let client_id = make_udp_client_id();
+        // Separate IPX peers even when processes start in the same millisecond with matching PIDs.
+        let client_id = if ipx_lane.is_some() {
+            use std::hash::BuildHasher;
+            let seed=std::collections::hash_map::RandomState::new();
+            format!("{:08x}{:016x}",std::process::id(),seed.hash_one(make_udp_client_id()))
+        } else {make_udp_client_id()};
         let local_token = pcem_p2p_client_token(&client_id);
         let session_tag = pcem_p2p_session_tag(&room_code, &namespace_thread);
         let mut public_candidate: Option<SocketAddr> = None;
@@ -7296,7 +6863,7 @@ fn spawn_gnh_p2p_lane(
             &app,
             "status",
             format!(
-                "GNH 0.7.134 P2P {namespace_thread}: rendezvous active; direct UDP hole punching is starting and relay stays on standby."
+                "GNH 0.7.145 P2P {namespace_thread}: rendezvous active; direct UDP hole punching is starting and relay stays on standby."
             ),
         );
 
@@ -7385,7 +6952,7 @@ fn spawn_gnh_p2p_lane(
                         local_token,
                     );
                     for candidate in &peer.candidates {
-                        let _ = socket.send_to(&hello, candidate);
+                        match socket.send_to(&hello, candidate){Ok(_)=>punch[0]+=1,Err(_)=>punch[1]+=1}
                     }
                     peer.last_punch = Instant::now();
                 }
@@ -7469,6 +7036,11 @@ fn spawn_gnh_p2p_lane(
                 }
             }
 
+            if ipx_lane.is_some() && expected_remote>0 && diag.elapsed()>=Duration::from_secs(10){
+                let count:usize=peers.values().map(|p|p.candidates.len()).sum();
+                emit_bridge_simple(&app,"hook-status",format!("IPXWRAPPER P2P [10s] candidate-endpoints={count} hello-tx={} send-errors={} hello-rx={} ack-rx={} other-datagrams={} unmatched-token={} mapped={}",punch[0],punch[1],punch[2],punch[3],punch[4],punch[5],public_candidate.is_some()));
+                punch=[0;6];diag=Instant::now();
+            }
             let active_count = peers.values().filter(|peer| gnh_p2p_peer_active(peer)).count();
             let recent_count = peers.values().filter(|peer| gnh_p2p_peer_recent(peer)).count();
             let mesh_ready = expected_remote > 0
@@ -7498,19 +7070,19 @@ fn spawn_gnh_p2p_lane(
                     "status",
                     if mesh_ready {
                         format!(
-                            "GNH 0.7.134 DIRECT P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; relay is standby only."
+                            "GNH 0.7.145 DIRECT P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; relay is standby only."
                         )
                     } else if expected_remote > 0 && adaptive_direct_ip && active_count > 0 {
                         format!(
-                            "GNH 0.7.134 PARTIAL P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; known Direct IP channels stay DIRECT per peer and only unresolved/offline peer paths use relay fallback."
+                            "GNH 0.7.145 PARTIAL P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; known Direct IP channels stay DIRECT per peer and only unresolved/offline peer paths use relay fallback."
                         )
                     } else if expected_remote > 0 {
                         format!(
-                            "GNH 0.7.134 P2P [{namespace_thread}] direct mesh not ready ({active_count}/{expected_remote}); relay fallback is active while hole punching continues."
+                            "GNH 0.7.145 P2P [{namespace_thread}] direct mesh not ready ({active_count}/{expected_remote}); relay fallback is active while hole punching continues."
                         )
                     } else {
                         format!(
-                            "GNH 0.7.134 P2P [{namespace_thread}] waiting for another player; relay/rendezvous remains ready."
+                            "GNH 0.7.145 P2P [{namespace_thread}] waiting for another player; relay/rendezvous remains ready."
                         )
                     },
                 );
@@ -7618,7 +7190,7 @@ fn spawn_gnh_p2p_lane(
                                             &app,
                                             "status",
                                             format!(
-                                                "GNH 0.7.134 RELIABLE FRAME RETAINED [{namespace_thread}]: id={id} bytes={} fragments={}; initial UDP send was incomplete. The full frame remains queued for the existing retry/ACK path. Incomplete initial sends={reliable_initial_send_failures}.",
+                                                "GNH 0.7.145 RELIABLE FRAME RETAINED [{namespace_thread}]: id={id} bytes={} fragments={}; initial UDP send was incomplete. The full frame remains queued for the existing retry/ACK path. Incomplete initial sends={reliable_initial_send_failures}.",
                                                 outgoing.payload.len(),
                                                 (outgoing.payload.len() + GNH_P2P_FRAGMENT_PAYLOAD - 1) / GNH_P2P_FRAGMENT_PAYLOAD,
                                             ),
@@ -7659,12 +7231,13 @@ fn spawn_gnh_p2p_lane(
                             }
                         }
                         let Some(token) = gnh_p2p_packet_token(data, session_tag) else {
-                            continue;
+                            punch[4]+=1;continue;
                         };
                         let Some(peer_id) = peers
                             .iter()
                             .find_map(|(peer_id, peer)| if peer.token == token { Some(peer_id.clone()) } else { None })
                         else {
+                            punch[5]+=1;
                             continue;
                         };
                         let Some(peer) = peers.get_mut(&peer_id) else { continue; };
@@ -7681,6 +7254,7 @@ fn spawn_gnh_p2p_lane(
                         }
 
                         if data.starts_with(GNH_P2P_HELLO_MAGIC) {
+                            punch[2]+=1;
                             let _ = socket.send_to(
                                 &pcem_p2p_control_packet(
                                     GNH_P2P_HELLO_ACK_MAGIC,
@@ -7692,6 +7266,7 @@ fn spawn_gnh_p2p_lane(
                             continue;
                         }
                         if data.starts_with(GNH_P2P_HELLO_ACK_MAGIC) {
+                            punch[3]+=1;
                             continue;
                         }
                         if data.starts_with(GNH_P2P_PING_MAGIC) && data.len() >= 24 {
@@ -7757,7 +7332,7 @@ fn spawn_gnh_p2p_lane(
                                                     &app,
                                                     "status",
                                                     format!(
-                                                        "GNH 0.7.134 Direct IP TCP ACK-gap fast repair active [{namespace_thread}]: direct RTT={} ms, smoothed RTT={} ms, adaptive retry timeout={} ms.",
+                                                        "GNH 0.7.145 Direct IP TCP ACK-gap fast repair active [{namespace_thread}]: direct RTT={} ms, smoothed RTT={} ms, adaptive retry timeout={} ms.",
                                                         peer.last_rtt_ms.unwrap_or(0),
                                                         peer.srtt_ms.unwrap_or(peer.last_rtt_ms.unwrap_or(0)),
                                                         adaptive_timeout.as_millis()
@@ -7771,6 +7346,11 @@ fn spawn_gnh_p2p_lane(
                             continue;
                         }
                         if data.starts_with(GNH_P2P_DATA_MAGIC) {
+                            if let Some(flow) = &ipx_lane {
+                                if data.len()<GNH_P2P_DATA_HEADER_LEN || data[28]&1!=0 {continue;}
+                                let id=u32::from_be_bytes(data[16..20].try_into().unwrap());
+                                if peer.assemblies.len()>=128 && !peer.assemblies.contains_key(&id) {flow.overflow();continue;}
+                            }
                             if let Some((id, reliable, payload)) = gnh_p2p_accept_fragment(
                                 data,
                                 session_tag,
@@ -7812,8 +7392,8 @@ fn spawn_gnh_p2p_lane(
                                         queue.push_back(payload);
                                     }
                                 } else {
-                                    let _ = in_tx.send(payload);
-                                    if let Some(flow) = &ipx_lane { flow.wake_proxy(); }
+                                    let queued = in_tx.send(payload);
+                                    if let Some(flow) = &ipx_lane { if queued.is_ok() { flow.wake_proxy(); } else { flow.overflow(); } }
                                 }
                             }
                         }
@@ -13643,7 +13223,7 @@ fn spawn_swat3_udp_thread(
                                         &counters,
                                         "connected",
                                         format!(
-                                            "GNH 0.7.134 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X} [SWAT 3 LAN/P2P bridge]",
+                                            "GNH 0.7.145 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X} [SWAT 3 LAN/P2P bridge]",
                                             role.to_uppercase(),
                                             room_code.trim().to_uppercase(),
                                             udp_peers,
@@ -13702,7 +13282,7 @@ fn spawn_swat3_udp_thread(
         }
 
         let _ = direct_udp_send_with_p2p(&relay_socket, p2p_lane.as_ref(), &unregister);
-        emit_bridge(&app, &counters, "stopped", "GNH 0.7.134 SWAT 3 UDP bridge stopped.".to_string());
+        emit_bridge(&app, &counters, "stopped", "GNH 0.7.145 SWAT 3 UDP bridge stopped.".to_string());
     })
 }
 
@@ -15022,7 +14602,7 @@ fn spawn_step_on_it_udp_thread(
                                         &app,
                                         &counters,
                                         "connected",
-                                        format!("GNH 0.7.134 Step On It UDP/WebRTC tunnel registered. role={} room={} peers={} channel={channel_id:08X}", role.to_uppercase(), room_code.trim().to_uppercase(), udp_peers),
+                                        format!("GNH 0.7.145 Step On It UDP/WebRTC tunnel registered. role={} room={} peers={} channel={channel_id:08X}", role.to_uppercase(), room_code.trim().to_uppercase(), udp_peers),
                                     );
                                 }
                             } else if kind == "error" {
@@ -25021,7 +24601,7 @@ fn spawn_direct_game_udp_thread(
                                         &counters,
                                         "connected",
                                         format!(
-                                            "GNH 0.7.134 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X}",
+                                            "GNH 0.7.145 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X}",
                                             role.to_uppercase(),
                                             room_code.trim().to_uppercase(),
                                             udp_peers,
@@ -25220,7 +24800,7 @@ fn spawn_direct_game_udp_thread(
             }
         }
         let _ = direct_udp_send_with_p2p(&relay_socket, p2p_lane.as_ref(), &unregister);
-        emit_bridge(&app, &counters, "stopped", "GNH 0.7.134 Direct IP UDP tunnel stopped.".to_string());
+        emit_bridge(&app, &counters, "stopped", "GNH 0.7.145 Direct IP UDP tunnel stopped.".to_string());
     })
 }
 
@@ -28230,7 +27810,7 @@ fn spawn_swat3_tcp_thread(
                 let _ = command_tx.send(DirectTcpCommand::Close);
             }
             listener_handle.abort();
-            emit_bridge(&app, &counters, "stopped", "GNH 0.7.134 SWAT 3 TCP bridge stopped.".to_string());
+            emit_bridge(&app, &counters, "stopped", "GNH 0.7.145 SWAT 3 TCP bridge stopped.".to_string());
         });
     })
 }
@@ -30365,7 +29945,7 @@ fn spawn_direct_game_tcp_thread(
             for handle in listener_handles {
                 handle.abort();
             }
-            emit_bridge(&app, &counters, "stopped", "GNH 0.7.134 Direct IP TCP tunnel stopped.".to_string());
+            emit_bridge(&app, &counters, "stopped", "GNH 0.7.145 Direct IP TCP tunnel stopped.".to_string());
         });
     })
 }
@@ -31484,7 +31064,7 @@ fn start_direct_game_bridge(
     // saved bind and target settings used by the other profiles.
     let fixed_loopback = games::borderlands::enabled(resolved_game.id) || batch_lan_route.is_some() || matches!(resolved_game.id, games::GameId::ZeroAd | games::GameId::VampireRedemption | games::GameId::AlienNations | games::GameId::Gforce | games::GameId::AmnesiaDarkDescent | games::GameId::Crysis)
         || games::is_native_emulator(resolved_game.id)
-        || matches!(resolved_game.id, games::GameId::DiabloFirstPerson | games::GameId::Thug2Coop | games::GameId::PenumbraBlackPlague | games::GameId::PenumbraRequiem | games::GameId::Gothic3Together)
+        || matches!(resolved_game.id, games::GameId::CruisnUsa | games::GameId::DiabloFirstPerson | games::GameId::Thug2Coop | games::GameId::PenumbraBlackPlague | games::GameId::PenumbraRequiem | games::GameId::Gothic3Together)
         || matches!(resolved_game.id, games::GameId::SubnauticaNitrox | games::GameId::TheLongDarkSkyCoop | games::GameId::StardewValley | games::GameId::Terraria | games::GameId::Prey2017Coop | games::GameId::PenumbraOverture | games::GameId::Thief2MetalAge | games::GameId::GothicCoop | games::GameId::Gothic2Coop)
         || matches!(resolved_game.id, games::GameId::ZedOnline | games::GameId::StuntRally | games::GameId::RevoltRvgl | games::GameId::Wargus | games::GameId::Openclonk | games::GameId::MinecraftJava | games::GameId::AtomicBombermanAndreiAce | games::GameId::AtomicBombermanElraro | games::GameId::OpenAtomicBomberman97)
         || is_worms || resolved_game.id == games::GameId::Longbow2;
@@ -32121,7 +31701,7 @@ fn start_direct_game_bridge(
         "started",
         if direct_protocol == "native_room" {
             format!(
-                "GNH 0.7.134 native multiplayer rendezvous room starting. role={} game={} room={} {}. GNH does not relay this game's native packets.",
+                "GNH 0.7.145 native multiplayer rendezvous room starting. role={} game={} room={} {}. GNH does not relay this game's native packets.",
                 role.to_uppercase(),
                 cfg.game_name,
                 cfg.room_code.trim().to_uppercase(),
@@ -32129,7 +31709,7 @@ fn start_direct_game_bridge(
             )
         } else {
             format!(
-                "GNH 0.7.134 Direct IP {} tunnel starting. role={} game={} room={} {}",
+                "GNH 0.7.145 Direct IP {} tunnel starting. role={} game={} room={} {}",
                 direct_protocol.to_uppercase(),
                 role.to_uppercase(),
                 cfg.game_name,
@@ -34442,7 +34022,7 @@ unsafe fn sacred_gold_process_snapshot() -> HashMap<u32, (u32, String)> {
 
 #[cfg(all(windows, target_pointer_width = "32"))]
 compile_error!(
-    "GNH 0.7.134 requires a 64-bit Windows build. NFS Rivals uses native x64 NFS14.exe; build GNH for x86_64-pc-windows-msvc."
+    "GNH 0.7.145 requires a 64-bit Windows build. NFS Rivals uses native x64 NFS14.exe; build GNH for x86_64-pc-windows-msvc."
 );
 
 #[cfg(windows)]
@@ -52864,7 +52444,7 @@ async fn stop_minecraft_server() -> Result<(), String> { tauri::async_runtime::s
 fn resolve_rvgl_launch(path: String) -> Result<rvgl_launch::Launch, String> { rvgl_launch::resolve(&path) }
 
 #[tauri::command]
-fn launch_direct_program(app: AppHandle, path: String, label: String, args: Vec<String>, force_elevated: Option<bool>) -> Result<String, String> {
+fn launch_direct_program(app: AppHandle, path: String, label: String, args: Vec<String>, force_elevated: Option<bool>, cruisn_host: Option<bool>) -> Result<String, String> {
     let path = path.trim().to_string();
     let label = if label.trim().is_empty() { "Program" } else { label.trim() };
 
@@ -52879,7 +52459,10 @@ fn launch_direct_program(app: AppHandle, path: String, label: String, args: Vec<
 
     #[cfg(windows)]
     if force_elevated.unwrap_or(false) {
-        game_elevation::request(&app, &path, label, &args, game_elevation::Route::Game)?;
+        game_elevation::request(&app, &path, label, &args, match cruisn_host {
+                    Some(host) => game_elevation::Route::CruisnUsa { host },
+                    None => game_elevation::Route::Game,
+                })?;
         return Ok(format!("{label} launch handed to the elevated game launcher: {path}"));
     }
     #[cfg(not(windows))]
@@ -52912,6 +52495,10 @@ fn launch_direct_program(app: AppHandle, path: String, label: String, args: Vec<
         // Keep the native server console available for world setup or stop/quit.
         const CREATE_NEW_CONSOLE: u32 = 0x00000010;
         command.creation_flags(CREATE_NEW_CONSOLE);
+    }
+
+    if let Some(host) = cruisn_host {
+        games::profiles::cruisinusa::head_to_head(&mut command, host, &args);
     }
 
     let ggc2_join_launch_marker = executable.parent().map(|parent| parent.join(".gnh_ggc2_join.launch"));
@@ -53046,7 +52633,10 @@ fn launch_direct_program(app: AppHandle, path: String, label: String, args: Vec<
         Err(error) => {
             #[cfg(windows)]
             if game_elevation::requires_elevation(&error) {
-                game_elevation::request(&app, &path, label, &args, game_elevation::Route::Game)?;
+                game_elevation::request(&app, &path, label, &args, match cruisn_host {
+                    Some(host) => game_elevation::Route::CruisnUsa { host },
+                    None => game_elevation::Route::Game,
+                })?;
                 return Ok(format!("{label} launch handed to the elevated game launcher: {path}"));
             }
 

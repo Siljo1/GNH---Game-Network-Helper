@@ -94,6 +94,7 @@ mod windows {
     #[derive(Serialize, Deserialize)]
     pub enum Route {
         Game,
+        CruisnUsa { host: bool },
         DirectIp {
             label: String,
             game_port: u16,
@@ -350,7 +351,8 @@ mod windows {
         let Request { path, label, args, route, .. } = request;
         let app_handle = app.handle().clone();
         let message = match route {
-            Route::Game => crate::launch_direct_program(app_handle, path, label, args, Some(false)),
+            Route::Game => crate::launch_direct_program(app_handle, path, label, args, Some(false), None),
+            Route::CruisnUsa { host } => crate::launch_direct_program(app_handle, path, label, args, Some(false), Some(host)),
             Route::DirectIp { label: route_label, game_port, helper_port, host, log_role, settlers_game_ip } => {
                 crate::games::profiles::settlers4::set_active_game_ip(settlers_game_ip);
                 crate::launch_ut2004_join_program(app_handle, path, label, args, route_label, game_port, helper_port, Some(host), log_role, Some(false))

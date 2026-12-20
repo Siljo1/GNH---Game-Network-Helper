@@ -441,6 +441,7 @@ const defaultConfig: AppConfig = {
     "borderlands": "D:\\Games\\Borderlands\\Binaries\\Borderlands.exe",
     "borderlands_2": "D:\\Games\\Borderlands 2\\Binaries\\Win32\\Borderlands2.exe",
     "borderlands_3": "D:\\Games\\Borderlands 3\\OakGame\\Binaries\\Win64\\Borderlands3.exe",
+    "cruisinusa": "D:\\Games\\Cruisn USA\\Cruisn_USA_HD.exe",
     "diablo_first_person": "D:\\Games\\Diablo First Person\\Diablo First Person 1.0.2.exe",
     "thug2_coop": "D:\\Games\\Tony Hawk's Underground 2\\THEMOD 1.3.exe",
     "penumbra_black_plague": "D:\\Games\\Penumbra Collection\\Black Plague\\coop\\Black Plague Co-op.exe",
@@ -816,11 +817,13 @@ const defaultConfig: AppConfig = {
     "borderlands:host": "",
     "borderlands_2:host": "",
     "borderlands_3:host": "",
+    "cruisinusa:host": "",
     "diablo_first_person:host": "",
     "borderlands_pre_sequel:join": "",
     "borderlands:join": "",
     "borderlands_2:join": "",
     "borderlands_3:join": "",
+    "cruisinusa:join": "",
     "diablo_first_person:join": "",
     "thug2_coop:host": "",
     "thug2_coop:join": "",
@@ -894,11 +897,13 @@ const defaultConfig: AppConfig = {
     "borderlands:host": true,
     "borderlands_2:host": true,
     "borderlands_3:host": true,
+    "cruisinusa:host": true,
     "diablo_first_person:host": true,
     "borderlands_pre_sequel:join": true,
     "borderlands:join": true,
     "borderlands_2:join": true,
     "borderlands_3:join": true,
+    "cruisinusa:join": true,
     "diablo_first_person:join": true,
     "thug2_coop:host": true,
     "thug2_coop:join": true,
@@ -943,6 +948,7 @@ const defaultConfig: AppConfig = {
     "borderlands": "7777,14001",
     "borderlands_2": "7777,14001",
     "borderlands_3": "7777,8675,14001",
+    "cruisinusa": "47630",
     "diablo_first_person": "6112",
     "thug2_coop": "5153,5154",
     "penumbra_black_plague": "7790",
@@ -1042,6 +1048,7 @@ const defaultConfig: AppConfig = {
     "borderlands": "",
     "borderlands_2": "",
     "borderlands_3": "",
+    "cruisinusa": "",
     "diablo_first_person": "",
     "thug2_coop": "",
     "penumbra_black_plague": "",
@@ -1279,6 +1286,7 @@ const defaultConfig: AppConfig = {
     "borderlands": "",
     "borderlands_2": "",
     "borderlands_3": "",
+    "cruisinusa": "",
     "diablo_first_person": "",
     "thug2_coop": "",
     "penumbra_black_plague": "",
@@ -1534,11 +1542,13 @@ const defaultConfig: AppConfig = {
     "borderlands:host": false,
     "borderlands_2:host": false,
     "borderlands_3:host": false,
+    "cruisinusa:host": false,
     "diablo_first_person:host": false,
     "borderlands_pre_sequel:join": false,
     "borderlands:join": false,
     "borderlands_2:join": false,
     "borderlands_3:join": false,
+    "cruisinusa:join": false,
     "diablo_first_person:join": false,
     "thug2_coop:host": false,
     "thug2_coop:join": false,
@@ -1603,6 +1613,7 @@ const defaultConfig: AppConfig = {
     "borderlands": false,
     "borderlands_2": false,
     "borderlands_3": false,
+    "cruisinusa": false,
     "diablo_first_person": false,
     "thug2_coop": false,
     "penumbra_black_plague": false,
@@ -1838,6 +1849,7 @@ const defaultConfig: AppConfig = {
     "borderlands": false,
     "borderlands_2": false,
     "borderlands_3": false,
+    "cruisinusa": false,
     "diablo_first_person": false,
     "thug2_coop": false,
     "penumbra_black_plague": false,
@@ -1986,7 +1998,7 @@ const ipxWrapper = (name: string, lobbyKey: string, legacyDirectPort: number): D
   tunnelReady: true,
   ipxLobbyKey: lobbyKey,
   ipxLegacyPort: legacyDirectPort,
-  note: `GNH prefers direct P2P. Check IPXWRAPPER FLOW in the log for actual direct and relay packet counts. Host room allocates an isolated relay room through the Siljo Web Lobby API, writes ipxwrapper.ini next to the selected game EXE, and keeps the room alive. Join room resolves the same room code and writes the matching DOSBox UDP encapsulation endpoint automatically. Game key: ${lobbyKey}; legacy direct UDP reference: ${legacyDirectPort}. IPXWrapper itself (normally wsock32.dll/ipxwrapper.dll) must already be installed in the game folder.`,
+  note: `GNH prefers direct P2P. Check IPXWRAPPER FLOW in the log for actual direct and relay packet counts. Host room allocates an isolated relay room through the Siljo Web Lobby API, writes ipxwrapper.ini next to the selected game EXE, and keeps the room alive. Join room resolves the same room code and uses native IPXWrapper UDP with STUN and hole punching. Same-LAN traffic may go directly between games. Game key: ${lobbyKey}; legacy direct UDP reference: ${legacyDirectPort}. IPXWrapper itself (normally wsock32.dll/ipxwrapper.dll) must already be installed in the game folder.`,
 });
 
 const ageOfMythologyDirectPlay8 = (name: string): DirectProfile => ({
@@ -2049,6 +2061,13 @@ const directProfiles: Record<string, DirectProfile> = {
     editablePorts: false, roleSpecificGameArguments: true,
     defaultHostGameArguments: "", defaultJoinGameArguments: "",
     note: "Use the same game build on both PCs and let GNH launch both games. HOST selects LAN and starts the campaign. JOIN enters the GNH room code, selects LAN and refreshes the LAN browser after the host is ready. Look for two-way UDP 7777 in the GNH log during play. UDP 8675 is also used during connection.",
+  },
+  cruisinusa: {
+    ...tcp("Cruis'n USA", "47630"),
+    localBasePort: 47630, connectAddress: "127.0.0.1:47630",
+    inGameHostOnly: true, dedicatedServerToggle: false, tunnelReady: true, editablePorts: false,
+    roleSpecificGameArguments: true, defaultHostGameArguments: "", defaultJoinGameArguments: "",
+    note: "Use the same HD mod on both PCs and enable game auto-launch. Start Host in GNH and wait for Player 1 to be ready. Player 2 joins the room in GNH. Head to Head starts automatically via TCP 47630. No IP entry or separate BAT file is needed.",
   },
   diablo_first_person: {"name":"Diablo First Person","protocol":"tcp","support":"tested","ports":"6112","localBasePort":6112,"connectAddress":"127.0.0.1:6112","inGameHostOnly":true,"dedicatedServerToggle":false,"tunnelReady":true,"editablePorts":false,"roleSpecificGameArguments":true,"defaultHostGameArguments":"","defaultJoinGameArguments":"","note":"Install Diablo First Person and supply your Diablo game data on both PCs. HOST: start GNH Host, then create a TCP/IP multiplayer game. JOIN: start GNH Join, choose TCP/IP and connect to 127.0.0.1, port 6112. The selected launcher starts its own DevilutionX engine; keep the launcher path and use matching versions."},
   thug2_coop: {"name":"Tony Hawk's Underground 2","protocol":"mixed","support":"tested","ports":"5153,5154","localBasePort":5153,"connectAddress":"127.0.0.1:5153","inGameHostOnly":true,"dedicatedServerToggle":false,"tunnelReady":true,"editablePorts":false,"roleSpecificGameArguments":true,"defaultHostGameArguments":"","defaultJoinGameArguments":"","note":"Use matching THEMOD and THUG2 Co-op installations. The mod uses UDP 5153 for the game and TCP 5154 for story sync; GNH carries both. In coop.ini keep port=5153; JOIN uses host_address=127.0.0.1. HOST: start GNH Host, launch the game, then F10. JOIN: start GNH Join, launch the game, then F11. The HOST starts the story once the player joins."},
@@ -3799,6 +3818,7 @@ const gameDescriptions: Record<string, string> = {
   borderlands: "Choose a Vault Hunter and take on bandits, wildlife and bosses across Pandora while hunting for the Vault. This LAN profile targets the original game.",
   borderlands_2: "Join the Crimson Raiders against Handsome Jack. Explore Pandora, collect weapons and combine class abilities in a cooperative campaign.",
   borderlands_3: "Travel between planets aboard Sanctuary III, hunt for Vaults and take on the Calypso twins with your crew.",
+  cruisinusa: "Race across the United States in the HD mod of the arcade racer. Host a race or join a friend by IP.",
   diablo_first_person: "Explore the original Diablo's towns and dungeons from a first-person perspective. This fan modification uses DevilutionX while retaining Diablo's combat, character progression and cooperative adventuring.",
   thug2_coop: "Skate through cities, complete challenges and follow the World Destruction Tour. The THUG2 Co-op mod adds cooperative story play, shared goals and synchronized progression to THEMOD.",
   penumbra_black_plague: "Continue Philip's search through an underground research facility, solving physical puzzles and avoiding its inhabitants. Quasi Interactive's co-op add-on lets several players explore the story together.",
@@ -4113,7 +4133,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <div><p class="eyebrow">www.siljo-planet.net</p><h1>Game Network Helper</h1></div>
         </div>
         <p class="muted">
-          Game Network Helper multiplayer 0.7.134 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
+          Game Network Helper multiplayer 0.7.145 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
         </p>
       </div>
       <div class="hero-actions">
@@ -4365,7 +4385,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       <div class="card wide direct-game-card" id="directGameCard" hidden>
         <div class="row compact-row">
           <div>
-            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.134 · Direct IP / DirectPlay / Native</p>
+            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.145 · Direct IP / DirectPlay / Native</p>
             <h2 id="windowsGameTitle">Direct IP / DirectPlay / Native Windows games</h2>
           </div>
           <span class="mode-tag good" id="directRoleBadge">JOIN</span>
@@ -4413,7 +4433,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           </div>
           <div class="info-box">
             <strong>Current scope</strong>
-            <span>GNH 0.7.134 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
+            <span>GNH 0.7.145 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
           </div>
         </div>
 
@@ -4533,7 +4553,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <button id="checkUpdateBtn" class="secondary" type="button">Check now</button>
           <button id="installUpdateBtn" type="button" disabled>Download &amp; install</button>
         </div>
-        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.134 · Latest: not checked</p>
+        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.145 · Latest: not checked</p>
         <p class="hint small-note" id="updateNotes" hidden></p>
       </div>
 
@@ -4820,6 +4840,7 @@ const pcGamingWikiUrls: Record<string, string> = {
   borderlands: "https://www.pcgamingwiki.com/wiki/Borderlands",
   borderlands_2: "https://www.pcgamingwiki.com/wiki/Borderlands_2",
   borderlands_3: "https://www.pcgamingwiki.com/wiki/Borderlands_3",
+  cruisinusa: "https://en.wikipedia.org/wiki/Cruis%27n_USA",
   diablo_first_person: "https://www.pcgamingwiki.com/wiki/Diablo",
   thug2_coop: "https://www.pcgamingwiki.com/wiki/Tony_Hawk%27s_Underground_2",
   penumbra_black_plague: "https://www.pcgamingwiki.com/wiki/Penumbra:_Black_Plague",
@@ -5110,6 +5131,7 @@ const directEngineModLinks: Record<string, GameStoreLink> = {
   nolf: { label: "Modernizer", url: "https://haekb.itch.io/nolf-modernizer" },
   nolf2: { label: "Modernizer", url: "https://haekb.itch.io/nolf2-modernizer" },
   quake3: { label: "ioquake3", url: "https://ioquake3.org/" },
+  cruisinusa: {"label": "Mod download", "url": "https://www.youtube.com/watch?v=b881Xk0a6Oc"},
   diablo_first_person: {"label":"Diablo First Person","url":"https://drelvak.pages.dev/diablo-first-person/"},
   thug2_coop: {"label":"THUG2 Co-op","url":"https://github.com/LeftGamer1/thug2-coop"},
   penumbra_black_plague: {"label":"Penumbra Co-op","url":"https://github.com/QuasiInteractive/penumbra-blackplague-coop"},
@@ -5232,6 +5254,7 @@ const directStoreLinks: Record<string, GameStoreLink> = {
   borderlands: { label: "Steam", url: "https://store.steampowered.com/app/729040/Borderlands_Game_of_the_Year_Enhanced/" },
   borderlands_2: { label: "Steam", url: "https://store.steampowered.com/app/49520/Borderlands_2/" },
   borderlands_3: { label: "Steam", url: "https://store.steampowered.com/app/397540/Borderlands_3/" },
+  cruisinusa: retailStoreLink,
   diablo_first_person: {"label":"GOG","url":"https://www.gog.com/en/game/diablo"},
   thug2_coop: retailStoreLink,
   penumbra_black_plague: {"label":"GOG","url":"https://www.gog.com/en/game/the_penumbra_collection"},
@@ -5735,6 +5758,7 @@ const gameThumbAliases: Record<string, string> = {
   borderlands: "Borderlands1",
   borderlands_2: "Borderlands2",
   borderlands_3: "Borderlands3",
+  cruisinusa: "CruisinUSA",
   diablo_first_person: "DiabloFP",
   thug2_coop: "Thu2",
   penumbra_black_plague: "PenubraBP",
@@ -7096,7 +7120,7 @@ function resetFirewallUi(message = "Not checked for this profile.") {
 
 function simpleDirectPlayerInstructions(profileId: string, profile: DirectProfile, dedicatedEnabled: boolean): string {
   if (profile.lanDiscovery) return profile.note;
-  if (["subnautica_nitrox", "the_long_dark", "stardew_valley", "longbow2", "prey_2017_coop", "penumbra_overture", "thief2_metal_age", "gothic_coop", "gothic2_coop"].includes(profileId)) return profile.note;
+  if (["cruisinusa", "subnautica_nitrox", "the_long_dark", "stardew_valley", "longbow2", "prey_2017_coop", "penumbra_overture", "thief2_metal_age", "gothic_coop", "gothic2_coop"].includes(profileId)) return profile.note;
   if (["timeshift", "darkwood", "skyrim_together_reborn", "cultures2", "hidden_dangerous2"].includes(profileId)) return profile.note;
   if (profileId === "crysis") return "HOST: create a co-op campaign and share its co-op code. JOIN: enter the GNH room code, then Co-op game → Join a friend and enter the HOST co-op code. Keep GNH running on both PCs.";
   if (profileId === "terraria") {
@@ -7319,7 +7343,7 @@ function updateDirectProfileUi(applyPreset = false) {
     : profile.protocol === "mixed"
       ? "TCP + UDP game port(s)"
       : profile.protocol === "ipxwrapper"
-        ? "IPXWrapper P2P / relay"
+        ? "Native IPXWrapper · P2P / relay"
         : profile.protocol === "native" || profile.protocol === "native_room"
           ? "Built-in online / LAN"
           : `${profile.protocol.toUpperCase()} game port(s)`;
@@ -7450,7 +7474,7 @@ function updateAppModeUi() {
   if (windowsGame) {
     el.windowsGameEyebrow.textContent = ipxwrapper
       ? "Windows legacy LAN · IPXWrapper"
-      : "GNH 0.7.134 · Direct IP / DirectPlay / Native";
+      : "GNH 0.7.145 · Direct IP / DirectPlay / Native";
     el.windowsGameTitle.textContent = ipxwrapper
       ? "Windows IPXWrapper games"
       : emulator ? "Emulator Multiplayer" : "Direct IP / DirectPlay / Native Windows games";
@@ -7649,7 +7673,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (errorMessage) {
     el.updateBadge.textContent = "Check failed";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = `Current: GNH 0.7.134 · Update check failed`;
+    el.updateStatusText.textContent = `Current: GNH 0.7.145 · Update check failed`;
     el.updateNotes.hidden = false;
     el.updateNotes.textContent = errorMessage;
     el.installUpdateBtn.disabled = true;
@@ -7659,7 +7683,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (!result) {
     el.updateBadge.textContent = "Not checked";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = "Current: GNH 0.7.134 · Latest: not checked";
+    el.updateStatusText.textContent = "Current: GNH 0.7.145 · Latest: not checked";
     el.updateNotes.hidden = true;
     el.updateNotes.textContent = "";
     el.installUpdateBtn.disabled = true;
@@ -8027,8 +8051,8 @@ function parseWindowsArguments(commandLine: string): string[] {
   return args;
 }
 
-async function launchDirectExecutable(path: string, label: string, args: string[] = [], forceElevated = false) {
-  const message = await invoke<string>("launch_direct_program", { path, label, args, forceElevated });
+async function launchDirectExecutable(path: string, label: string, args: string[] = [], forceElevated = false, cruisnHost?: boolean) {
+  const message = await invoke<string>("launch_direct_program", { path, label, args, forceElevated, cruisnHost });
   log(message);
 }
 
@@ -8634,7 +8658,9 @@ async function launchDirectPrograms(role: "host" | "join") {
       });
       log(message);
     } else {
-      await launchDirectExecutable(gameExe, "Game", gameArgs, Boolean(getDirectProfile().forceElevatedGameLaunch));
+      const cruisnHost = el.directProfile.value === "cruisinusa" ? role === "host" : undefined;
+      await launchDirectExecutable(gameExe, "Game", gameArgs, Boolean(getDirectProfile().forceElevatedGameLaunch), cruisnHost);
+      if (cruisnHost !== undefined) log(cruisnHost ? "Cruis'n USA Head to Head HOST selected. Wait for Player 2." : "Cruis'n USA Head to Head JOIN selected. Automatic connection to 127.0.0.1:47630.");
     }
     if (gameArgsText) log(`${role.toUpperCase()} launched with the configured game arguments.`);
     if (el.directProfile.value === "simcity_4") {
@@ -8797,7 +8823,7 @@ async function startIpxWrapperSession(role: "host" | "join"): Promise<IpxWrapper
   config.room_code = info.code;
   await saveConfig();
 
-  log(`IPXWRAPPER READY: role=${role.toUpperCase()} room=${info.code} game=${profile.name} fallback=${info.relay_host}:${info.relay_port}.`);
+  log(`IPXWRAPPER NATIVE READY: role=${role.toUpperCase()} room=${info.code} game=${profile.name} fallback=${info.relay_host}:${info.relay_port}.`);
   log(`IPXWrapper config written and verified: ${info.ini_path}`);
   if (!info.wrapper_detected) {
     log("IPXWRAPPER WARNING: wsock32.dll/ipxwrapper.dll was not detected in the resolved game/IPXWrapper folder. The helper wrote and verified ipxwrapper.ini, but the wrapper DLL still needs to be installed beside the game that loads it.");

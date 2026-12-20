@@ -1,7 +1,7 @@
 {
   "name": "siljo-relay-host",
   "private": true,
-  "version": "0.7.134",
+  "version": "0.7.145",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,7 +17,7 @@
   "devDependencies": {
     "@tauri-apps/cli": "^2.0.0",
     "typescript": "~7.0.2",
-    "vite": "^6.0.0"
+    "vite": "^6.4.6"
   },
   "license": "MIT",
   "author": "Siljo",

@@ -9,6 +9,7 @@ const directThreads: Record<string, string> = {
   "borderlands": "/thread/guide-borderlands.955",
   "borderlands_2": "/thread/guide-borderlands-2.956",
   "borderlands_3": "/thread/guide-borderlands-3.957",
+  "cruisinusa": "/thread/guide-cruis-n-usa.958",
   "diablo_first_person": "/thread/guide-diablo-first-person.949",
   "gothic3_coop": "/thread/guide-gothic-3.950",
   "penumbra_black_plague": "/thread/guide-penumbra-black-plague.951",

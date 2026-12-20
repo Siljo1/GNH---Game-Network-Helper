@@ -1,4 +1,12 @@
-# Validation — GNH 0.7.134
+# Validation — GNH 0.7.145
+
+## Cruis'n USA
+
+The native LAN captures show a stream from the joining client to TCP 47630 on the host. Both directions contain racing model references. The client source port is ephemeral. The catalog label follows the maintainer's convention. In 0.7.144 both PCs reported game traffic over the same GNH TCP channel with direct P2P active. The channel was open for 5 minutes and 25 seconds.
+
+## Native IPXWrapper
+
+The previous development build completed Test Drive 5 on a mobile hotspot via UDPHub. Direct connectivity over that network remains unconfirmed. Verify the P2P counters and the two-player relay timing on Windows before publishing this build.
 
 ## Borderlands and IPXWrapper, 2026-12-18
 

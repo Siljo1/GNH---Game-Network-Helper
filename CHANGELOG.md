@@ -1,8 +1,22 @@
 # Changelog
 
-Current source version **0.7.134**. See [Validation](docs/VALIDATION.md) for test coverage.
+Current source version **0.7.145**. See [Validation](docs/VALIDATION.md) for test coverage.
 
-## 0.7.134 — Borderlands LAN and IPXWrapper
+## 0.7.145 — Build dependencies
+
+- Require Vite 6.4.6 or later within v6 for Relay Host. The main app stays on Vite 8.4.2.
+
+## 0.7.144 — Head to Head
+
+- Launch the HD mod with the selected player role and add the forum guide.
+
+## 0.7.143 — Cruis'n USA
+
+- Add a direct TCP profile for the HD mod, with manual in-game hosting and joining through 127.0.0.1.
+
+## 0.7.142 — Borderlands LAN and IPXWrapper
+
+- Add native UDP routing, two-player relay RTT and jitter, and P2P handshake diagnostics.
 
 - Add four Borderlands profiles with LAN searches, local game addresses, Steam, PCGamingWiki and game-specific forum links.
 - Rename 16 profiles, including Borderlands (Classic) and Captain Claw. Keep previous names for room lookups and search.

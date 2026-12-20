@@ -164,3 +164,70 @@ mod tests {
         assert_eq!(choose(55019,2302,17,&[exact,row("192.168.1.9",2302,17)],Ipv4Addr::LOCALHOST),None);
     }
 }
+
+// Only the selected installation can supply the native IPXWrapper endpoints.
+// UDP_TABLE_OWNER_PID is shared with the Direct IP host lookup. No LAN scans.
+#[cfg(windows)]
+pub fn ipx_owner(
+    exe: &std::path::Path,
+    dir: &std::path::Path,
+    port: u16,
+    observed: Option<SocketAddrV4>, default_ip:Ipv4Addr,
+) -> Option<SocketAddrV4> {
+    use std::{
+        ffi::{c_void, OsString},
+        os::windows::ffi::OsStringExt,
+        path::PathBuf,
+    };
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn OpenProcess(access: u32, inherit: i32, pid: u32) -> *mut c_void;
+        fn QueryFullProcessImageNameW(
+            h: *mut c_void,
+            flags: u32,
+            path: *mut u16,
+            len: *mut u32,
+        ) -> i32;
+        fn CloseHandle(h: *mut c_void) -> i32;
+    }
+    fn image(pid: u32) -> Option<PathBuf> {
+        let mut path = vec![0u16; 32768];
+        let mut len = path.len() as u32;
+        unsafe {
+            let h = OpenProcess(0x1000, 0, pid);
+            if h.is_null() {
+                return None;
+            }
+            let ok = QueryFullProcessImageNameW(h, 0, path.as_mut_ptr(), &mut len);
+            CloseHandle(h);
+            if ok == 0 {
+                return None;
+            }
+        }
+        PathBuf::from(OsString::from_wide(&path[..len as usize]))
+            .canonicalize()
+            .ok()
+    }
+    let table = windows::listeners().ok()?;
+    let rows: Vec<_> = table
+        .iter()
+        .map(|r| (*r.address.ip(), r.address.port(), r.pid))
+        .collect();
+    let mut found = None;
+    let mut seen = std::collections::HashSet::new();
+    for row in table
+        .iter()
+        .filter(|r| r.address.port() == port && r.pid != std::process::id())
+    {
+        if !seen.insert(row.pid) { continue; }
+        let Some(path) = image(row.pid) else { continue };
+        if path != exe && path.parent() != Some(dir) {
+            continue;
+        }
+        if found.is_some() {
+            return None;
+        }
+        found = Some(crate::ipx_native::endpoint(&rows, row.pid, observed, default_ip)?);
+    }
+    found
+}

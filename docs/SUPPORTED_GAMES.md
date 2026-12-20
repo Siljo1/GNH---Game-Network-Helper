@@ -1,6 +1,6 @@
 # Game and emulator profiles
 
-GNH **0.7.134** has 252 game and emulator profiles. The maintainer uses
+GNH **0.7.145** has 253 game and emulator profiles. The maintainer uses
 `tested` as a catalog label. Paired Windows logs confirm two-way game traffic
 through GNH for all four Borderlands profiles.
 See [Validation](VALIDATION.md) for details.
@@ -59,6 +59,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | Commandos: Behind Enemy Lines <!-- profile: commandos --><br>**tested** | mixed · 4321-4322<br>[Help](https://www.siljo-planet.net/thread/guide-commandos-behind-enemy-lines.716) |
 | Commandos: Beyond the Call of Duty <!-- profile: commandos_bcd --><br>**tested** | mixed · 4321-4322<br>[Help](https://www.siljo-planet.net/thread/guide-commandos-beyond-the-call-of-duty.717) |
 | Crimson Skies <!-- profile: crimson_skies --><br>**tested** | directplay · 2300-2400<br>[Help](https://www.siljo-planet.net/thread/guide-crimson-skies.718) |
+| Cruis'n USA <!-- profile: cruisinusa --><br>**tested** | tcp · 47630<br>[Mod download](https://www.youtube.com/watch?v=b881Xk0a6Oc) · [Help](https://www.siljo-planet.net/thread/guide-cruis-n-usa.958) |
 | Crysis <!-- profile: crysis --><br>**tested** | tcp · 64288<br>[Co-op mod](https://github.com/SeniorStackOverflow/crysis-coop) · [Help](https://www.siljo-planet.net/thread/guide-crysis.877) |
 | Cultures 2 <!-- profile: cultures2 --><br>**tested** | udp · 2302-2400<br>[Help](https://www.siljo-planet.net/thread/guide-cultures-2-the-gates-of-asgard.878) |
 | Custom Auto (TCP + UDP) <!-- profile: custom --><br>**tested** | mixed · profile-specific<br>[Help](https://www.siljo-planet.net/forum/game-network-helper-gnh.6) |

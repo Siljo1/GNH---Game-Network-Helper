@@ -32,3 +32,10 @@ s.close()
 "#).unwrap();fs::set_permissions(&java,fs::Permissions::from_mode(0o755)).unwrap();let jar=root.join("server.jar");fs::write(&jar,[]).unwrap();fs::write(root.join("server.properties"),"online-mode=true\nlevel-name=world\n").unwrap();let path=jar.to_str().unwrap();let mut o=minecraft_host::state(path).unwrap().options;o.eula_accepted=true;o.operators=vec!["Siljo".into()];minecraft_host::save(path,o).unwrap();assert!(app.join("minecraft-server-options.json").is_file());let logs=Arc::new(Mutex::new(Vec::new()));let events=logs.clone();let _stop=Stop;let args=vec!["-Xms512M".into(),"-Xmx1024M".into()];minecraft_host::start(path,&args,Arc::new(move|l|events.lock().unwrap().push(l))).unwrap();until(||minecraft_host::state(path).unwrap().ready);until(||fs::read_to_string(root.join("commands.log")).unwrap_or_default().contains("op Siljo"));let pid=minecraft_host::state(path).unwrap().pid;minecraft_host::start(path,&args,Arc::new(|_|{})).unwrap();assert_eq!(minecraft_host::state(path).unwrap().pid,pid);let mut current=minecraft_host::state(path).unwrap().options;current.operators=vec!["AnotherPlayer".into()];minecraft_host::save(path,current.clone()).unwrap();until(||fs::read_to_string(root.join("commands.log")).unwrap().contains("deop Siljo\n"));current.motd="Do not apply while running".into();assert!(minecraft_host::save(path,current).is_err());assert!(minecraft_host::console(path,"op Bad\nstop").is_err());minecraft_host::console(path,"list").unwrap();minecraft_host::stop().unwrap();assert_eq!(fs::read_to_string(root.join("saved")).unwrap(),"saved-stop");assert!(!minecraft_host::state(path).unwrap().running);fs::remove_dir_all(app.parent().unwrap()).unwrap();
  }
 }
+
+#[cfg(test)]
+#[path="../../../src-tauri/src/ipx_metrics.rs"]
+mod ipx_metrics;
+#[cfg(test)]
+#[path="../../../src-tauri/src/ipx_native.rs"]
+mod ipx_native;

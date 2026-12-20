@@ -1,4 +1,4 @@
-# Using GNH 0.7.134
+# Using GNH 0.7.145
 
 ## Before playing
 
@@ -39,6 +39,10 @@ LAN searches use UDP 14001. GNH handles them on a private collector at
 joining. An empty browser calls for checking `GNH LOBBY ROUTE` and UDP 14001
 on both PCs. A visible lobby alone only confirms discovery.
 
+## Cruis'n USA
+
+Use the same HD mod on both PCs and enable game auto-launch. Start Host in GNH and wait for Player 1 to be ready. Player 2 joins the room in GNH. Head to Head starts automatically via TCP 47630. No IP entry or separate BAT file is needed. [Forum guide](https://www.siljo-planet.net/thread/guide-cruis-n-usa.958).
+
 ## IPXWrapper diagnostics
 
 After both players join, play for at least one minute. Compare the same
@@ -48,8 +52,9 @@ are completed local sends and packets delivered to the game. For example,
 interval. The final line includes the initial connection period. A relay
 address in the room settings alone cannot identify the data path.
 
-**Path RTT** measures recent direct P2P round trips for a pair of players.
-A dash means that a current direct sample is unavailable. Send the two
+Windows selects the network route automatically. If discovery fails with both Ethernet and Wi-Fi active, try a single network connection before starting the game.
+
+**Path RTT** shows a recent two-player helper round trip. On UDPHub the helpers exchange separate, rate-limited markers once a second. A dash means no fresh sample. The log shows the mean absolute difference between consecutive RTT samples in a 12-second window as jitter. An expired probe did not get a matched reply in one second. These probes exclude game processing and do not enter FLOW. IPXWRAPPER P2P logs outgoing greetings, local send errors, incoming greetings and acknowledgements. Send the two
 players’ PATH and FLOW lines and the time of the slowdown when reporting lag.
 
 ## Recent co-op profiles

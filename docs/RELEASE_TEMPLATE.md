@@ -1,14 +1,18 @@
-# Game Network Helper 0.7.134 (unsigned)
+# Game Network Helper 0.7.145 (unsigned)
 
 Windows x64 release with game-specific room-code networking and an optional Relay Host.
 
 ## Changes
 
+- Require Vite 6.4.6 or later within v6 for Relay Host. The main app stays on Vite 8.4.2.
+
+- Add Cruis'n USA with TCP 47630, a Retail label and links to the HD mod and Wikipedia.
+
 - Add LAN co-op profiles and forum guides for Borderlands (Classic), Borderlands 2, Borderlands 3 and Borderlands - The Pre-Sequel.
 - Use matching versions and launch both games from GNH. The first profile targets the original Borderlands.
 - Fix a false bridge error when a game takes time to start after Windows administrator approval.
 - Simplify 16 profile names and add 12 links to mods and multiplayer tools. Older room titles still work.
-- Refresh IPXWrapper connection information while waiting for a peer and show direct and relay traffic separately.
+- Add native IPXWrapper routing, direct handshake diagnostics and two-player UDPHub RTT and jitter measurements.
 
 ## Downloads and validation
 

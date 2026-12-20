@@ -3,6 +3,7 @@ pub mod borderlands_pre_sequel;
 pub mod borderlands;
 pub mod borderlands_2;
 pub mod borderlands_3;
+pub mod cruisinusa;
 pub mod diablo_first_person;
 pub mod thug2_coop;
 pub mod penumbra_black_plague;
@@ -193,6 +194,7 @@ pub fn resolve(profile: &str) -> Option<super::GameSpec> {
         borderlands::PROFILE => Some(borderlands::SPEC),
         borderlands_2::PROFILE => Some(borderlands_2::SPEC),
         borderlands_3::PROFILE => Some(borderlands_3::SPEC),
+        cruisinusa::PROFILE => Some(cruisinusa::SPEC),
         diablo_first_person::PROFILE => Some(diablo_first_person::SPEC),
         thug2_coop::PROFILE => Some(thug2_coop::SPEC),
         penumbra_black_plague::PROFILE => Some(penumbra_black_plague::SPEC),

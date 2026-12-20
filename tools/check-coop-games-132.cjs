@@ -2,7 +2,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {fixture,ui}=require('./check-game-additions.cjs');
 const ts=require('./typescript-api.cjs');
+const cruiseWiki="https://en.wikipedia.org/wiki/Cruis%27n_USA";
 const cases=[
+ ['cruisinusa',"Cruis'n USA",'tcp','47630',47630,String.raw`D:\Games\Cruisn USA\Cruisn_USA_HD.exe`,'CruisinUSA','Retail','https://www.youtube.com/watch?v=b881Xk0a6Oc'],
  ['diablo_first_person','Diablo First Person','tcp','6112',6112,String.raw`D:\Games\Diablo First Person\Diablo First Person 1.0.2.exe`,'DiabloFP','GOG','https://drelvak.pages.dev/diablo-first-person/'],
  ['thug2_coop',"Tony Hawk's Underground 2",'mixed','5153,5154',5153,String.raw`D:\Games\Tony Hawk's Underground 2\THEMOD 1.3.exe`,'Thu2','Retail','https://github.com/LeftGamer1/thug2-coop'],
  ['penumbra_black_plague','Penumbra: Black Plague','udp','7790',7790,String.raw`D:\Games\Penumbra Collection\Black Plague\coop\Black Plague Co-op.exe`,'PenubraBP','GOG','https://github.com/QuasiInteractive/penumbra-blackplague-coop'],
@@ -25,10 +27,12 @@ const cases=[
    const config=f.context.formToConfig();assert.equal(config.direct_protocol,protocol);assert.equal(config.direct_udp_ports,ports);assert.equal(config.direct_local_base_port,base);
    await f.context.launchDirectPrograms(role);
    assert.equal(f.calls.length,1,id+' '+role);assert.equal(f.calls[0].method,'plain');assert.equal(f.calls[0].args[0],exe);
-   assert.deepEqual(Array.from(f.calls[0].args[2]),[],id+' must keep the launcher and manual multiplayer flow');
+   assert.deepEqual(Array.from(f.calls[0].args[2]),[],id+' must preserve user arguments');
+   assert.equal(f.calls[0].args[4],id==='cruisinusa'?role==='host':undefined);
    assert.equal(f.context.gameThumbUrl(id),'https://www.siljo-planet.net/ab/public/assets/game_thumbs/gnh/'+thumb+'.webp');
    assert.equal(f.context.assets.directStoreLinks[id].label,store);assert.equal(f.context.assets.directEngineModLinks[id].url,mod);
-   assert.ok(f.context.assets.pcGamingWikiUrls[id].startsWith('https://www.pcgamingwiki.com/wiki/'));
+   if(id==="cruisinusa")assert.equal(f.context.assets.pcGamingWikiUrls[id],cruiseWiki);
+   else assert.ok(f.context.assets.pcGamingWikiUrls[id].startsWith('https://www.pcgamingwiki.com/wiki/'));
    if(store==='Retail')assert.equal(f.context.assets.directStoreLinks[id].url,'');
 
    const custom=fixture(id);custom.context.setDirectRoleValue(role);
@@ -67,5 +71,5 @@ const cases=[
  assert.ok(native.includes('let thug2_ports = games::profiles::thug2_coop::transport_ports(resolved_game.id)'));
  assert.ok(native.includes('let tcp_ports = if let Some((tcp, _)) = thug2_ports'));
  assert.ok(native.includes('let udp_ports = if let Some((_, udp)) = thug2_ports'));
- console.log('PASS: five isolated co-op profiles; both launch roles retain exact/custom launchers and arguments; stale dedicated flags ignored; distinct THUG2 UDP/TCP planning; Overture default/custom paths; standalone Diablo First Person and Gothic 3 patch links and supplied metadata.');
+ console.log('PASS: six isolated multiplayer profiles including Cruisn USA; both launch roles retain exact/custom launchers and arguments; stale dedicated flags ignored; distinct THUG2 UDP/TCP planning; Overture default/custom paths; standalone Diablo First Person and Gothic 3 patch links and supplied metadata.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

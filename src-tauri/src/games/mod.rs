@@ -34,6 +34,7 @@ pub enum GameId {
     Borderlands,
     Borderlands2,
     Borderlands3,
+    CruisnUsa,
     DiabloFirstPerson,
     Thug2Coop,
     PenumbraBlackPlague,

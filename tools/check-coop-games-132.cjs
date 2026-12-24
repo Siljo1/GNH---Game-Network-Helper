@@ -4,6 +4,10 @@ const {fixture,ui}=require('./check-game-additions.cjs');
 const ts=require('./typescript-api.cjs');
 const cruiseWiki="https://en.wikipedia.org/wiki/Cruis%27n_USA";
 const cases=[
+ ["house_of_the_dead_2", "The House of the Dead 2", "udp", "27015", 27015, "D:\\Games\\hotd2re\\hotd2.exe", "houseofthedead", "Retail", "https://github.com/GitFist/hotd2-re"],
+ ["mega_man_x", "Mega Man X", "udp", "7777", 7777, "D:\\Games\\MegaManXSNES\\MegaManXSNESRecomp.exe", "megamanx", "Retail", "https://github.com/mstan/MegaManXSNESRecomp"],
+ ["jazzpunk", "Jazzpunk: Director's Cut", "tcp", "27960", 27960, "D:\\Games\\Jazzpunk - Directors Cut\\jazzpunk.exe", "jazzpunk", "GOG", "https://github.com/KonnektorHUN1/jazzpunk-coop"],
+ ["silent_hill", "Silent Hill", "udp", "25567", 25567, "D:\\Games\\Silent-Hill-United\\Launcher.exe", "silenthill", "Retail", "https://github.com/Depmify/Silent-Hill-United-Public"],
  ['cruisinusa',"Cruis'n USA",'tcp','47630',47630,String.raw`D:\Games\Cruisn USA\Cruisn_USA_HD.exe`,'CruisinUSA','Retail','https://www.youtube.com/watch?v=b881Xk0a6Oc'],
  ['diablo_first_person','Diablo First Person','tcp','6112',6112,String.raw`D:\Games\Diablo First Person\Diablo First Person 1.0.2.exe`,'DiabloFP','GOG','https://drelvak.pages.dev/diablo-first-person/'],
  ['thug2_coop',"Tony Hawk's Underground 2",'mixed','5153,5154',5153,String.raw`D:\Games\Tony Hawk's Underground 2\THEMOD 1.3.exe`,'Thu2','Retail','https://github.com/LeftGamer1/thug2-coop'],
@@ -27,11 +31,12 @@ const cases=[
    const config=f.context.formToConfig();assert.equal(config.direct_protocol,protocol);assert.equal(config.direct_udp_ports,ports);assert.equal(config.direct_local_base_port,base);
    await f.context.launchDirectPrograms(role);
    assert.equal(f.calls.length,1,id+' '+role);assert.equal(f.calls[0].method,'plain');assert.equal(f.calls[0].args[0],exe);
-   assert.deepEqual(Array.from(f.calls[0].args[2]),[],id+' must preserve user arguments');
+   assert.deepEqual(Array.from(f.calls[0].args[2]),id==='house_of_the_dead_2'?['--lobby','127.0.0.1:27020']:[],id+' must preserve user arguments');
    assert.equal(f.calls[0].args[4],id==='cruisinusa'?role==='host':undefined);
    assert.equal(f.context.gameThumbUrl(id),'https://www.siljo-planet.net/ab/public/assets/game_thumbs/gnh/'+thumb+'.webp');
    assert.equal(f.context.assets.directStoreLinks[id].label,store);assert.equal(f.context.assets.directEngineModLinks[id].url,mod);
    if(id==="cruisinusa")assert.equal(f.context.assets.pcGamingWikiUrls[id],cruiseWiki);
+   else if(["silent_hill","mega_man_x","house_of_the_dead_2"].includes(id))assert.ok(f.context.assets.pcGamingWikiUrls[id].startsWith("https://en.wikipedia.org/wiki/"));
    else assert.ok(f.context.assets.pcGamingWikiUrls[id].startsWith('https://www.pcgamingwiki.com/wiki/'));
    if(store==='Retail')assert.equal(f.context.assets.directStoreLinks[id].url,'');
 
@@ -71,5 +76,5 @@ const cases=[
  assert.ok(native.includes('let thug2_ports = games::profiles::thug2_coop::transport_ports(resolved_game.id)'));
  assert.ok(native.includes('let tcp_ports = if let Some((tcp, _)) = thug2_ports'));
  assert.ok(native.includes('let udp_ports = if let Some((_, udp)) = thug2_ports'));
- console.log('PASS: six isolated multiplayer profiles including Cruisn USA; both launch roles retain exact/custom launchers and arguments; stale dedicated flags ignored; distinct THUG2 UDP/TCP planning; Overture default/custom paths; standalone Diablo First Person and Gothic 3 patch links and supplied metadata.');
+ console.log('PASS: ten isolated multiplayer profiles including Cruisn USA; both launch roles retain exact/custom launchers and arguments; stale dedicated flags ignored; distinct THUG2 UDP/TCP planning; Overture default/custom paths; standalone Diablo First Person and Gothic 3 patch links and supplied metadata.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

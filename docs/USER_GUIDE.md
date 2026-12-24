@@ -1,4 +1,4 @@
-# Using GNH 0.7.145
+# Using GNH 0.7.149
 
 ## Before playing
 
@@ -38,6 +38,23 @@ LAN searches use UDP 14001. GNH handles them on a private collector at
 127.0.0.1:40140. Leave it on loopback. Borderlands 3 also uses UDP 8675 when
 joining. An empty browser calls for checking `GNH LOBBY ROUTE` and UDP 14001
 on both PCs. A visible lobby alone only confirms discovery.
+
+## Multiplayer in 0.7.149
+
+Use GNH 0.7.149 on both PCs. Start Host first and join its room code from the second PC. Install matching game and mod versions. For LAN games, test on separate networks so a native LAN session cannot mask a tunnel failure.
+
+- **Silent Hill** — Start Silent Hill United from the launcher. Host a LAN room. On JOIN select the GNH entry in the LAN list. Skip the native LAN copy. GNH reads the gameplay port from the room announcement. Test with two players on separate networks. [Silent Hill United](https://github.com/Depmify/Silent-Hill-United-Public) · [Guide](https://www.siljo-planet.net/thread/guide-silent-hill.973)
+- **Jazzpunk: Director's Cut** — Install the same co-op mod on both PCs. Host a multiplayer session, then join by IP using 127.0.0.1 and TCP port 27960. [Jazzpunk Co-op](https://github.com/KonnektorHUN1/jazzpunk-coop) · [Guide](https://www.siljo-planet.net/thread/guide-jazzpunk-director-s-cut.971)
+- **Mega Man X** — Host a co-op room on UDP 7777 and choose the forwarded room in the LAN list. GNH forwards announcements on UDP 48777 and rewrites the join address to 127.0.0.1:7777. [MegaManXSNESRecomp](https://github.com/mstan/MegaManXSNESRecomp) · [Guide](https://www.siljo-planet.net/thread/guide-mega-man-x.972)
+- **The House of the Dead 2** — Use matching hotd2-re builds. Launch hotd2.exe through GNH on both PCs. Choose Online Private. Host with Code, then Join with Code using the five digits shown in the game. Use the GNH room code only in GNH. [hotd2-re](https://github.com/GitFist/hotd2-re) · [Guide](https://www.siljo-planet.net/thread/guide-the-house-of-the-dead-2.974)
+
+## DOSBox
+
+IPX and NullModem try P2P first. After five seconds without a direct connection, the helper can use the relay. Two-player sessions retry P2P after three seconds of stable connectivity. Larger IPX rooms keep the fallback for the rest of the session. Both NullModem players must use the new helper because the serial tunnel now uses ordered records and acknowledgements.
+
+Read DOSBOX FLOW every ten seconds and at shutdown. TX/RX totals count game records, with retransmissions counted on send. Direct RTT measures the two helpers. Relay setup measures initial registration or connection time. NullModem also measures the selected channel round trip. None of these measures game engine processing.
+
+The included relay manager uses DOSBox.exe for IPX. Standalone operators must provide DOSBox.exe and IPXServer.conf via the room configuration or SILJO_DOSBOX_EXE and SILJO_DOSBOX_CONF. Existing remote servers are updated separately. Screen Mirror and Windows IPXWrapper are unchanged.
 
 ## Cruis'n USA
 

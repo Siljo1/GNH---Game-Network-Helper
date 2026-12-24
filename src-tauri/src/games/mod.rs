@@ -5,6 +5,8 @@
 //! switches are sourced only from the selected module. IPXWrapper titles remain
 //! intentionally grouped in ipxwrapper.rs.
 
+pub mod coop_lan;
+pub mod hotd2_lobby;
 pub mod borderlands;
 pub mod ipx_path;
 pub mod ipxwrapper;
@@ -34,6 +36,10 @@ pub enum GameId {
     Borderlands,
     Borderlands2,
     Borderlands3,
+    SilentHill,
+    Jazzpunk,
+    MegaManX,
+    HouseOfTheDead2,
     CruisnUsa,
     DiabloFirstPerson,
     Thug2Coop,

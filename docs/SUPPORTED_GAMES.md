@@ -1,6 +1,6 @@
 # Game and emulator profiles
 
-GNH **0.7.145** has 253 game and emulator profiles. The maintainer uses
+GNH **0.7.149** has 257 game and emulator profiles. The maintainer uses
 `tested` as a catalog label. Paired Windows logs confirm two-way game traffic
 through GNH for all four Borderlands profiles.
 See [Validation](VALIDATION.md) for details.
@@ -124,6 +124,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | Interstate '82 <!-- profile: interstate82 --><br>**tested** | directplay · 2300-2400<br>[Help](https://www.siljo-planet.net/thread/guide-interstate-82.741) |
 | Jane's Longbow 2 <!-- profile: longbow2 --><br>**tested** | mixed · 26210<br>[Longbow2x64](https://github.com/amalahama/Longbow2x64-Release) · [Help](https://www.siljo-planet.net/thread/guide-jane-s-longbow-2.906) |
 | Jazz Jackrabbit 2 <!-- profile: jazz_jackrabbit_2 --><br>**tested** | tcp · 10052<br>[Help](https://www.siljo-planet.net/thread/guide-jazz-jackrabbit-2.819) |
+| Jazzpunk: Director's Cut <!-- profile: jazzpunk --><br>**tested** | tcp · 27960<br>[Jazzpunk Co-op](https://github.com/KonnektorHUN1/jazzpunk-coop) · [Help](https://www.siljo-planet.net/thread/guide-jazzpunk-director-s-cut.971) |
 | Juiced <!-- profile: juiced --><br>**tested** | udp · 8666, 8667<br>[Help](https://www.siljo-planet.net/thread/guide-juiced.884) |
 | Kingpin: Life of Crime <!-- profile: kingpin --><br>**tested** | udp · 31510<br>[Help](https://www.siljo-planet.net/thread/guide-kingpin-life-of-crime.742) |
 | Knights and Merchants / KaM Remake <!-- profile: knights_and_merchants --><br>**tested** | tcp · 56789<br>[KaM Remake](https://www.kamremake.com/) · [Help](https://www.siljo-planet.net/thread/guide-knights-and-merchants-remake.743) |
@@ -138,6 +139,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | Medal of Honor: Allied Assault — Breakthrough / OpenMoHAA <!-- profile: medal_of_honor_breakthrough --><br>**tested** | udp · 12203<br>[OpenMoHAA](https://www.openmohaa.org/) · [Help](https://www.siljo-planet.net/thread/guide-medal-of-honor-breakthrough.748) |
 | Medal of Honor: Allied Assault — Spearhead / OpenMoHAA <!-- profile: medal_of_honor_spearhead --><br>**tested** | udp · 12203<br>[OpenMoHAA](https://www.openmohaa.org/) · [Help](https://www.siljo-planet.net/thread/guide-medal-of-honor-spearhead.749) |
 | Medal of Honor: Allied Assault / OpenMoHAA <!-- profile: mohaa --><br>**tested** | udp · 12203<br>[OpenMoHAA](https://www.openmohaa.org/) · [Help](https://www.siljo-planet.net/thread/guide-medal-of-honor-allied-assault.747) |
+| Mega Man X <!-- profile: mega_man_x --><br>**tested** | udp · 7777<br>[MegaManXSNESRecomp](https://github.com/mstan/MegaManXSNESRecomp) · [Help](https://www.siljo-planet.net/thread/guide-mega-man-x.972) |
 | Midnight Club II <!-- profile: midnight_club2 --><br>**tested** | udp · 9741<br>[Help](https://www.siljo-planet.net/thread/guide-midnight-club-ii.885) |
 | Midtown Madness <!-- profile: midtown_madness --><br>**tested** | directplay · 2300-2400<br>[Help](https://www.siljo-planet.net/thread/guide-midtown-madness.750) |
 | Midtown Madness <!-- profile: midtown_madness_ipx --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-midtown-madness-1.322) |
@@ -202,6 +204,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | SEGA Touring Car Championship <!-- profile: sega_touring_car --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-sega-touring-car-championship.570) |
 | Serious Sam Classic: The First Encounter <!-- profile: serious_sam_fe --><br>**tested** | mixed · 25600-25603<br>[Help](https://www.siljo-planet.net/thread/guide-serious-sam-classic-the-first-encounter.781) |
 | Serious Sam Classic: The Second Encounter <!-- profile: serious_sam_se --><br>**tested** | mixed · 25600-25616<br>[Help](https://www.siljo-planet.net/thread/guide-serious-sam-classic-the-second-encounter.780) |
+| Silent Hill <!-- profile: silent_hill --><br>**tested** | udp · 25567<br>[Silent Hill United](https://github.com/Depmify/Silent-Hill-United-Public) · [Help](https://www.siljo-planet.net/thread/guide-silent-hill.973) |
 | SimCity 4 <!-- profile: simcity_4 --><br>**tested** | tcp · 7240<br>[SC4MP](https://www.sc4mp.org/) · [Help](https://www.siljo-planet.net/thread/guide-simcity-4-deluxe-edition.782) |
 | SiN Gold <!-- profile: sin_gold --><br>**tested** | udp · 27015<br>[Help](https://www.siljo-planet.net/thread/guide-sin-gold.834) |
 | SiN Reloaded <!-- profile: sin_reloaded --><br>**tested** | udp · 28010<br>[Help](https://www.siljo-planet.net/thread/guide-sin-reloaded.835) |
@@ -235,6 +238,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | Test Drive 5 <!-- profile: test_drive5 --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-test-drive-5.311) |
 | The Elder Scrolls III: Morrowind <!-- profile: morrowind_tes3mp --><br>**tested** | udp · 25565<br>[TES3MP](https://github.com/TES3MP/TES3MP/releases) · [Help](https://www.siljo-planet.net/thread/guide-the-elder-scrolls-iii-morrowind.816) |
 | The Elder Scrolls V: Skyrim Special Edition <!-- profile: skyrim_together_reborn --><br>**tested** | udp · 10578<br>[Co-op mod](https://www.nexusmods.com/skyrimspecialedition/mods/69993) · [Help](https://www.siljo-planet.net/thread/guide-skyrim-special-edition.890) |
+| The House of the Dead 2 <!-- profile: house_of_the_dead_2 --><br>**tested** | udp · 27015<br>[hotd2-re](https://github.com/GitFist/hotd2-re) · [Help](https://www.siljo-planet.net/thread/guide-the-house-of-the-dead-2.974) |
 | The Long Dark <!-- profile: the_long_dark --><br>**tested** | udp · 37855<br>[Sky Co-op](https://github.com/RED1cat/SkyCoopInstaller) · [MelonLoader](https://github.com/LavaGang/MelonLoader) · [Help](https://www.siljo-planet.net/thread/guide-the-long-dark.935) |
 | The Settlers II: Return to the Roots <!-- profile: settlers2_rttr --><br>**tested** | tcp · 3665<br>[Help](https://www.siljo-planet.net/thread/guide-the-settlers-ii-return-to-the-roots.795) |
 | The Settlers III <!-- profile: settlers3 --><br>**tested** | directplay · 2300-2400<br>[Help](https://www.siljo-planet.net/thread/guide-the-settlers-iii.796) |

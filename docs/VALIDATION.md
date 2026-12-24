@@ -1,4 +1,24 @@
-# Validation — GNH 0.7.145
+# Validation — GNH 0.7.149
+
+## 0.7.149 — HOTD2RE packet delivery
+
+The maintainer tested the local Windows build on two PCs. HOTD2RE connected via private code over direct P2P. The host sent 5,590 H2NP packets and received 5,636. The client counters matched in reverse with zero reported drops. The largest host datagram was 3,982 bytes. This test does not cover relay fallback or the unsigned installer built from this source.
+
+Earlier Windows tests covered the Silent Hill GNH room, Jazzpunk TCP and Mega Man X gameplay. The Mega Man X test did not rule out additional LAN traffic. DOSBox internet recovery still needs a live test.
+
+## 0.7.148 — HOTD2RE private lobby
+
+Local two-player code matching and loopback H2NP transport. Socket simulations cover valid and rejected joins. Live Windows verification pending.
+
+## 0.7.147
+
+Check Silent Hill room translation and direct hotd2-re launch arguments. Confirm gameplay counters on both PCs during a live Windows test.
+
+## 0.7.146 test scope
+
+Four game profiles were configured from paired native captures. Host and Join launch plans and metadata were checked. Silent Hill and Mega Man X discovery fields were checked with captured messages. A loopback simulation carried a Silent Hill gameplay datagram both ways. Test actual gameplay on two Windows machines before claiming GNH compatibility. In particular, check UDP 25567 sharing and the dynamically advertised gameplay ports in Silent Hill. The initial bridge targets one guest.
+
+DOSBox proxy simulations exercised direct traffic, relay fallback and return to direct with two peers. The harness used local sockets and substitute relay and peer transports. A live WAN session with DOSBox.exe is still needed.
 
 ## Cruis'n USA
 

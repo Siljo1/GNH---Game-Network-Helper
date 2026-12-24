@@ -2,7 +2,7 @@
 
 ## Windows prerequisites
 
-Use Windows x64, Node.js 24 LTS/npm, Git, Rust **1.90.0** with the
+Use Windows x64, Node.js 24.x (24.15.0 or later) LTS/npm, Git, Rust **1.90.0** with the
 `x86_64-pc-windows-msvc` target, and Visual Studio 2022 Build Tools. Install
 **Desktop development with C++**, MSVC x86/x64 tools, a Windows SDK and CMake
 tools. WebView2 is needed to run the desktop UI. The installer can handle its

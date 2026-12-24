@@ -10,6 +10,9 @@ try {
 fn main(){let dir=PathBuf::from(env::var_os("GNH_DOSBOX_TEST_DIR").unwrap());let pid=std::process::id();fs::write(dir.join(format!("{pid}.args")),env::args().skip(1).collect::<Vec<_>>().join("\\n")).unwrap();
 let start=Instant::now();while !dir.join(format!("{pid}.release")).is_file(){if start.elapsed()>Duration::from_secs(10){std::process::exit(99);}std::thread::sleep(Duration::from_millis(5));}std::process::exit(17);}
 `);
+ const flowTests=path.join(temp,'dosbox-flow-tests'+suffix);
+ compile(path.join(root,'src-tauri/src/dosbox_flow.rs'),flowTests,true);
+ run(flowTests,[]);
  compile(source,recorder);const tests=path.join(temp,'launcher-tests'+suffix);compile(path.join(root,'src-tauri/src/dosbox_launcher.rs'),tests,true);
  run(tests,['--include-ignored'],{...process.env,GNH_DOSBOX_TEST_EXE:recorder,GNH_DOSBOX_TEST_DIR:temp});
  console.log('PASS: ordinary DOSBox IPX/NullModem, DD2 Daum boot, scoped INI migration and real child lifetimes.');

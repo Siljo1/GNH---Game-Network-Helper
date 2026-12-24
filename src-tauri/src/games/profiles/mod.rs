@@ -3,6 +3,10 @@ pub mod borderlands_pre_sequel;
 pub mod borderlands;
 pub mod borderlands_2;
 pub mod borderlands_3;
+pub mod silent_hill;
+pub mod jazzpunk;
+pub mod mega_man_x;
+pub mod house_of_the_dead_2;
 pub mod cruisinusa;
 pub mod diablo_first_person;
 pub mod thug2_coop;
@@ -194,6 +198,10 @@ pub fn resolve(profile: &str) -> Option<super::GameSpec> {
         borderlands::PROFILE => Some(borderlands::SPEC),
         borderlands_2::PROFILE => Some(borderlands_2::SPEC),
         borderlands_3::PROFILE => Some(borderlands_3::SPEC),
+        silent_hill::PROFILE => Some(silent_hill::SPEC),
+        jazzpunk::PROFILE => Some(jazzpunk::SPEC),
+        mega_man_x::PROFILE => Some(mega_man_x::SPEC),
+        house_of_the_dead_2::PROFILE => Some(house_of_the_dead_2::SPEC),
         cruisinusa::PROFILE => Some(cruisinusa::SPEC),
         diablo_first_person::PROFILE => Some(diablo_first_person::SPEC),
         thug2_coop::PROFILE => Some(thug2_coop::SPEC),

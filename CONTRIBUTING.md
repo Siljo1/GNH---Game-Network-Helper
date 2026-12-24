@@ -5,7 +5,7 @@ changes. For a vulnerability, follow [SECURITY.md](SECURITY.md) instead.
 
 ## Development
 
-Follow [BUILDING.md](docs/BUILDING.md). Use Node.js 24 and the checked-in lockfiles.
+Follow [BUILDING.md](docs/BUILDING.md). Use Node.js 24.x (24.15.0 or later) and the checked-in lockfiles.
 Run `npm ci`, `npm run check:ci`, the Relay Host frontend build and relevant native
 tests before proposing a change. The Windows workflow builds the real installer;
 Linux checks do not replace a Windows build or game test.

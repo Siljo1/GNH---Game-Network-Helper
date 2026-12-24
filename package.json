@@ -1,7 +1,7 @@
 {
   "name": "GNH-Pcem-Helper",
   "private": true,
-  "version": "0.7.145",
+  "version": "0.7.149",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -53,10 +53,10 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.11.4",
+    "@typescript/typescript6": "6.0.2",
+    "jsdom": "31.3.0",
     "typescript": "7.0.2",
-    "vite": "^8.4.2",
-    "jsdom": "26.1.0",
-    "@typescript/typescript6": "6.0.2"
+    "vite": "^8.4.2"
   },
   "allowScripts": {
     "esbuild@0.25.12": true
@@ -65,6 +65,6 @@
   "author": "Siljo",
   "homepage": "https://www.siljo-planet.net/forum/game-network-helper-gnh.6",
   "engines": {
-    "node": ">=22"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   }
 }

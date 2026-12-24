@@ -24,7 +24,6 @@ import logging
 from logging.handlers import RotatingFileHandler
 import os
 import signal
-import shutil
 import socket
 import subprocess
 import sys
@@ -39,9 +38,7 @@ IPXWRAPPER_CONTROL_HELLO = b"\x00GNH-IPXWRAPPER-DIRECT-HELLO-V1\x00"
 DEFAULT_RELAY_TTL = 24 * 60 * 60
 CLEANUP_INTERVAL = 60
 DEFAULT_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "relay_manager.log")
-DEFAULT_IPXBOX_EXE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ipxbox.exe")
-IPX_RELAY_BACKEND = os.environ.get("SILJO_IPX_RELAY_BACKEND", "auto").strip().lower() or "auto"
-IPXBOX_EXE = os.environ.get("SILJO_IPXBOX_EXE", DEFAULT_IPXBOX_EXE).strip() or DEFAULT_IPXBOX_EXE
+IPX_RELAY_BACKEND = "dosbox"
 DOSBOX_EXE = os.environ.get("SILJO_DOSBOX_EXE", "").strip()
 DOSBOX_CONF = os.environ.get("SILJO_DOSBOX_CONF", "").strip()
 
@@ -105,16 +102,6 @@ def _upnp_unmap(port: int, protocol: Optional[str]) -> None:
 
 
 def effective_ipx_backend() -> str:
-    """Resolve auto backend without making room creation fail during installation."""
-    if IPX_RELAY_BACKEND == "auto":
-        requested = os.path.expandvars(os.path.expanduser(IPXBOX_EXE))
-        if requested and os.path.isfile(requested):
-            return "ipxbox"
-        for name in ("ipxbox.exe", "ipxbox"):
-            found = shutil.which(name)
-            if found and os.path.isfile(found):
-                return "ipxbox"
-        return "dosbox"
     return IPX_RELAY_BACKEND
 
 
@@ -385,81 +372,6 @@ class TCPPairRelay(ManagedRelay):
         return s
 
 
-class IPXBoxRelay(ManagedRelay):
-    """Headless DOSBox-protocol IPX server backed by ipxbox."""
-
-    def __init__(self, port: int, ipxbox_exe: str, ttl_seconds: int = DEFAULT_RELAY_TTL) -> None:
-        # Keep the public relay type stable so existing PHP/API/database fields do
-        # not need a migration. The status payload exposes backend=ipxbox.
-        super().__init__("dosbox_ipx", port, ttl_seconds)
-        self.ipxbox_exe = ipxbox_exe
-        self.proc: Optional[subprocess.Popen[Any]] = None
-
-    def _resolve_executable(self) -> str:
-        requested = os.path.expandvars(os.path.expanduser(self.ipxbox_exe.strip()))
-        candidates = []
-        if requested:
-            candidates.append(requested)
-        for name in ("ipxbox.exe", "ipxbox"):
-            found = shutil.which(name)
-            if found:
-                candidates.append(found)
-        for candidate in candidates:
-            if os.path.isfile(candidate):
-                return os.path.abspath(candidate)
-        raise RuntimeError(
-            "ipxbox executable not found. Put ipxbox.exe beside relay_manager.py "
-            "or set SILJO_IPXBOX_EXE. Run install_ipxbox.ps1 to build/install it."
-        )
-
-    def start(self) -> None:
-        exe = self._resolve_executable()
-        args = [exe, f"--port={self.port}"]
-        flags = 0
-        startupinfo = None
-        if os.name == "nt":
-            flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-            startupinfo = subprocess.STARTUPINFO()
-            startupinfo.dwFlags |= getattr(subprocess, "STARTF_USESHOWWINDOW", 0)
-            startupinfo.wShowWindow = 0
-
-        self.proc = subprocess.Popen(
-            args,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            creationflags=flags,
-            startupinfo=startupinfo,
-        )
-        # Catch immediate failures (bad binary, port already bound, unsupported flags)
-        # before telling room_create.php that the relay exists.
-        time.sleep(0.20)
-        rc = self.proc.poll()
-        if rc is not None:
-            raise RuntimeError(f"ipxbox exited immediately with code {rc} on UDP port {self.port}")
-        logging.info("ipxbox DOSBox-protocol IPX server started on port %s pid=%s", self.port, self.proc.pid)
-
-    def stop(self) -> None:
-        if self.proc and self.proc.poll() is None:
-            try:
-                self.proc.terminate()
-                self.proc.wait(timeout=4)
-            except Exception:
-                try:
-                    self.proc.kill()
-                    self.proc.wait(timeout=2)
-                except Exception:
-                    pass
-        logging.info("ipxbox IPX server stopped on port %s", self.port)
-
-    def status(self) -> Dict[str, Any]:
-        s = super().status()
-        s["backend"] = "ipxbox"
-        s["pid"] = self.proc.pid if self.proc else None
-        s["running"] = self.proc is not None and self.proc.poll() is None
-        return s
-
-
 class DOSBoxIPXRelay(ManagedRelay):
     def __init__(self, port: int, dosbox_exe: str, dosbox_conf: str, ttl_seconds: int = DEFAULT_RELAY_TTL) -> None:
         super().__init__("dosbox_ipx", port, ttl_seconds)
@@ -547,17 +459,10 @@ class RelayRegistry:
             elif relay_type == "nullmodem":
                 relay = TCPPairRelay(port, ttl_seconds=ttl_seconds)
             elif relay_type == "dosbox_ipx":
-                backend = effective_ipx_backend()
                 # A packaged host always uses its own executable and config paths.
-                if backend == "dosbox":
-                    exe = DOSBOX_EXE if LOCAL_HOST_MODE else str(payload.get("dosbox_exe") or DOSBOX_EXE)
-                    conf = DOSBOX_CONF if LOCAL_HOST_MODE else str(payload.get("dosbox_conf") or DOSBOX_CONF)
-                    relay = DOSBoxIPXRelay(port, exe, conf, ttl_seconds=ttl_seconds)
-                elif backend == "ipxbox":
-                    exe = IPXBOX_EXE if LOCAL_HOST_MODE else str(payload.get("ipxbox_exe") or IPXBOX_EXE)
-                    relay = IPXBoxRelay(port, exe, ttl_seconds=ttl_seconds)
-                else:
-                    raise RuntimeError(f"Unsupported SILJO_IPX_RELAY_BACKEND={IPX_RELAY_BACKEND!r}")
+                exe = DOSBOX_EXE if LOCAL_HOST_MODE else str(payload.get("dosbox_exe") or DOSBOX_EXE)
+                conf = DOSBOX_CONF if LOCAL_HOST_MODE else str(payload.get("dosbox_conf") or DOSBOX_CONF)
+                relay = DOSBoxIPXRelay(port, exe, conf, ttl_seconds=ttl_seconds)
             else:
                 raise ValueError(f"Unknown relay type: {relay_type}")
 
@@ -615,7 +520,6 @@ class RelayRegistry:
                 "default_ttl_sec": self.default_ttl_seconds,
                 "ipx_relay_backend": backend,
                 "ipx_relay_backend_requested": IPX_RELAY_BACKEND,
-                "ipxbox_exe": IPXBOX_EXE if backend == "ipxbox" else None,
                 "upnp_enabled": UPNP_ENABLED,
                 "relays": {str(k): v.status() for k, v in self.relays.items()},
             }
@@ -763,14 +667,7 @@ def main() -> None:
         "token" if API_TOKEN else "none",
         IPX_RELAY_BACKEND,
     )
-    if IPX_RELAY_BACKEND == "ipxbox":
-        logging.info(
-            "ipxbox executable: %s (%s)",
-            IPXBOX_EXE,
-            "present" if os.path.isfile(IPXBOX_EXE) else "missing - IPX relay room creation will fail until installed",
-        )
-    elif IPX_RELAY_BACKEND == "dosbox":
-        logging.info("DOSBox IPX relay backend enabled")
+    logging.info("DOSBox IPX relay backend enabled")
     server = ThreadingHTTPServer((args.host, args.port), Handler)
 
     cleanup_stop = threading.Event()

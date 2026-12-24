@@ -1,6 +1,23 @@
 # Changelog
 
-Current source version **0.7.145**. See [Validation](docs/VALIDATION.md) for test coverage.
+Current source version **0.7.149**. See [Validation](docs/VALIDATION.md) for test coverage.
+
+## 0.7.149 — HOTD2RE packet delivery
+
+Fix large HOTD2RE welcome packets, track reassembly and allow retries after eight seconds of inactivity. Update jsdom to 31.3.0.
+
+## 0.7.148 — HOTD2RE private lobby
+
+Local two-player code matching and loopback H2NP transport. Socket simulations cover valid and rejected joins. Live Windows verification pending.
+
+## 0.7.147 — Direct co-op routing
+
+Separate Silent Hill forwarded rooms from LAN entries and launch hotd2-re in direct mode.
+
+## 0.7.146 — Four multiplayer profiles and DOSBox diagnostics
+
+- Add Silent Hill, Jazzpunk: Director's Cut, Mega Man X and The House of the Dead 2.
+- Report DOSBox traffic and direct path latency. Prefer DOSBox.exe for IPX relay rooms.
 
 ## 0.7.145 — Build dependencies
 

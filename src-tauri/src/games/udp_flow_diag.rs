@@ -40,6 +40,7 @@ impl UdpFlowDiagnostics {
             "borderlands_3" => ("borderlands_3", super::profiles::borderlands_3::PORTS),
             "subnautica_nitrox" => ("subnautica_nitrox", &[super::profiles::subnautica_nitrox::PORT]),
             "the_long_dark" => ("the_long_dark", &[super::profiles::the_long_dark::PORT]),
+            "house_of_the_dead_2" => ("house_of_the_dead_2", super::profiles::house_of_the_dead_2::PORTS),
             "stardew_valley" => ("stardew_valley", &[super::profiles::stardew_valley::PORT]),
             "longbow2" => ("longbow2", &[super::profiles::longbow2::PORT]),
             "penumbra_overture" => ("penumbra_overture", &[super::profiles::penumbra_overture::PORT]),

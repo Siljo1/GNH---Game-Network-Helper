@@ -441,6 +441,10 @@ const defaultConfig: AppConfig = {
     "borderlands": "D:\\Games\\Borderlands\\Binaries\\Borderlands.exe",
     "borderlands_2": "D:\\Games\\Borderlands 2\\Binaries\\Win32\\Borderlands2.exe",
     "borderlands_3": "D:\\Games\\Borderlands 3\\OakGame\\Binaries\\Win64\\Borderlands3.exe",
+    "silent_hill": "D:\\Games\\Silent-Hill-United\\Launcher.exe",
+    "jazzpunk": "D:\\Games\\Jazzpunk - Directors Cut\\jazzpunk.exe",
+    "mega_man_x": "D:\\Games\\MegaManXSNES\\MegaManXSNESRecomp.exe",
+    "house_of_the_dead_2": "D:\\Games\\hotd2re\\hotd2.exe",
     "cruisinusa": "D:\\Games\\Cruisn USA\\Cruisn_USA_HD.exe",
     "diablo_first_person": "D:\\Games\\Diablo First Person\\Diablo First Person 1.0.2.exe",
     "thug2_coop": "D:\\Games\\Tony Hawk's Underground 2\\THEMOD 1.3.exe",
@@ -817,12 +821,20 @@ const defaultConfig: AppConfig = {
     "borderlands:host": "",
     "borderlands_2:host": "",
     "borderlands_3:host": "",
+    "silent_hill:host": "",
+    "jazzpunk:host": "",
+    "mega_man_x:host": "",
+    "house_of_the_dead_2:host": "",
     "cruisinusa:host": "",
     "diablo_first_person:host": "",
     "borderlands_pre_sequel:join": "",
     "borderlands:join": "",
     "borderlands_2:join": "",
     "borderlands_3:join": "",
+    "silent_hill:join": "",
+    "jazzpunk:join": "",
+    "mega_man_x:join": "",
+    "house_of_the_dead_2:join": "",
     "cruisinusa:join": "",
     "diablo_first_person:join": "",
     "thug2_coop:host": "",
@@ -897,12 +909,20 @@ const defaultConfig: AppConfig = {
     "borderlands:host": true,
     "borderlands_2:host": true,
     "borderlands_3:host": true,
+    "silent_hill:host": true,
+    "jazzpunk:host": true,
+    "mega_man_x:host": true,
+    "house_of_the_dead_2:host": true,
     "cruisinusa:host": true,
     "diablo_first_person:host": true,
     "borderlands_pre_sequel:join": true,
     "borderlands:join": true,
     "borderlands_2:join": true,
     "borderlands_3:join": true,
+    "silent_hill:join": true,
+    "jazzpunk:join": true,
+    "mega_man_x:join": true,
+    "house_of_the_dead_2:join": true,
     "cruisinusa:join": true,
     "diablo_first_person:join": true,
     "thug2_coop:host": true,
@@ -948,6 +968,10 @@ const defaultConfig: AppConfig = {
     "borderlands": "7777,14001",
     "borderlands_2": "7777,14001",
     "borderlands_3": "7777,8675,14001",
+    "silent_hill": "25567",
+    "jazzpunk": "27960",
+    "mega_man_x": "7777",
+    "house_of_the_dead_2": "27015",
     "cruisinusa": "47630",
     "diablo_first_person": "6112",
     "thug2_coop": "5153,5154",
@@ -1048,6 +1072,10 @@ const defaultConfig: AppConfig = {
     "borderlands": "",
     "borderlands_2": "",
     "borderlands_3": "",
+    "silent_hill": "",
+    "jazzpunk": "",
+    "mega_man_x": "",
+    "house_of_the_dead_2": "",
     "cruisinusa": "",
     "diablo_first_person": "",
     "thug2_coop": "",
@@ -1286,6 +1314,10 @@ const defaultConfig: AppConfig = {
     "borderlands": "",
     "borderlands_2": "",
     "borderlands_3": "",
+    "silent_hill": "",
+    "jazzpunk": "",
+    "mega_man_x": "",
+    "house_of_the_dead_2": "",
     "cruisinusa": "",
     "diablo_first_person": "",
     "thug2_coop": "",
@@ -1542,12 +1574,20 @@ const defaultConfig: AppConfig = {
     "borderlands:host": false,
     "borderlands_2:host": false,
     "borderlands_3:host": false,
+    "silent_hill:host": false,
+    "jazzpunk:host": false,
+    "mega_man_x:host": false,
+    "house_of_the_dead_2:host": false,
     "cruisinusa:host": false,
     "diablo_first_person:host": false,
     "borderlands_pre_sequel:join": false,
     "borderlands:join": false,
     "borderlands_2:join": false,
     "borderlands_3:join": false,
+    "silent_hill:join": false,
+    "jazzpunk:join": false,
+    "mega_man_x:join": false,
+    "house_of_the_dead_2:join": false,
     "cruisinusa:join": false,
     "diablo_first_person:join": false,
     "thug2_coop:host": false,
@@ -1613,6 +1653,10 @@ const defaultConfig: AppConfig = {
     "borderlands": false,
     "borderlands_2": false,
     "borderlands_3": false,
+    "silent_hill": false,
+    "jazzpunk": false,
+    "mega_man_x": false,
+    "house_of_the_dead_2": false,
     "cruisinusa": false,
     "diablo_first_person": false,
     "thug2_coop": false,
@@ -1849,6 +1893,10 @@ const defaultConfig: AppConfig = {
     "borderlands": false,
     "borderlands_2": false,
     "borderlands_3": false,
+    "silent_hill": false,
+    "jazzpunk": false,
+    "mega_man_x": false,
+    "house_of_the_dead_2": false,
     "cruisinusa": false,
     "diablo_first_person": false,
     "thug2_coop": false,
@@ -2061,6 +2109,34 @@ const directProfiles: Record<string, DirectProfile> = {
     editablePorts: false, roleSpecificGameArguments: true,
     defaultHostGameArguments: "", defaultJoinGameArguments: "",
     note: "Use the same game build on both PCs and let GNH launch both games. HOST selects LAN and starts the campaign. JOIN enters the GNH room code, selects LAN and refreshes the LAN browser after the host is ready. Look for two-way UDP 7777 in the GNH log during play. UDP 8675 is also used during connection.",
+  },
+  silent_hill: {
+    ...udp("Silent Hill", "25567"),
+    localBasePort: 25567, connectAddress: "127.0.0.1:25567",
+    inGameHostOnly: true, dedicatedServerToggle: false, tunnelReady: true, editablePorts: false,
+    roleSpecificGameArguments: true, defaultHostGameArguments: "", defaultJoinGameArguments: "",
+    note: "Start Silent Hill United from the launcher. Host a LAN room. On JOIN select the GNH entry in the LAN list. Skip the native LAN copy. GNH reads the gameplay port from the room announcement. Test with two players on separate networks.",
+  },
+  jazzpunk: {
+    ...tcp("Jazzpunk: Director's Cut", "27960"),
+    localBasePort: 27960, connectAddress: "127.0.0.1:27960",
+    inGameHostOnly: true, dedicatedServerToggle: false, tunnelReady: true, editablePorts: false,
+    roleSpecificGameArguments: true, defaultHostGameArguments: "", defaultJoinGameArguments: "",
+    note: "Install the same co-op mod on both PCs. Host a multiplayer session, then join by IP using 127.0.0.1 and TCP port 27960.",
+  },
+  mega_man_x: {
+    ...udp("Mega Man X", "7777"),
+    localBasePort: 7777, connectAddress: "127.0.0.1:7777",
+    inGameHostOnly: true, dedicatedServerToggle: false, tunnelReady: true, editablePorts: false,
+    roleSpecificGameArguments: true, defaultHostGameArguments: "", defaultJoinGameArguments: "",
+    note: "Use matching co-op builds. Host on UDP 7777. Choose the forwarded LAN lobby. Keep GNH running when the level starts.",
+  },
+  house_of_the_dead_2: {
+    ...udp("The House of the Dead 2", "27015"),
+    localBasePort: 27015, connectAddress: "127.0.0.1:27015",
+    inGameHostOnly: true, dedicatedServerToggle: false, tunnelReady: true, editablePorts: false,
+    roleSpecificGameArguments: true, defaultHostGameArguments: "", defaultJoinGameArguments: "",
+    note: "Use matching hotd2-re builds. Launch hotd2.exe through GNH on both PCs. Choose Online Private. Host with Code, then Join with Code using the five digits shown in the game. Use the GNH room code only in GNH.",
   },
   cruisinusa: {
     ...tcp("Cruis'n USA", "47630"),
@@ -3818,6 +3894,10 @@ const gameDescriptions: Record<string, string> = {
   borderlands: "Choose a Vault Hunter and take on bandits, wildlife and bosses across Pandora while hunting for the Vault. This LAN profile targets the original game.",
   borderlands_2: "Join the Crimson Raiders against Handsome Jack. Explore Pandora, collect weapons and combine class abilities in a cooperative campaign.",
   borderlands_3: "Travel between planets aboard Sanctuary III, hunt for Vaults and take on the Calypso twins with your crew.",
+  silent_hill: "Explore Silent Hill together in Silent Hill United.",
+  jazzpunk: "Play the surreal spy comedy together using the co-op mod.",
+  mega_man_x: "Play Mega Man X co-op with the SNES recompilation.",
+  house_of_the_dead_2: "Team up in the arcade rail shooter using hotd2-re.",
   cruisinusa: "Race across the United States in the HD mod of the arcade racer. Host a race or join a friend by IP.",
   diablo_first_person: "Explore the original Diablo's towns and dungeons from a first-person perspective. This fan modification uses DevilutionX while retaining Diablo's combat, character progression and cooperative adventuring.",
   thug2_coop: "Skate through cities, complete challenges and follow the World Destruction Tour. The THUG2 Co-op mod adds cooperative story play, shared goals and synchronized progression to THEMOD.",
@@ -4133,7 +4213,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <div><p class="eyebrow">www.siljo-planet.net</p><h1>Game Network Helper</h1></div>
         </div>
         <p class="muted">
-          Game Network Helper multiplayer 0.7.145 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
+          Game Network Helper multiplayer 0.7.149 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
         </p>
       </div>
       <div class="hero-actions">
@@ -4259,7 +4339,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
             <p class="eyebrow">DOSBox multiplayer</p>
             <h2>DOSBox network launcher</h2>
           </div>
-          <span class="mode-tag good">IPX + NullModem relay</span>
+          <span class="mode-tag good">IPX + NullModem P2P / relay</span>
         </div>
 
         <div class="dosbox-profile-controls">
@@ -4385,7 +4465,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       <div class="card wide direct-game-card" id="directGameCard" hidden>
         <div class="row compact-row">
           <div>
-            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.145 · Direct IP / DirectPlay / Native</p>
+            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.149 · Direct IP / DirectPlay / Native</p>
             <h2 id="windowsGameTitle">Direct IP / DirectPlay / Native Windows games</h2>
           </div>
           <span class="mode-tag good" id="directRoleBadge">JOIN</span>
@@ -4433,7 +4513,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           </div>
           <div class="info-box">
             <strong>Current scope</strong>
-            <span>GNH 0.7.145 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
+            <span>GNH 0.7.149 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
           </div>
         </div>
 
@@ -4553,7 +4633,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <button id="checkUpdateBtn" class="secondary" type="button">Check now</button>
           <button id="installUpdateBtn" type="button" disabled>Download &amp; install</button>
         </div>
-        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.145 · Latest: not checked</p>
+        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.149 · Latest: not checked</p>
         <p class="hint small-note" id="updateNotes" hidden></p>
       </div>
 
@@ -4840,6 +4920,10 @@ const pcGamingWikiUrls: Record<string, string> = {
   borderlands: "https://www.pcgamingwiki.com/wiki/Borderlands",
   borderlands_2: "https://www.pcgamingwiki.com/wiki/Borderlands_2",
   borderlands_3: "https://www.pcgamingwiki.com/wiki/Borderlands_3",
+  silent_hill: "https://en.wikipedia.org/wiki/Silent_Hill_(video_game)",
+  jazzpunk: "https://www.pcgamingwiki.com/wiki/Jazzpunk",
+  mega_man_x: "https://en.wikipedia.org/wiki/Mega_Man_X",
+  house_of_the_dead_2: "https://en.wikipedia.org/wiki/The_House_of_the_Dead_2",
   cruisinusa: "https://en.wikipedia.org/wiki/Cruis%27n_USA",
   diablo_first_person: "https://www.pcgamingwiki.com/wiki/Diablo",
   thug2_coop: "https://www.pcgamingwiki.com/wiki/Tony_Hawk%27s_Underground_2",
@@ -5131,6 +5215,10 @@ const directEngineModLinks: Record<string, GameStoreLink> = {
   nolf: { label: "Modernizer", url: "https://haekb.itch.io/nolf-modernizer" },
   nolf2: { label: "Modernizer", url: "https://haekb.itch.io/nolf2-modernizer" },
   quake3: { label: "ioquake3", url: "https://ioquake3.org/" },
+  silent_hill: {"label": "Silent Hill United", "url": "https://github.com/Depmify/Silent-Hill-United-Public"},
+  jazzpunk: {"label": "Jazzpunk Co-op", "url": "https://github.com/KonnektorHUN1/jazzpunk-coop"},
+  mega_man_x: {"label": "MegaManXSNESRecomp", "url": "https://github.com/mstan/MegaManXSNESRecomp"},
+  house_of_the_dead_2: {"label": "hotd2-re", "url": "https://github.com/GitFist/hotd2-re"},
   cruisinusa: {"label": "Mod download", "url": "https://www.youtube.com/watch?v=b881Xk0a6Oc"},
   diablo_first_person: {"label":"Diablo First Person","url":"https://drelvak.pages.dev/diablo-first-person/"},
   thug2_coop: {"label":"THUG2 Co-op","url":"https://github.com/LeftGamer1/thug2-coop"},
@@ -5254,6 +5342,10 @@ const directStoreLinks: Record<string, GameStoreLink> = {
   borderlands: { label: "Steam", url: "https://store.steampowered.com/app/729040/Borderlands_Game_of_the_Year_Enhanced/" },
   borderlands_2: { label: "Steam", url: "https://store.steampowered.com/app/49520/Borderlands_2/" },
   borderlands_3: { label: "Steam", url: "https://store.steampowered.com/app/397540/Borderlands_3/" },
+  silent_hill: retailStoreLink,
+  jazzpunk: {"label":"GOG","url":"https://www.gog.com/en/game/jazzpunk"},
+  mega_man_x: retailStoreLink,
+  house_of_the_dead_2: retailStoreLink,
   cruisinusa: retailStoreLink,
   diablo_first_person: {"label":"GOG","url":"https://www.gog.com/en/game/diablo"},
   thug2_coop: retailStoreLink,
@@ -5721,7 +5813,7 @@ function refreshDosboxProfileUi() {
   el.gameInfoProtocol.textContent = localBoot ? "DOSBox local boot" : screenMirror ? "DOSBox Screen Mirror" : nullmodem ? "DOSBox NullModem" : "DOSBox IPX";
   el.gameInfoPorts.textContent = screenMirror
     ? `UDP ${profile.input_port} input + TCP ${profile.video_port} video`
-    : localBoot ? "GNH multiplayer not configured" : nullmodem ? "Per-room serial relay" : "Per-room IPX relay";
+    : localBoot ? "GNH multiplayer not configured" : nullmodem ? "P2P / serial relay (both PCs need 0.7.146+)" : "P2P / DOSBox IPX relay";
   if (!bridgeRunning) setStatus(localBoot ? "Local boot profile — multiplayer not configured" : `Ready — ${el.gameInfoProtocol.textContent}`, localBoot ? "warn" : "ok");
   const referenceUrl = dosboxPcGamingWikiUrl(profile);
   el.pcGamingWikiBtn.dataset.url = referenceUrl;
@@ -5758,6 +5850,10 @@ const gameThumbAliases: Record<string, string> = {
   borderlands: "Borderlands1",
   borderlands_2: "Borderlands2",
   borderlands_3: "Borderlands3",
+  silent_hill: "silenthill",
+  jazzpunk: "jazzpunk",
+  mega_man_x: "megamanx",
+  house_of_the_dead_2: "houseofthedead",
   cruisinusa: "CruisinUSA",
   diablo_first_person: "DiabloFP",
   thug2_coop: "Thu2",
@@ -7120,7 +7216,7 @@ function resetFirewallUi(message = "Not checked for this profile.") {
 
 function simpleDirectPlayerInstructions(profileId: string, profile: DirectProfile, dedicatedEnabled: boolean): string {
   if (profile.lanDiscovery) return profile.note;
-  if (["cruisinusa", "subnautica_nitrox", "the_long_dark", "stardew_valley", "longbow2", "prey_2017_coop", "penumbra_overture", "thief2_metal_age", "gothic_coop", "gothic2_coop"].includes(profileId)) return profile.note;
+  if (["silent_hill", "jazzpunk", "mega_man_x", "house_of_the_dead_2", "cruisinusa", "subnautica_nitrox", "the_long_dark", "stardew_valley", "longbow2", "prey_2017_coop", "penumbra_overture", "thief2_metal_age", "gothic_coop", "gothic2_coop"].includes(profileId)) return profile.note;
   if (["timeshift", "darkwood", "skyrim_together_reborn", "cultures2", "hidden_dangerous2"].includes(profileId)) return profile.note;
   if (profileId === "crysis") return "HOST: create a co-op campaign and share its co-op code. JOIN: enter the GNH room code, then Co-op game → Join a friend and enter the HOST co-op code. Keep GNH running on both PCs.";
   if (profileId === "terraria") {
@@ -7474,7 +7570,7 @@ function updateAppModeUi() {
   if (windowsGame) {
     el.windowsGameEyebrow.textContent = ipxwrapper
       ? "Windows legacy LAN · IPXWrapper"
-      : "GNH 0.7.145 · Direct IP / DirectPlay / Native";
+      : "GNH 0.7.149 · Direct IP / DirectPlay / Native";
     el.windowsGameTitle.textContent = ipxwrapper
       ? "Windows IPXWrapper games"
       : emulator ? "Emulator Multiplayer" : "Direct IP / DirectPlay / Native Windows games";
@@ -7673,7 +7769,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (errorMessage) {
     el.updateBadge.textContent = "Check failed";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = `Current: GNH 0.7.145 · Update check failed`;
+    el.updateStatusText.textContent = `Current: GNH 0.7.149 · Update check failed`;
     el.updateNotes.hidden = false;
     el.updateNotes.textContent = errorMessage;
     el.installUpdateBtn.disabled = true;
@@ -7683,7 +7779,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (!result) {
     el.updateBadge.textContent = "Not checked";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = "Current: GNH 0.7.145 · Latest: not checked";
+    el.updateStatusText.textContent = "Current: GNH 0.7.149 · Latest: not checked";
     el.updateNotes.hidden = true;
     el.updateNotes.textContent = "";
     el.installUpdateBtn.disabled = true;
@@ -8658,6 +8754,16 @@ async function launchDirectPrograms(role: "host" | "join") {
       });
       log(message);
     } else {
+      if (el.directProfile.value === "house_of_the_dead_2" && /(?:^|[\\/])hotd2\.exe$/i.test(gameExe)) {
+        const direct = gameArgs.filter((arg, i) => {
+          const option = /^--(host|join|code|peer|lobby|port)(?:=|$)/i;
+          if (option.test(arg)) return false;
+          const prev = gameArgs[i - 1];
+          return !prev || !option.test(prev) || prev.includes("=") || arg.startsWith("-");
+        });
+        gameArgs.splice(0, gameArgs.length, ...direct, "--lobby", "127.0.0.1:27020");
+        log("HOTD2 private lobby selected on 127.0.0.1:27020. Online Private > " + (role === "host" ? "Host with Code. Share the five digits shown in the game." : "Join with Code. Enter the five digits from the host game."));
+      }
       const cruisnHost = el.directProfile.value === "cruisinusa" ? role === "host" : undefined;
       await launchDirectExecutable(gameExe, "Game", gameArgs, Boolean(getDirectProfile().forceElevatedGameLaunch), cruisnHost);
       if (cruisnHost !== undefined) log(cruisnHost ? "Cruis'n USA Head to Head HOST selected. Wait for Player 2." : "Cruis'n USA Head to Head JOIN selected. Automatic connection to 127.0.0.1:47630.");

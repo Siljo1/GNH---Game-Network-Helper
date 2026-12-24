@@ -1,14 +1,14 @@
 # Game Network Helper (GNH)
 
-Trenutna izvorna različica: **0.7.145**.
-[Novosti](docs/RELEASE_0.7.145.md).
+Trenutna izvorna različica: **0.7.149**.
+[Novosti](docs/RELEASE_0.7.149.md).
 
 GNH poveže podprte igre prek kode sobe. Pripravi lokalni naslov igre, poskusi
 neposredno povezavo med igralci in ohrani relay kot rezervno pot.
 
 Podpira Direct IP UDP/TCP, IPXWrapper, DOSBox IPX, PCem ter Screen Mirror za šest
 iger. HOST in JOIN imata ločene nastavitve. Priložen je tudi izvorni projekt
-izbirnega Relay Hosta. Katalog vsebuje **253 profilov iger in emulatorjev**,
+izbirnega Relay Hosta. Katalog vsebuje **257 profilov iger in emulatorjev**,
 povezave do modov/pogonov ter neposredne vodiče. Na objavljenem seznamu imajo
 vsi vnosi po zahtevi vzdrževalca oznako **tested**; obseg potrditve je naveden v
 [preverjanjih](docs/VALIDATION.md). Igre, ROM-i in komercialne datoteke niso vključeni.

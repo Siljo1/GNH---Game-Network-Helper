@@ -106,6 +106,28 @@ fn packet_md5(bytes: &[u8]) -> [u8; 16] {
 }
 
 pub fn join_payload(key: u16, port: u16, payload: &[u8]) -> Cow<'_, [u8]> {
+    // Daikatana's info reply echoes the querying client's endpoint. The host
+    // sees a GNH peer alias, which may coincide with the virtual server on JOIN.
+    if key == 55013 && port == 27992 {
+        if let Some(fields) = payload.strip_prefix(b"\xff\xff\xff\xffinfo\n")
+            .and_then(|body| body.strip_suffix(b"\n"))
+        {
+            if fields.iter().filter(|&&b| b == b'/').count() == 5 {
+                if let Some(endpoint) = fields.rsplit(|&b| b == b'/').next() {
+                    if let Some(addr) = std::str::from_utf8(endpoint).ok()
+                        .and_then(|s| s.parse::<std::net::SocketAddrV4>().ok())
+                    {
+                        let [a,b,c,d] = addr.ip().octets();
+                        if [a,b,c] == [127,0,0] && (2..=254).contains(&d) && addr.port() == 27991 {
+                            let mut result = payload[..payload.len()-1-endpoint.len()].to_vec();
+                            result.extend_from_slice(format!("{}:{}\n",join_game_ip(key),addr.port()).as_bytes());
+                            return Cow::Owned(result);
+                        }
+                    }
+                }
+            }
+        }
+    }
     // Juiced's variable-length server advertisement ends in sockaddr_in.
     if key == 55011 && port == 8666 && (40..=1024).contains(&payload.len())
         && payload[0] == 0xdc {
@@ -304,5 +326,23 @@ mod peer_tests {
     fn repair_excludes_the_postponed_profiles_and_existing_routes() {
         for key in 55010..=55017 { assert!(repaired_route(key)); }
         for key in [55018,6995,26000,27632,7778,0] { assert!(!repaired_route(key)); }
+    }
+}
+
+#[test]
+fn daikatana_only_normalizes_the_echoed_client_in_info() {
+    let reply = b"\xff\xff\xff\xffinfo\nSiljo/e1m1a/1/3/COOP/127.0.0.2:27991\n";
+    assert_eq!(reply.len(),46);
+    let expected = b"\xff\xff\xff\xffinfo\nSiljo/e1m1a/1/3/COOP/127.0.0.1:27991\n";
+    assert_eq!(&*join_payload(55013,27992,reply),expected);
+    assert_eq!(&*join_payload(55012,27992,reply),reply);
+    assert_eq!(&*join_payload(55013,27991,reply),reply);
+    for other in [
+        &b"\xff\xff\xff\xffinfo\nSiljo/e1m1a/1/3/COOP/192.168.1.57:27991\n"[..],
+        b"\xff\xff\xff\xffinfo\nSiljo/e1m1a/1/3/COOP/127.0.0.2:27992\n",
+        b"\xff\xff\xff\xffinfo 32", b"\xff\xff\xff\xffchallenge 123",
+        b"\xff\xff\xff\xffclient_connect",b"\xff\xff\xff\xffinfo\n",b"\x80\x04\x00\x02"
+    ] {
+        assert!(matches!(join_payload(55013,27992,other),Cow::Borrowed(_)));
     }
 }

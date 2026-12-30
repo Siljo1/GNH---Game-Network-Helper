@@ -33,7 +33,7 @@ const functionNames = new Set([
   'migrateLegacyMenuJoinArguments', 'profileUsesDedicatedToggle',
   'configuredDirectPorts', 'saveDirectRoleFields', 'setDirectRoleValue', 'parseWindowsArguments', 'launchDirectPrograms',
   'usesDirectPlayForcedConnectHook', 'usesLegacyDirectPlayIdentityHook', 'usesLegacyDirectPlayUdpIdentityHook',
-  'startBridge', 'activeDirectSupport', 'updateDirectProfileUi', 'detectedLocalDedicatedServer', 'clearDetectedDedicatedHost',
+  'hostRoom', 'markDirectTransportReady', 'startBridge', 'activeDirectSupport', 'updateDirectProfileUi', 'detectedLocalDedicatedServer', 'clearDetectedDedicatedHost',
 ]);
 const functions = parsed.statements.filter(n => ts.isFunctionDeclaration(n) && functionNames.has(n.name?.text));
 assert.equal(functions.length, functionNames.size);
@@ -81,6 +81,67 @@ function fixture(id) {
   return { context, el, calls };
 }
 async function check() {
+  for (const id of ['red_alert3', 'cnc_generals_zero_hour_remastered']) {
+    for (const role of ['host', 'join']) {
+      const { context, el, calls } = fixture(id);
+      context.setDirectRoleValue(role);
+      el.launchDirectGame.checked = false;
+      await assert.rejects(context.startBridge(), /automatic/i);
+      assert.equal(calls.length, 0);
+      el.launchDirectGame.checked = true;
+      await context.startBridge();
+      assert.equal(calls[0].method, 'start_bridge');
+      assert.equal(calls[0].args.cfg.direct_role, role);
+      assert.equal(calls[0].args.cfg.direct_profile, id);
+      assert.equal(calls[0].args.cfg.direct_game_executables[id], el.directGameExe.value);
+      context.pendingDirectReady = new Set();
+      assert.equal(context.markDirectTransportReady('Direct IP UDP tunnel registered'), true);
+      await context.launchDirectPrograms(role);
+      assert.equal(calls.length, 2);
+      if (id === 'red_alert3') {
+        assert.equal(calls[1].method, 'launch_ra3_game');
+        assert.equal(calls[1].args.host, role === 'host');
+      } else {
+        assert.equal(calls[1].method, 'launch_zhr_game');
+        assert.ok(calls[1].args.path.endsWith('ZeroHourRemastered64.exe'));
+        assert.equal(calls[1].args.host,role==='host');
+        assert.equal(calls[0].args.cfg.direct_upnp_enabled[id],false);
+      }
+    }
+  }
+  // G-Force JOIN prepares the patched files during bridge setup, before auto-launch.
+  const gforce = fixture('gforce');
+  gforce.context.setDirectRoleValue('join');
+  await gforce.context.startBridge();
+  assert.deepEqual(gforce.calls.map(call => call.method), ['join_gforce', 'start_bridge']);
+  assert.equal(gforce.calls[0].args.path, gforce.el.directGameExe.value);
+
+  // The GNH code must not depend on OpenKeeper having opened the game ports.
+  for (const suffix of ['.bat', '-GNH.exe']) for (const confirm of [true, false]) {
+    const { context, el, calls } = fixture('openkeeper');
+    el.directGameExe.value = el.directGameExe.value.replace(/\.bat$/i, suffix);
+    el.launchDirectGame.checked = true;
+    Object.assign(context, {
+      joinRoomBusy: false, sessionTransitioning: false, pendingDirectLaunchRole: null,
+      pendingDirectReady: new Set(), generateRoomCode: () => 'ABCDEF',
+      resetBridgeForNewSession: async () => {}, resetDirectTransportReadiness: () => {},
+      showHostRoomDialog: async code => {
+        assert.equal(code, 'ABCDEF');
+        assert.equal(calls.length, 0);
+        return confirm;
+      }
+    });
+    await context.hostRoom();
+    assert.deepEqual(calls.map(call => call.method), confirm ? ['start_bridge'] : []);
+    if (!confirm) continue;
+    assert.equal(calls[0].args.cfg.room_code, 'ABCDEF');
+    assert.equal(context.pendingDirectLaunchRole, 'host');
+    assert.equal(context.markDirectTransportReady('Direct IP UDP tunnel registered'), false);
+    assert.equal(context.markDirectTransportReady('Direct TCP helper transport connected'), true);
+    await context.launchDirectPrograms('host');
+    assert.deepEqual(calls.map(call => call.method), ['start_bridge', 'openkeeper_host_ready', 'plain']);
+    assert.ok(calls[2].args[0].endsWith('OpenKeeper' + suffix));
+  }
   const x = fixture('sin_gold');
   const additions=[
    ['bmw_m3_challenge','mixed','34297,34298,34347',55010,'BMWM3'],
@@ -132,7 +193,7 @@ async function check() {
       assert.equal(f.context.directLocalBasePort(),helper,id);
       const saved=f.context.formToConfig();
       await f.context.launchDirectPrograms(role);
-      const launch=f.calls.at(-1), prepared=['alien_nations','gforce','crysis','delta_force_bhd_coop'].includes(id);
+      const launch=f.calls.at(-1), prepared=['alien_nations','crysis','delta_force_bhd_coop'].includes(id) || (id === 'gforce' && role === 'host');
       assert.equal(f.calls.length,prepared?2:1,id+' '+role);
       assert.equal(launch.method,route?'launch_ut2004_join_program':protocol==='directplay'?'launch_legacy_directplay_join_program':'plain',id);
       const launchedPath=launch.method==='plain'?launch.args[0]:launch.args.path;

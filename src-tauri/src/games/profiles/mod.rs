@@ -27,6 +27,12 @@ pub mod stunt_rally;
 pub mod prey_2017_coop;
 pub mod revolt_rvgl;
 pub mod wargus;
+pub mod cnc_generals_zero_hour_remastered;
+pub mod red_alert3;
+pub mod midnight_club_la;
+pub mod soldat;
+pub mod opensoldat;
+pub mod openkeeper;
 pub mod openclonk;
 pub mod timeshift;
 pub mod darkwood;
@@ -221,6 +227,12 @@ pub fn resolve(profile: &str) -> Option<super::GameSpec> {
         prey_2017_coop::PROFILE => Some(prey_2017_coop::SPEC),
         revolt_rvgl::PROFILE => Some(revolt_rvgl::SPEC),
         wargus::PROFILE => Some(wargus::SPEC),
+        cnc_generals_zero_hour_remastered::PROFILE => Some(cnc_generals_zero_hour_remastered::SPEC),
+        red_alert3::PROFILE => Some(red_alert3::SPEC),
+        midnight_club_la::PROFILE => Some(midnight_club_la::SPEC),
+        soldat::PROFILE => Some(soldat::SPEC),
+        opensoldat::PROFILE => Some(opensoldat::SPEC),
+        openkeeper::PROFILE => Some(openkeeper::SPEC),
         openclonk::PROFILE => Some(openclonk::SPEC),
         timeshift::PROFILE => Some(timeshift::SPEC),
         darkwood::PROFILE => Some(darkwood::SPEC),

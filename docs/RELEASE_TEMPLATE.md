@@ -1,14 +1,13 @@
-# Game Network Helper 0.7.149 (unsigned)
+# Game Network Helper 0.7.165 (unsigned)
 
 Windows x64 release with game-specific room-code networking and an optional Relay Host.
 
 ## Changes
 
-- Add Silent Hill, Jazzpunk: Director's Cut, Mega Man X and The House of the Dead 2 with forum guides.
-- Give Silent Hill a separate GNH entry in the LAN list.
-- Support HOTD2RE private codes and split large H2NP packets for transport. Update both PCs to 0.7.149.
-- Improve direct path recovery and traffic diagnostics for two-player DOSBox sessions. Update both peers for NullModem.
-- Update jsdom to 31.3.0 for development. Use Node.js 24.15 or newer in the 24.x line for builds.
+- Add profiles and guides for Zero Hour Remastered, Red Alert 3, Midnight Club Los Angeles, OpenKeeper, Soldat and OpenSoldat.
+- Download the optional ZHR engine and license through Patch. Reuse verified 0.7.164 files. Normal GNH builds omit the 30 MB engine.
+- Add C&C P2P gameplay counters, local OpenKeeper and G-Force setup and links to MM2Hook and SilentPatch.
+- Update the catalog to 263 TESTED labels. See the [release notes](https://github.com/Siljo1/GNH---Game-Network-Helper/blob/0.7.165/docs/RELEASE_0.7.165.md) for verification scope.
 
 ## Downloads and validation
 

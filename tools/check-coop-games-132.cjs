@@ -75,6 +75,6 @@ const cases=[
  const native=fs.readFileSync(path.join(__dirname,'../src-tauri/src/main.rs'),'utf8');
  assert.ok(native.includes('let thug2_ports = games::profiles::thug2_coop::transport_ports(resolved_game.id)'));
  assert.ok(native.includes('let tcp_ports = if let Some((tcp, _)) = thug2_ports'));
- assert.ok(native.includes('let udp_ports = if let Some((_, udp)) = thug2_ports'));
+ assert.match(native,/let udp_ports = if resolved_game\.id\s*==\s*games::GameId::OpenKeeper\s*\{\s*vec!\[7575\]\s*\} else if let Some\(\(_, udp\)\) = thug2_ports\s*\{\s*udp\.to_vec\(\)/);
  console.log('PASS: ten isolated multiplayer profiles including Cruisn USA; both launch roles retain exact/custom launchers and arguments; stale dedicated flags ignored; distinct THUG2 UDP/TCP planning; Overture default/custom paths; standalone Diablo First Person and Gothic 3 patch links and supplied metadata.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

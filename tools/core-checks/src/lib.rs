@@ -39,3 +39,8 @@ mod ipx_metrics;
 #[cfg(test)]
 #[path="../../../src-tauri/src/ipx_native.rs"]
 mod ipx_native;
+
+#[cfg(test)]
+#[allow(dead_code)]
+#[path="../../../src-tauri/src/zhr_options.rs"]
+mod zhr_options;

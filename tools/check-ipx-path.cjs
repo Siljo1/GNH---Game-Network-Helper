@@ -19,6 +19,7 @@ assert.ok(fn);
 const out = ts.transpileModule('const onEvent = '+fn.getText(ast)+';', { compilerOptions: { target: ts.ScriptTarget.ES2022 } });
 let mode = 'ipxwrapper';
 const el = Object.fromEntries('peerCount linkMode capPackets relayTx relayRx relayRtt injected dropped'.split(' ').map(key => [key, {}]));
+el.directConnectAddress = {dataset:{}};
 const context = {el, log(){}, setStatus(){}, updateButtons(){}, activeAppMode:()=>mode, bridgeRunning:true,
   screenMirrorState:null, sessionTransitioning:false, pendingDirectLaunchRole:null};
 const listener = vm.runInNewContext(out.outputText+'\nonEvent;', context);

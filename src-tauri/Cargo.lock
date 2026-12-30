@@ -4,11 +4,12 @@ version = 4
 
 [[package]]
 name = "GNH-Pcem-Helper"
-version = "0.7.149"
+version = "0.7.165"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
  "pcap",
+ "quick-xml",
  "serde",
  "serde_json",
  "sha2",

@@ -35,3 +35,11 @@ See [Npcap redistribution information](https://npcap.com/oem/redist).
 
 The six Screen Mirror projects and the PCem shim source were supplied as part of
 GNH. Their game data is excluded. See [source provenance](https://github.com/Siljo1/GNH---Game-Network-Helper/blob/main/docs/SOURCE_PROVENANCE.md).
+
+## Optional GNH LAN engine
+
+The ZHR Patch action downloads the separate modified LAN engine and its
+[license](tools/gnh-lan/LICENSE.md) from Siljo Planet. See [source revision,
+modifications and build steps](tools/gnh-lan/README.md). GNH's MIT license
+does not cover the engine. Distribute its corresponding source and notices
+alongside the engine. The helper package contains no ZHR game assets.

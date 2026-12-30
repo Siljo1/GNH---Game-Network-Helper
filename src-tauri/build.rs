@@ -107,6 +107,17 @@ fn main() {
     let target_env = env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| ".".into()));
     if target_os == "windows" {
+        println!("cargo:rerun-if-changed=openkeeper_launcher.rs");
+        println!("cargo:rerun-if-changed=openkeeper_classpath.txt");
+        let out = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("OpenKeeper-GNH.exe");
+        let status = Command::new(env::var_os("RUSTC").unwrap_or_else(|| "rustc".into()))
+            .arg(manifest_dir.join("openkeeper_launcher.rs"))
+            .args(["--crate-name", "openkeeper_gnh", "--edition=2021", "-C", "opt-level=s",
+                   "-C", "strip=symbols", "--target"])
+            .arg(env::var_os("TARGET").unwrap())
+            .arg("-o").arg(out)
+            .status().expect("Could not run rustc for OpenKeeper-GNH.exe");
+        assert!(status.success(), "Failed to compile OpenKeeper-GNH.exe");
         screen_mirror_assets::verify(&manifest_dir).unwrap_or_else(|error| panic!("{error}"));
     }
 

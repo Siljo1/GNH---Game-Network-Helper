@@ -52,12 +52,35 @@ function click(button, url) {
 }
 for (const [id, thread] of Object.entries({
   borderlands_pre_sequel: 'guide-borderlands-the-pre-sequel.954',
+  openkeeper: 'guide-dungeon-keeper-ii-openkeeper.978',
+  soldat: 'guide-soldat.980',
+  opensoldat: 'guide-opensoldat.979',
+  midnight_club_la: 'guide-midnight-club-los-angeles.977',
+  red_alert3: 'guide-command-conquer-red-alert-3.976',
+  cnc_generals_zero_hour_remastered: 'guide-command-conquer-generals-zero-hour-remastered.975',
   borderlands: 'guide-borderlands.955',
   borderlands_2: 'guide-borderlands-2.956',
   borderlands_3: 'guide-borderlands-3.957',
 })) {
   show(id);
   click(el.gameHelpBtn, 'https://www.siljo-planet.net/thread/' + thread);
+}
+for (const [id, thumb, store, mod, wiki] of [
+  ['cnc_generals_zero_hour_remastered','ZHRemastered','store.steampowered.com','commandcenter.uk','www.pcgamingwiki.com'],
+  ['red_alert3','ra3','store.steampowered.com','cncnz.com','www.pcgamingwiki.com'],
+  ['midnight_club_la','mcla','www.rockstargames.com','github.com','en.wikipedia.org'],
+  ['soldat','soldat','www.soldat.pl',null,'www.pcgamingwiki.com'],
+  ['opensoldat','opensoldat','github.com'],
+  ['openkeeper','dk2openkeeper','www.gog.com','github.com','www.pcgamingwiki.com'],
+]) {
+  show(id);
+  assert.equal(c.gameThumbUrl(id),'https://www.siljo-planet.net/ab/public/assets/game_thumbs/gnh/'+thumb+'.webp');
+  assert.equal(new URL(c.gameStoreLinkForDirect(id).url).hostname,store);
+  click(el.storeBtn,c.gameStoreLinkForDirect(id).url);
+  if (mod) assert.equal(new URL(c.assets.directEngineModLinks[id].url).hostname,mod);
+  click(el.engineModBtn,mod && c.assets.directEngineModLinks[id].url);
+  assert.equal(el.pcGamingWikiBtn.hidden,!wiki);
+  if (wiki) assert.equal(new URL(el.pcGamingWikiBtn.dataset.url).hostname,wiki);
 }
 const titles = {
   borderlands: 'Borderlands (Classic)', claw: 'Captain Claw', forsaken: 'Forsaken',
@@ -115,4 +138,4 @@ for (const [id, primary, secondary] of [
   assert.equal(el.ggc2PatchBtn.hidden, id !== 'guns_gore_cannoli_2');
 }
 window.close();
-console.log('PASS: 16 renamed profiles, legacy room titles, custom names, four guides, project/mod clicks and hidden actions.');
+console.log('PASS: 16 renamed profiles, legacy room titles, custom names, ten guides, project/mod clicks and hidden actions.');

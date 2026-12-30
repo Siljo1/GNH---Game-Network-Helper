@@ -4,6 +4,10 @@ mod games;
 mod ipx_native;
 mod ipx_metrics;
 mod longbow2_patch;
+mod local150;
+mod cnc_internet;
+#[cfg(any(windows, test))]
+mod zhr_options;
 mod dosbox_profiles;
 mod dosbox_flow;
 mod room_identity;
@@ -3609,7 +3613,7 @@ fn launch_dosbox_screen_mirror(
         let logging = settings.logging_enabled;
         let journal_path = helper_dir.join(format!("gnh-screenmirror-{role}-supervisor.log"));
         let mut journal = screen_mirror::Journal::open(&journal_path, logging)?;
-        journal.record(&format!("GNH 0.7.149 LAUNCH REQUEST: room={} profile={} role={role} host={advertised_host} input=UDP {input} video=TCP {} helper={}", session.code, profile.key, input.saturating_add(1), helper.display()));
+        journal.record(&format!("GNH 0.7.165 LAUNCH REQUEST: room={} profile={} role={role} host={advertised_host} input=UDP {input} video=TCP {} helper={}", session.code, profile.key, input.saturating_add(1), helper.display()));
         let mut command = Command::new(&helper);
         command.current_dir(&helper_dir).env("GNH_NETPLAY_LOGS", if logging { "1" } else { "0" });
         if role == "host" {
@@ -6969,7 +6973,7 @@ fn spawn_gnh_p2p_lane(
                 emit_bridge_simple(
                     &app,
                     "warning",
-                    format!("GNH 0.7.149 P2P {namespace_thread}: UDP socket failed ({error}); relay fallback remains active."),
+                    format!("GNH 0.7.165 P2P {namespace_thread}: UDP socket failed ({error}); relay fallback remains active."),
                 );
                 return;
             }
@@ -6978,7 +6982,7 @@ fn spawn_gnh_p2p_lane(
             emit_bridge_simple(
                 &app,
                 "warning",
-                format!("GNH 0.7.149 P2P {namespace_thread}: nonblocking setup failed ({error}); relay fallback remains active."),
+                format!("GNH 0.7.165 P2P {namespace_thread}: nonblocking setup failed ({error}); relay fallback remains active."),
             );
             return;
         }
@@ -6999,6 +7003,7 @@ fn spawn_gnh_p2p_lane(
         let mut last_stun_request = Instant::now() - Duration::from_secs(30);
         let mut last_candidate_signal = Instant::now() - Duration::from_secs(30);
         let mut peers = HashMap::<String, GnhP2pPeer>::new();
+        let mut cnc_path=cnc_internet::PathStats::new(&namespace_thread);
         let mut last_mesh_state = false;
         let mut fast_repair_announced = false;
         let mut reliable_initial_send_failures = 0_u64;
@@ -7008,7 +7013,7 @@ fn spawn_gnh_p2p_lane(
             &app,
             "status",
             format!(
-                "GNH 0.7.149 P2P {namespace_thread}: rendezvous active; direct UDP hole punching is starting and relay stays on standby."
+                "GNH 0.7.165 P2P {namespace_thread}: rendezvous active; direct UDP hole punching is starting and relay stays on standby."
             ),
         );
 
@@ -7217,19 +7222,19 @@ fn spawn_gnh_p2p_lane(
                         format!("DOSBOX P2P path ready [{namespace_thread}]. See DOSBOX FLOW for the selected transport.")
                     } else if mesh_ready {
                         format!(
-                            "GNH 0.7.149 DIRECT P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; relay is standby only."
+                            "GNH 0.7.165 DIRECT P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; relay is standby only."
                         )
                     } else if expected_remote > 0 && adaptive_direct_ip && active_count > 0 {
                         format!(
-                            "GNH 0.7.149 PARTIAL P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; known Direct IP channels stay DIRECT per peer and only unresolved/offline peer paths use relay fallback."
+                            "GNH 0.7.165 PARTIAL P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; known Direct IP channels stay DIRECT per peer and only unresolved/offline peer paths use relay fallback."
                         )
                     } else if expected_remote > 0 {
                         format!(
-                            "GNH 0.7.149 P2P [{namespace_thread}] direct mesh not ready ({active_count}/{expected_remote}); relay fallback is active while hole punching continues."
+                            "GNH 0.7.165 P2P [{namespace_thread}] direct mesh not ready ({active_count}/{expected_remote}); relay fallback is active while hole punching continues."
                         )
                     } else {
                         format!(
-                            "GNH 0.7.149 P2P [{namespace_thread}] waiting for another player; relay/rendezvous remains ready."
+                            "GNH 0.7.165 P2P [{namespace_thread}] waiting for another player; relay/rendezvous remains ready."
                         )
                     },
                 );
@@ -7337,7 +7342,7 @@ fn spawn_gnh_p2p_lane(
                                             &app,
                                             "status",
                                             format!(
-                                                "GNH 0.7.149 RELIABLE FRAME RETAINED [{namespace_thread}]: id={id} bytes={} fragments={}; initial UDP send was incomplete. The full frame remains queued for the existing retry/ACK path. Incomplete initial sends={reliable_initial_send_failures}.",
+                                                "GNH 0.7.165 RELIABLE FRAME RETAINED [{namespace_thread}]: id={id} bytes={} fragments={}; initial UDP send was incomplete. The full frame remains queued for the existing retry/ACK path. Incomplete initial sends={reliable_initial_send_failures}.",
                                                 outgoing.payload.len(),
                                                 (outgoing.payload.len() + GNH_P2P_FRAGMENT_PAYLOAD - 1) / GNH_P2P_FRAGMENT_PAYLOAD,
                                             ),
@@ -7346,6 +7351,9 @@ fn spawn_gnh_p2p_lane(
                                 }
                             }
                             // GNH_RELIABLE_INITIAL_SEND_END
+                            if sent {
+                                if let Some(stats)=cnc_path.as_mut() { stats.record(addr,&outgoing.payload,false); }
+                            }
                             if let Some(flow) = &ipx_lane {
                                 ipx_attempted = true;
                                 flow.direct(sent, expected_remote, &outgoing.payload);
@@ -7480,7 +7488,7 @@ fn spawn_gnh_p2p_lane(
                                                     &app,
                                                     "status",
                                                     format!(
-                                                        "GNH 0.7.149 Direct IP TCP ACK-gap fast repair active [{namespace_thread}]: direct RTT={} ms, smoothed RTT={} ms, adaptive retry timeout={} ms.",
+                                                        "GNH 0.7.165 Direct IP TCP ACK-gap fast repair active [{namespace_thread}]: direct RTT={} ms, smoothed RTT={} ms, adaptive retry timeout={} ms.",
                                                         peer.last_rtt_ms.unwrap_or(0),
                                                         peer.srtt_ms.unwrap_or(peer.last_rtt_ms.unwrap_or(0)),
                                                         adaptive_timeout.as_millis()
@@ -7505,6 +7513,7 @@ fn spawn_gnh_p2p_lane(
                                 peer.token,
                                 &mut peer.assemblies,
                             ) {
+                                if let Some(stats)=cnc_path.as_mut() { stats.record(source,&payload,true); }
                                 if local_role.as_deref() == Some("host") {
                                     if let Some(channel) = gnh_p2p_payload_channel(&payload) {
                                         if let Ok(mut snapshot) = routes_thread.lock() {
@@ -7551,6 +7560,7 @@ fn spawn_gnh_p2p_lane(
                 }
             }
 
+            if let Some(stats)=cnc_path.as_mut() { stats.report(&app,false); }
             for peer in peers.values_mut() {
                 peer.assemblies.retain(|_, assembly| assembly.created.elapsed() < Duration::from_secs(3));
                 peer.seen_reliable.retain(|_, seen| seen.elapsed() < GNH_P2P_RELIABLE_SEEN_TTL);
@@ -7560,6 +7570,7 @@ fn spawn_gnh_p2p_lane(
                 else { std::thread::sleep(Duration::from_millis(1)); }
             }
         }
+        if let Some(stats)=cnc_path.as_mut() { stats.report(&app,true); }
         active_thread.store(false, Ordering::SeqCst);
     });
 
@@ -13372,7 +13383,7 @@ fn spawn_swat3_udp_thread(
                                         &counters,
                                         "connected",
                                         format!(
-                                            "GNH 0.7.149 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X} [SWAT 3 LAN/P2P bridge]",
+                                            "GNH 0.7.165 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X} [SWAT 3 LAN/P2P bridge]",
                                             role.to_uppercase(),
                                             room_code.trim().to_uppercase(),
                                             udp_peers,
@@ -13431,7 +13442,7 @@ fn spawn_swat3_udp_thread(
         }
 
         let _ = direct_udp_send_with_p2p(&relay_socket, p2p_lane.as_ref(), &unregister);
-        emit_bridge(&app, &counters, "stopped", "GNH 0.7.149 SWAT 3 UDP bridge stopped.".to_string());
+        emit_bridge(&app, &counters, "stopped", "GNH 0.7.165 SWAT 3 UDP bridge stopped.".to_string());
     })
 }
 
@@ -14751,7 +14762,7 @@ fn spawn_step_on_it_udp_thread(
                                         &app,
                                         &counters,
                                         "connected",
-                                        format!("GNH 0.7.149 Step On It UDP/WebRTC tunnel registered. role={} room={} peers={} channel={channel_id:08X}", role.to_uppercase(), room_code.trim().to_uppercase(), udp_peers),
+                                        format!("GNH 0.7.165 Step On It UDP/WebRTC tunnel registered. role={} room={} peers={} channel={channel_id:08X}", role.to_uppercase(), room_code.trim().to_uppercase(), udp_peers),
                                     );
                                 }
                             } else if kind == "error" {
@@ -16874,7 +16885,7 @@ fn spawn_direct_game_udp_thread(
                         "Sacred Gold HOST tunnel ready. Sacred.exe keeps native UDP {SACRED_GOLD_DISCOVERY_PORT}; GNH mirror copies use the separate helper receiver on UDP {local_base_port}, and selected gameplay uses TCP {SACRED_GOLD_GAME_TCP_PORT}."
                     )
                 } else {
-                    if hotd { "HOTD2 PRIVATE LOBBY READY on 127.0.0.1:27020. Select Online Private and host with a code.".to_string() } else if silent { "Direct IP HOST tunnel ready. Create a LAN room in Silent Hill United.".to_string() } else { format!("Direct IP HOST tunnel ready. Start the local game server on {target_ip}, UDP port(s): {ports_text}.") }
+                    if profile_key=="soldat" { "Soldat HOST: start the server on UDP 23073. JOIN uses 127.0.0.1:40000.".to_string() } else if profile_key=="opensoldat" { "OpenSoldat HOST: start the game server on UDP 23073. JOIN uses 127.0.0.1:23073.".to_string() } else if hotd { "HOTD2 PRIVATE LOBBY READY on 127.0.0.1:27020. Select Online Private and host with a code.".to_string() } else if silent { "Direct IP HOST tunnel ready. Create a LAN room in Silent Hill United.".to_string() } else { format!("Direct IP HOST tunnel ready. Start the local game server on {target_ip}, UDP port(s): {ports_text}.") }
                 },
             );
         } else if directplay {
@@ -17083,6 +17094,8 @@ fn spawn_direct_game_udp_thread(
         let mut nfs_mw_relay_to_host_game_trace = 0usize;
         let mut nfs_mw_host_game_to_relay_trace = 0usize;
         let mut nfs_mw_relay_to_join_game_trace = 0usize;
+        let mut local_server_ip=target_ip;
+        let mut local_server_check=Instant::now()-Duration::from_secs(3);
         let mut game_flow_diag = games::udp_flow_diag::UdpFlowDiagnostics::for_profile(&profile_key, is_host);
         if captured_lobby {
             if let Some(diag) = game_flow_diag.as_mut() { diag.set_game_ports(&ports); }
@@ -22321,7 +22334,9 @@ fn spawn_direct_game_udp_thread(
                                     let mut myth3_source_ip_for_new_session: Option<Ipv4Addr> = None;
                                     let mut wheel_of_time_source_ip_for_new_session: Option<Ipv4Addr> = None;
                                     let mut nfs_rivals_source_ip_for_new_session: Option<Ipv4Addr> = None;
-                                    let bind_address = if bia_beacon && port == games::profiles::brothers_in_arms_earned_in_blood::DISCOVERY_PORT {
+                                    let bind_address = if profile_key=="openkeeper" && port==7575 {
+                                        std::net::SocketAddrV4::new(DIRECTPLAY_PROXY_IP,0)
+                                    } else if bia_beacon && port == games::profiles::brothers_in_arms_earned_in_blood::DISCOVERY_PORT {
                                         let Some(endpoint) = games::profiles::brothers_in_arms_earned_in_blood::host_query_endpoint(&bia_host_query_ips, channel) else {
                                             emit_bridge(&app, &counters, "error", "BiA HOST discovery peer address pool is full.".to_string());
                                             bump(&counters, |counter| counter.dropped += 1);
@@ -22957,7 +22972,18 @@ fn spawn_direct_game_udp_thread(
                                         continue;
                                     }
 
-                                    let destination_ip = if settlers4_udp && port == games::profiles::settlers4::ROUTE_PORT {
+                                    let destination_ip = if ((profile_key=="soldat" || profile_key=="opensoldat") && port==23073) || (profile_key=="midnight_club_la" && port==31000) {
+                                        if local_server_check.elapsed()>=Duration::from_secs(2) {
+                                            local_server_check=Instant::now();
+                                            let routed=direct_ipv4_route_local_addr(Ipv4Addr::new(192,0,2,1)).unwrap_or(target_ip);
+                                            let new_target=games::local_udp_target::game_server_target(port,routed);
+                                            if local_server_ip!=new_target || !traffic_confirmed_udp_ports.contains(&port) {
+                                                emit_bridge(&app,&counters,"status",format!("{profile_key} HOST local destination {new_target}:{port}. Waiting for the server reply."));
+                                            }
+                                            local_server_ip=new_target;
+                                        }
+                                        local_server_ip
+                                    } else if settlers4_udp && port == games::profiles::settlers4::ROUTE_PORT {
                                         games::profiles::settlers4::HOST_GAME_IP
                                     } else if far_cry_probe && port == FAR_CRY_DISCOVERY_PORT {
                                         FAR_CRY_DISCOVERY_MULTICAST_IP
@@ -23801,14 +23827,15 @@ fn spawn_direct_game_udp_thread(
                                 let destination = if captured_lobby {
                                     lobby_join_flows.destination(channel, port, Instant::now())
                                 } else if far_cry_probe && port == FAR_CRY_GAME_PORT {
-                                    // During discovery no 49001 local route exists yet. Deliver the
-                                    // HOST :49001 reply to the browser socket that originated the
-                                    // multicast :5678 query. Once gameplay begins, prefer its own
-                                    // 49001 source socket.
-                                    local_game_sources
-                                        .get(&FAR_CRY_GAME_PORT)
-                                        .copied()
-                                        .or_else(|| local_game_sources.get(&FAR_CRY_DISCOVERY_PORT).copied())
+                                    // CryNetwork returns both room listings and game data from UDP 49001.
+                                    // After a kick the old game socket can outlive a browser refresh.
+                                    let browser = local_game_sources.get(&FAR_CRY_DISCOVERY_PORT).copied();
+                                    let game = local_game_sources.get(&FAR_CRY_GAME_PORT).copied();
+                                    if payload.starts_with(&[0x7f, 0xff, 0xff, 0xff, b'S', b'i']) {
+                                        browser.or(game)
+                                    } else {
+                                        game.or(browser)
+                                    }
                                 } else if ggc2_probe && port == GGC2_DISCOVERY_PORT {
                                     Some(SocketAddr::V4(std::net::SocketAddrV4::new(
                                         Ipv4Addr::LOCALHOST,
@@ -24429,7 +24456,8 @@ fn spawn_direct_game_udp_thread(
                                                         );
                                                     }
                                                 }
-                                                if far_cry_probe && port == FAR_CRY_GAME_PORT {
+                                                if far_cry_probe && port == FAR_CRY_GAME_PORT && local_payload.starts_with(&[0x7f, 0xff, 0xff, 0xff, b'S', b'i']) {
+                                                    emit_bridge(&app, &counters, "status", format!("FAR CRY BROWSER REPLY DELIVERED: UDP 49001 -> {destination}"));
                                                     let now = SystemTime::now()
                                                         .duration_since(UNIX_EPOCH)
                                                         .unwrap_or_default()
@@ -24834,7 +24862,7 @@ fn spawn_direct_game_udp_thread(
                                         &counters,
                                         "connected",
                                         format!(
-                                            "GNH 0.7.149 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X}",
+                                            "GNH 0.7.165 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X}",
                                             role.to_uppercase(),
                                             room_code.trim().to_uppercase(),
                                             udp_peers,
@@ -25033,7 +25061,7 @@ fn spawn_direct_game_udp_thread(
             }
         }
         let _ = direct_udp_send_with_p2p(&relay_socket, p2p_lane.as_ref(), &unregister);
-        emit_bridge(&app, &counters, "stopped", "GNH 0.7.149 Direct IP UDP tunnel stopped.".to_string());
+        emit_bridge(&app, &counters, "stopped", "GNH 0.7.165 Direct IP UDP tunnel stopped.".to_string());
     })
 }
 
@@ -27342,6 +27370,21 @@ fn wait_for_udp_ports(ports: Vec<u16>, timeout_ms: u64) -> Result<String, String
 }
 
 
+// Passive only. Even a TCP readiness probe could use a player slot.
+#[tauri::command]
+fn openkeeper_host_ready() -> Result<bool, String> {
+    #[cfg(windows)]
+    {
+        let root=std::env::var_os("SystemRoot").ok_or("SystemRoot unavailable")?;
+        let output=Command::new(std::path::PathBuf::from(root).join("System32").join("netstat.exe"))
+            .arg("-ano").creation_flags(0x08000000).output().map_err(|e|e.to_string())?;
+        if !output.status.success() {return Err("OpenKeeper: could not read local sockets".into());}
+        return Ok(games::profiles::openkeeper::room_ready(&String::from_utf8_lossy(&output.stdout)));
+    }
+    #[cfg(not(windows))]
+    Ok(false)
+}
+
 #[tauri::command]
 fn wait_for_tcp_udp_ports(ports: Vec<u16>, timeout_ms: u64) -> Result<String, String> {
     let mut wanted = ports.into_iter().filter(|port| *port != 0).collect::<Vec<_>>();
@@ -28043,7 +28086,7 @@ fn spawn_swat3_tcp_thread(
                 let _ = command_tx.send(DirectTcpCommand::Close);
             }
             listener_handle.abort();
-            emit_bridge(&app, &counters, "stopped", "GNH 0.7.149 SWAT 3 TCP bridge stopped.".to_string());
+            emit_bridge(&app, &counters, "stopped", "GNH 0.7.165 SWAT 3 TCP bridge stopped.".to_string());
         });
     })
 }
@@ -28142,9 +28185,10 @@ fn spawn_direct_game_tcp_thread(
                 coordinator.set_logical_service_port(directplay_logical_service_port);
                 // Native MW4 capture has the same 0x1040 session flags as the
                 // relay and keeps EnumSessions on 2300. Disable the old join-gate
-                // and callback-port-promotion experiments; confirmed routing is handled by the profile policy.
+                // experiment. Only MW4 HOST keeps the latest admission port across browser refreshes.
                 coordinator.set_mw4_session_join_gate_normalization(false);
-                coordinator.set_mw4_callback_port_promotion(false);
+                // MW4 dynamic admission test
+                coordinator.set_mw4_callback_port_promotion(is_host && game_name.eq_ignore_ascii_case("MechWarrior 4: Mercenaries"));
             }
             let directplay_join_lan_ip = if directplay && !is_host {
                 direct_ipv4_route_local_addr(Ipv4Addr::new(1, 1, 1, 1))
@@ -28299,7 +28343,6 @@ fn spawn_direct_game_tcp_thread(
 
                 let accepted_tx = accepted_tx.clone();
                 let stop_for_listener = stop.clone();
-                let game_name_for_listener = game_name.clone();
                 listener_handles.push(tokio::spawn(async move {
                     loop {
                         if stop_for_listener.load(Ordering::SeqCst) {
@@ -28308,13 +28351,7 @@ fn spawn_direct_game_tcp_thread(
                         match tokio::time::timeout(Duration::from_millis(250), listener.accept()).await {
                             Ok(Ok((stream, _))) => {
                                 let target_port = if is_host {
-                                    if game_name_for_listener.eq_ignore_ascii_case("MechWarrior 4: Mercenaries")
-                                        && coordinator.callback_target_ports().contains(&2301)
-                                    {
-                                        Some(2301)
-                                    } else {
-                                        coordinator.callback_target_port()
-                                    }
+                                    coordinator.callback_target_port()
                                 } else {
                                     coordinator.remote_host_port()
                                 };
@@ -28700,7 +28737,8 @@ fn spawn_direct_game_tcp_thread(
                                             // so Redirector and Listener can now share one distinct remote
                                             // identity. Source-isolate every relayed NFSU TCP channel as
                                             // 127.0.0.2 while the local HOST client remains 127.0.0.1.
-                                            let source_isolated = (game_name.trim().eq_ignore_ascii_case("Diablo II") && matches!(port, 4000 | 6112))
+                                            let source_isolated = (game_name.trim()=="Dungeon Keeper 2 – OpenKeeper" && (7575..=7578).contains(&port))
+                                                || (game_name.trim().eq_ignore_ascii_case("Diablo II") && matches!(port, 4000 | 6112))
                                                 || (game_name.trim().eq_ignore_ascii_case("Need for Speed: Underground") && matches!(port, 10800 | 10900 | 10901 | 10980))
                                                 || (game_name.trim().eq_ignore_ascii_case("The Settlers II: Return to the Roots") && port == 3665);
                                             let rivals_source_ip = peer_identity_map
@@ -28719,7 +28757,15 @@ fn spawn_direct_game_tcp_thread(
                                                 } else if source_isolated {
                                                     connect_tcp_from(DIRECTPLAY_PROXY_IP, target).await
                                                 } else {
-                                                    TcpStream::connect(target).await
+                                                    if game_name.eq_ignore_ascii_case("Cruis'n USA") && port == 47630 {
+                                                        let mut result = TcpStream::connect(target).await;
+                                                        for ms in [250, 500, 1000, 1500] {
+                                                            if result.is_ok() { break; }
+                                                            tokio::time::sleep(Duration::from_millis(ms)).await;
+                                                            result = TcpStream::connect(target).await;
+                                                        }
+                                                        result
+                                                    } else { TcpStream::connect(target).await }
                                                 }
                                             };
                                             match tokio::time::timeout(Duration::from_secs(6), connect_future).await {
@@ -30178,7 +30224,7 @@ fn spawn_direct_game_tcp_thread(
             for handle in listener_handles {
                 handle.abort();
             }
-            emit_bridge(&app, &counters, "stopped", "GNH 0.7.149 Direct IP TCP tunnel stopped.".to_string());
+            emit_bridge(&app, &counters, "stopped", "GNH 0.7.165 Direct IP TCP tunnel stopped.".to_string());
         });
     })
 }
@@ -30973,6 +31019,61 @@ fn prepare_ggc2_lanmodule_route_patch(
 }
 
 #[tauri::command]
+async fn patch_zhr(app:AppHandle,state:State<'_,BridgeState>,path:String)->Result<String,String> {
+    {
+        let guard=state.inner.lock().map_err(|_|"Bridge lock poisoned.")?;
+        if guard.is_some() {return Err("Stop the bridge before applying the ZHR patch.".into())}
+    }
+    #[cfg(windows)]
+    {
+        tokio::task::spawn_blocking(move || {
+            let p=zhr_options::install(&path,|text| {let _=app.emit("zhr-patch-progress",text);})?;
+            Ok::<String,String>(format!("GNH LAN verified at {}. Original EXE unchanged.",p.display()))
+        }).await.map_err(|e|format!("ZHR download worker failed: {e}"))?
+    }
+    #[cfg(not(windows))] {let _=(app,path);Err("ZHR requires Windows.".into())}
+}
+
+#[tauri::command]
+fn launch_zhr_game(path:String,host:bool,args:Vec<String>)->Result<String,String> {
+    #[cfg(windows)] {zhr_options::launch(&path,host,args)}
+    #[cfg(not(windows))] {let _=(path,host,args);Err("ZHR requires Windows.".into())}
+}
+
+#[tauri::command]
+fn patch_openkeeper(state: State<'_, BridgeState>, path: String) -> Result<String, String> {
+    let guard = state.inner.lock().map_err(|_| "Bridge lock poisoned.")?;
+    if guard.is_some() { return Err("Stop the bridge first.".into()); }
+    #[cfg(windows)]
+    {
+        let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/OpenKeeper-GNH.exe"));
+        games::profiles::openkeeper::select_launcher(std::path::Path::new(path.trim()), bytes)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = path;
+        Err("OpenKeeper EXE is available on Windows only.".into())
+    }
+}
+
+#[tauri::command]
+fn patch_gforce(state: State<'_, BridgeState>, path:String)->Result<String,String>{
+    let guard=state.inner.lock().map_err(|_|"Bridge lock poisoned.")?;
+    if guard.is_some(){return Err("Stop the bridge first.".into());}
+    games::profiles::longbow2::ensure_closed(std::path::Path::new(path.trim()))
+        .map_err(|_|"Close G-Force before patching.")?;
+    local150::gforce(path,true)
+}
+#[tauri::command]
+fn join_gforce(path:String)->Result<String,String>{local150::gforce(path,false)}
+#[tauri::command]
+fn gta_xml_port(path:String,config:String)->Result<u16,String>{local150::gta(path,config)}
+#[tauri::command]
+async fn preload_farcry(path:String)->Result<String,String>{
+    tauri::async_runtime::spawn_blocking(move||local150::preload(path)).await.map_err(|e|e.to_string())?
+}
+
+#[tauri::command]
 async fn patch_longbow2(state: State<'_, BridgeState>, path: String) -> Result<String, String> {
     if state.inner.lock().map_err(|_| "Bridge lock poisoned.")?.is_some() { return Err("Stop the GNH session and close Longbow 2 before patching.".into()); }
     tauri::async_runtime::spawn_blocking(move || {
@@ -31083,6 +31184,7 @@ fn start_direct_game_bridge(
     let is_nolf2 = game_policy.nolf2;
     let is_battlezone_anet = game_policy.battlezone_anet;
     let is_interstate_anet = game_policy.interstate_anet;
+    let is_cnc_internet = matches!(resolved_game.id, games::GameId::CncGeneralsZeroHourRemastered | games::GameId::RedAlert3);
     let is_swat3 = game_policy.swat3;
     let is_turok2 = game_policy.turok2;
     let is_road_rash = games::is_road_rash(resolved_game.id);
@@ -31167,7 +31269,9 @@ fn start_direct_game_bridge(
     // range through the generic direct-port parser (including stale config
     // saved by older helper builds), because the generic tunnel intentionally
     // caps declared port sets at 128 entries.
-    let ports = if direct_protocol == "native_room" {
+    let ports = if resolved_game.id == games::GameId::OpenKeeper {
+        vec![7575,7576,7577,7578]
+    } else if direct_protocol == "native_room" {
         Vec::new()
     } else if is_step_on_it {
         vec![STEP_ON_IT_SIGNAL_PROXY_PORT, STEP_ON_IT_WEBRTC_PROXY_PORT]
@@ -31237,7 +31341,9 @@ fn start_direct_game_bridge(
     // NFS Underground uses a different fixed set for UDP than for TCP. The
     // JOIN side must expose the original UDP numbers because the game cannot
     // be configured to use the generic local-base-port mapping.
-    let udp_ports = if let Some((_, udp)) = thug2_ports {
+    let udp_ports = if resolved_game.id==games::GameId::OpenKeeper {
+        vec![7575]
+    } else if let Some((_, udp)) = thug2_ports {
         udp.to_vec()
     } else if let Some(route) = batch_lan_route {
         route.udp.to_vec()
@@ -31295,7 +31401,9 @@ fn start_direct_game_bridge(
 
     // These profiles advertise a loopback endpoint independently of the
     // saved bind and target settings used by the other profiles.
-    let fixed_loopback = games::borderlands::enabled(resolved_game.id) || batch_lan_route.is_some() || matches!(resolved_game.id, games::GameId::ZeroAd | games::GameId::VampireRedemption | games::GameId::AlienNations | games::GameId::Gforce | games::GameId::AmnesiaDarkDescent | games::GameId::Crysis)
+    let fixed_loopback = is_cnc_internet
+        || matches!(resolved_game.id, games::GameId::Soldat | games::GameId::OpenSoldat | games::GameId::MidnightClubLa | games::GameId::OpenKeeper)
+        || games::borderlands::enabled(resolved_game.id) || batch_lan_route.is_some() || matches!(resolved_game.id, games::GameId::ZeroAd | games::GameId::VampireRedemption | games::GameId::AlienNations | games::GameId::Gforce | games::GameId::AmnesiaDarkDescent | games::GameId::Crysis)
         || games::is_native_emulator(resolved_game.id)
         || matches!(resolved_game.id, games::GameId::SilentHill | games::GameId::Jazzpunk | games::GameId::MegaManX | games::GameId::HouseOfTheDead2 | games::GameId::CruisnUsa | games::GameId::DiabloFirstPerson | games::GameId::Thug2Coop | games::GameId::PenumbraBlackPlague | games::GameId::PenumbraRequiem | games::GameId::Gothic3Together)
         || matches!(resolved_game.id, games::GameId::SubnauticaNitrox | games::GameId::TheLongDarkSkyCoop | games::GameId::StardewValley | games::GameId::Terraria | games::GameId::Prey2017Coop | games::GameId::PenumbraOverture | games::GameId::Thief2MetalAge | games::GameId::GothicCoop | games::GameId::Gothic2Coop)
@@ -31448,6 +31556,20 @@ fn start_direct_game_bridge(
         }
     }
 
+    let cnc_link = if is_cnc_internet {
+        let mut link=cnc_internet::open(resolved_game.id == games::GameId::RedAlert3)?;
+        #[cfg(windows)]
+        if resolved_game.id==games::GameId::CncGeneralsZeroHourRemastered {
+            let selected=cfg.direct_game_executables.get(&cfg.direct_profile).ok_or("Select the ZHR executable.")?;
+            let engine=zhr_options::resolve(selected)?;
+            if !games::local_udp_target::cnc_endpoints(false,&engine).is_empty() {
+                return Err("Close the previous GNH LAN game before starting a new room.".into())
+            }
+            link.init_zh_peer(role=="host")?;
+            cfg.direct_game_executables.insert(cfg.direct_profile.clone(),engine.to_string_lossy().into_owned());
+        }
+        Some(link)
+    } else { None };
     let profile_id = cfg.direct_profile.trim();
     let upnp_forced_off = profile_requires_upnp_off(profile_id);
     let upnp_requested = cfg
@@ -31455,7 +31577,7 @@ fn start_direct_game_bridge(
         .get(profile_id)
         .copied()
         .unwrap_or(false);
-    let upnp_enabled = upnp_requested && !upnp_forced_off;
+    let upnp_enabled = upnp_requested && !upnp_forced_off && resolved_game.id!=games::GameId::CncGeneralsZeroHourRemastered;
     let upnp_requests = if upnp_enabled {
         build_upnp_port_requests(&direct_protocol, &tcp_ports, &udp_ports, is_battlezone_anet)
     } else {
@@ -31650,7 +31772,9 @@ fn start_direct_game_bridge(
     }
 
     if direct_protocol == "udp" || direct_protocol == "mixed" || direct_protocol == "directplay" {
-        if is_step_on_it {
+        if let Some(link) = cnc_link {
+            handles.push(cnc_internet::start(link, app.clone(), counters.clone(), stop.clone(), cfg.clone(), udp_p2p_lane.clone()));
+        } else if is_step_on_it {
             let dynamic_port = step_on_it_dynamic_signal_port
                 .as_ref()
                 .expect("Step On It dynamic signaling state")
@@ -31814,7 +31938,9 @@ fn start_direct_game_bridge(
     }
     let ports_text = format_ports_compact(&ports);
     let mapping_text = if direct_protocol == "udp" {
-        if is_road_rash {
+        if is_cnc_internet {
+            format!("GNH CnC Internet UDP {ports_text} P2P + relay fallback")
+        } else if is_road_rash {
             format!(
                 "road_rash_udp={} discovery_proxy=127.0.0.1:{} handshake_proxy=127.0.0.1:{} dynamic_proxy=127.0.0.1:{}",
                 format_ports_compact(&udp_ports),
@@ -31934,7 +32060,7 @@ fn start_direct_game_bridge(
         "started",
         if direct_protocol == "native_room" {
             format!(
-                "GNH 0.7.149 native multiplayer rendezvous room starting. role={} game={} room={} {}. GNH does not relay this game's native packets.",
+                "GNH 0.7.165 native multiplayer rendezvous room starting. role={} game={} room={} {}. GNH does not relay this game's native packets.",
                 role.to_uppercase(),
                 cfg.game_name,
                 cfg.room_code.trim().to_uppercase(),
@@ -31942,7 +32068,7 @@ fn start_direct_game_bridge(
             )
         } else {
             format!(
-                "GNH 0.7.149 Direct IP {} tunnel starting. role={} game={} room={} {}",
+                "GNH 0.7.165 Direct IP {} tunnel starting. role={} game={} room={} {}",
                 direct_protocol.to_uppercase(),
                 role.to_uppercase(),
                 cfg.game_name,
@@ -31962,6 +32088,15 @@ fn start_direct_game_bridge(
     if guard.is_some() {
         remove_upnp_mappings(&upnp_mappings);
         return Err("Bridge started concurrently; temporary UPnP mappings were removed.".to_string());
+    }
+    #[cfg(windows)]
+    if role=="host" && matches!(resolved_game.id,games::GameId::OpenKeeper | games::GameId::Soldat | games::GameId::OpenSoldat | games::GameId::MidnightClubLa) {
+        let soldat=resolved_game.id==games::GameId::Soldat;
+        let server_port=match resolved_game.id {games::GameId::OpenKeeper=>7575,games::GameId::MidnightClubLa=>31000,_=>23073};
+        let (worker_app,worker_stop)=(app.clone(),stop.clone());
+        handles.push(std::thread::spawn(move || {
+            games::local_udp_target::watch_server(server_port,soldat,worker_stop,|line|emit_bridge_simple(&worker_app,"status",line));
+        }));
     }
     games::profiles::settlers4::set_active_game_ip(if is_settlers4 {
         direct_peer_identity.map(|channel| games::profiles::settlers4::game_bind_ip(role == "host", channel))
@@ -34255,7 +34390,7 @@ unsafe fn sacred_gold_process_snapshot() -> HashMap<u32, (u32, String)> {
 
 #[cfg(all(windows, target_pointer_width = "32"))]
 compile_error!(
-    "GNH 0.7.149 requires a 64-bit Windows build. NFS Rivals uses native x64 NFS14.exe; build GNH for x86_64-pc-windows-msvc."
+    "GNH 0.7.165 requires a 64-bit Windows build. NFS Rivals uses native x64 NFS14.exe; build GNH for x86_64-pc-windows-msvc."
 );
 
 #[cfg(windows)]
@@ -45424,6 +45559,7 @@ fn spawn_directplay_identity_hook_watcher(
     virtual_udp_identity: bool,
     redirect_udp: bool,
     native_udp_port: u16,
+    mw4: bool,
 ) {
     std::thread::spawn(move || unsafe {
         let access = PROCESS_QUERY_INFORMATION_FLAG
@@ -45455,15 +45591,31 @@ fn spawn_directplay_identity_hook_watcher(
 
         let started = Instant::now();
         let mut installed = false;
-        while started.elapsed() < Duration::from_secs(90) {
+        let wait_secs = if mw4 { 600_u64 } else { 90_u64 };
+        if mw4 {
+            emit_bridge_simple(&app, "hook-status", "MW4 DirectPlay wait started (600s).".to_string());
+        }
+        let mut next_check = Duration::from_secs(0);
+        while started.elapsed() < Duration::from_secs(wait_secs) {
+            if mw4 && started.elapsed() >= next_check {
+                let mut code = 0_u32;
+                if GetExitCodeProcess(process, &mut code) != 0 && code != 259 {
+                    break;
+                }
+                next_check = started.elapsed() + Duration::from_secs(1);
+            }
+            let poll_ms = if mw4 && started.elapsed().as_secs() >= 90 { 100 } else { 20 };
             let modules = match nfs_mw_list_wow64_modules(process) {
                 Ok(value) => value,
                 Err(_) => {
-                    std::thread::sleep(Duration::from_millis(20));
+                    std::thread::sleep(Duration::from_millis(poll_ms));
                     continue;
                 }
             };
             if let Some(module_base) = modules.get("dpwsockx.dll").copied() {
+                if mw4 {
+                    emit_bridge_simple(&app, "hook-status", format!("MW4 dpwsockx.dll detected after {} ms.", started.elapsed().as_millis()));
+                }
                 match install_directplay_identity_hooks_for_module(
                     process,
                     module_base,
@@ -45521,14 +45673,14 @@ fn spawn_directplay_identity_hook_watcher(
                 }
                 break;
             }
-            std::thread::sleep(Duration::from_millis(20));
+            std::thread::sleep(Duration::from_millis(poll_ms));
         }
 
-        if !installed && started.elapsed() >= Duration::from_secs(90) {
+        if !installed && started.elapsed() >= Duration::from_secs(wait_secs) {
             emit_bridge_simple(
                 &app,
                 "hook-status",
-                "Legacy DirectPlay identity hook watcher stopped after 90s; dpwsockx.dll was not observed.".to_string(),
+                format!("Legacy DirectPlay identity hook watcher stopped after {wait_secs}s; dpwsockx.dll was not observed."),
             );
         }
         CloseHandle(process);
@@ -50951,6 +51103,35 @@ fn spawn_batch_socket_route_watcher(app: AppHandle, pid: u32, executable: std::p
     });
 }
 
+// Reuse the same public GNH launcher contract as classic Generals on both sides.
+#[tauri::command]
+fn launch_ra3_game(app:AppHandle,path:String,args:Vec<String>,host:bool)->Result<String,String> {
+    use std::io::{Read,Seek,SeekFrom};
+    let launcher=std::path::Path::new(&path);
+    let (image,config,coop)=games::profiles::red_alert3::files(launcher)?;
+    let args=games::profiles::red_alert3::arguments(&config,coop,args)?;
+    let exe=image.as_path();
+    if !exe.is_file() || !std::path::Path::new(&args[1]).is_file() {
+        return Err(format!("RA3 requires {} and {}. Check the game version and language or provide -config for your language.",exe.display(),args[1]));
+    }
+    games::profiles::red_alert3::validate_config(std::path::Path::new(&args[1]),exe)?;
+    let path=exe.to_str().ok_or("Invalid RA3 game path")?.to_owned();
+    let mut f=std::fs::File::open(exe).map_err(|e|e.to_string())?;
+    let mut header=[0u8;64];
+    f.read_exact(&mut header).map_err(|e|e.to_string())?;
+    let offset=u32::from_le_bytes(header[60..64].try_into().unwrap());
+    f.seek(SeekFrom::Start(offset as u64)).map_err(|e|e.to_string())?;
+    let mut signature=[0u8;6];
+    f.read_exact(&mut signature).map_err(|e|e.to_string())?;
+    if &header[..2]!=b"MZ" || &signature!=b"PE\0\0\x4c\x01" {
+        return Err("RA3: the existing Generals route requires a 32-bit Windows executable.".into());
+    }
+    drop(f);
+    emit_bridge_simple(&app,"status",format!("RA3 {} direct game launch: {} -config {}. Waiting for UDP 8086 on loopback.",if host {"HOST"} else {"JOIN"},path,args[1]));
+    launch_ut2004_join_program(app,path,"Game".into(),args,
+        games::profiles::red_alert3::ROUTE.into(),8086,40000,Some(host),None,Some(false))
+}
+
 #[tauri::command]
 fn launch_ut2004_join_program(app: AppHandle, path: String, label: String, args: Vec<String>, route_label: String, game_port: u16, helper_port: u16, host_mode: Option<bool>, log_role: Option<String>, force_elevated: Option<bool>) -> Result<String, String> {
     #[cfg(not(windows))]
@@ -51053,7 +51234,10 @@ fn launch_ut2004_join_program(app: AppHandle, path: String, label: String, args:
 
         let mut command = Command::new(executable);
         command.args(&args);
-        if let Some(parent) = executable.parent() { command.current_dir(if game_port == 55022 { parent.parent().unwrap_or(parent) } else { parent }); }
+        if let Some(parent) = executable.parent() {
+            let from_root = game_port == 55022 || (game_port == 8086 && route_label == games::profiles::red_alert3::ROUTE);
+            command.current_dir(if from_root { parent.parent().unwrap_or(parent) } else { parent });
+        }
         let road_rash = road_rash_launch::is_route(&route_label, game_port);
         let mut child = match game_elevation::start(|| game_elevation::spawn(&mut command), || {
             if road_rash {
@@ -52219,7 +52403,7 @@ fn launch_legacy_directplay_join_program(
             emit_bridge_simple(
                 &app,
                 "hook-status",
-                "MW4 DirectPlay compatibility active: process-wide TCP/UDP route guard with native TCP 2301 admission callbacks.".to_string(),
+                "MW4 DirectPlay compatibility active: process-wide TCP/UDP route guard with dynamic TCP admission callbacks.".to_string(),
             );
         }
 
@@ -52346,7 +52530,7 @@ fn launch_legacy_directplay_join_program(
             unsafe { CloseHandle(process); }
         }
 
-        spawn_directplay_identity_hook_watcher(app.clone(), process_id, force_all_tcp, virtual_identity, virtual_udp_identity, redirect_udp, games::profiles::vampire_redemption::native_udp_port(executable));
+        spawn_directplay_identity_hook_watcher(app.clone(), process_id, force_all_tcp, virtual_identity, virtual_udp_identity, redirect_udp, games::profiles::vampire_redemption::native_udp_port(executable), is_mechwarrior4);
         if games::profiles::vampire_redemption::native_udp_port(executable) != 0 {
             lobby_hooks::watch_batch_routes(app.clone(), process_id, 55018, 40000, true);
         }
@@ -52734,6 +52918,15 @@ fn launch_direct_program(app: AppHandle, path: String, label: String, args: Vec<
         games::profiles::cruisinusa::head_to_head(&mut command, host, &args);
     }
 
+    let keeper_exe = executable.file_name().is_some_and(|n| n.eq_ignore_ascii_case("OpenKeeper-GNH.exe"));
+    let keeper_log = label == "Game" && (keeper_exe || executable.file_name().is_some_and(|n| n.eq_ignore_ascii_case("OpenKeeper.bat")));
+    #[cfg(windows)]
+    if keeper_exe { command.creation_flags(0x08000000); } // CREATE_NO_WINDOW
+    if keeper_log {
+        command.stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped());
+
+    }
+
     let ggc2_join_launch_marker = executable.parent().map(|parent| parent.join(".gnh_ggc2_join.launch"));
     let ggc2_join_route = executable
         .file_name()
@@ -52753,7 +52946,15 @@ fn launch_direct_program(app: AppHandle, path: String, label: String, args: Vec<
     #[cfg(not(windows))]
     let launch = command.spawn();
     match launch {
-        Ok(child) => {
+        Ok(mut child) => {
+            if keeper_log {
+                if let Some(stream)=child.stderr.take() {
+                    games::profiles::openkeeper::diagnostics(stream,app.clone());
+                }
+                if let Some(stream)=child.stdout.take() {
+                    games::profiles::openkeeper::diagnostics(stream,app.clone());
+                }
+            }
             if ggc2_join_route {
                 if let Some(marker) = ggc2_join_launch_marker.as_ref() {
                     let _ = fs::remove_file(marker);
@@ -54020,7 +54221,7 @@ fn main() {
             launch_direct_program,
             launch_minecraft_server,
             patch_ggc2_module,
-            patch_longbow2,
+            patch_longbow2, patch_openkeeper, patch_gforce, join_gforce, gta_xml_port, preload_farcry,
             minecraft_server_options,
             save_minecraft_server_options,
             minecraft_server_console,
@@ -54032,8 +54233,10 @@ fn main() {
             detect_dedicated_server,
             wait_for_udp_ports,
             wait_for_tcp_udp_ports,
+            openkeeper_host_ready,
             launch_interstate76_host_program,
             install_interstate76_server_list,
+            patch_zhr, launch_zhr_game, launch_ra3_game,
             launch_ut2004_join_program,
             launch_swat3_program,
             launch_legacy_directplay_join_program,

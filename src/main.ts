@@ -227,7 +227,13 @@ const defaultConfig: AppConfig = {
     "nfs3": "D:\\Games\\nfs3\\nfs3.exe",
     "rival_realms": "D:\\Games\\Rival Realms\\RIVAL.EXE",
     "hyperblade": "D:\\Games\\HyperBlade\\HyperX-XP.exe",
-    "dungeon_keeper2": "D:\\Games\\dungeon_keeper_2\\DKII.EXE",
+    "dungeon_keeper2": "D:\\Games\\Dungeon Keeper 2\\DKII-DX.exe",
+    "cnc_generals_zero_hour_remastered": "D:\\Games\\Zero Hour Remastered\\GameData\\ZeroHourRemastered64.exe",
+    "red_alert3": "D:\\Games\\C&C - Red Alert 3\\RA3\\RA3Coop.exe",
+    "midnight_club_la": "D:\\Games\\Midnight Club\\LAR\\LARecompLauncher.exe",
+    "soldat": "D:\\Games\\Soldat\\soldat.exe",
+    "opensoldat": "D:\\Games\\OpenSoldat\\OpenSoldat.exe",
+    "openkeeper": "D:\\Games\\Dungeon Keeper 2\\bin\\OpenKeeper.bat",
     "future_cop_lapd": "D:\\Games\\Futurcop LAPD\\FCopLAPD.exe",
     "mohaa": "D:\\Games\\Medal of Honor\\launch_openmohaa_base.exe",
     "nfs_underground2": "D:\\Games\\NFS8\\SPEED2.EXE",
@@ -495,6 +501,12 @@ const defaultConfig: AppConfig = {
     "rune:host": "",
     "ut99": "",
     "dungeon_keeper2": "",
+    "cnc_generals_zero_hour_remastered": "",
+    "red_alert3": "",
+    "midnight_club_la": "",
+    "soldat": "",
+    "opensoldat": "",
+    "openkeeper": "",
     "moto_racer": "-FullScreen -DoRealLock -OpaqueBlackLevel3 -TextureSquareOnly -Pal16 -CorrectRatioTextures -NoDither -TextureVideoMem268435456",
     "rtcw": "+set fs_game omnibot +set omnibot_path \"D:\\Games\\Return to Castle Wolfenstein\\omni-bot\" +set bot_maxbots 10 +exec rotate.cfg +vstr m_rotate1",
     "fifa_98": "",
@@ -992,6 +1004,9 @@ const defaultConfig: AppConfig = {
     "outlaws_remastered": ""
   },
   "direct_server_executables": {
+    "soldat": "D:\\Games\\Soldat\\starter.exe",
+    "opensoldat": "D:\\Games\\OpenSoldat\\Server\\opensoldatserver.exe",
+    "midnight_club_la": "D:\\Games\\Midnight Club\\Server\\larecomp_relay_server.exe",
     "devilutionx": "",
     "morrowind_tes3mp": "D:\\Games\\Morrowind\\tes3mp.Win64.release.0.8.1\\tes3mp-server.exe",
     "call_of_juarez_bound_in_blood": "",
@@ -1158,6 +1173,12 @@ const defaultConfig: AppConfig = {
     "xiii": "",
     "jedi_knight": "",
     "dungeon_keeper2": "",
+    "cnc_generals_zero_hour_remastered": "",
+    "red_alert3": "",
+    "midnight_club_la": "",
+    "soldat": "",
+    "opensoldat": "",
+    "openkeeper": "",
     "age_of_mythology_titans": "",
     "daytona_usa_deluxe": "",
     "descent3": "",
@@ -1414,6 +1435,12 @@ const defaultConfig: AppConfig = {
     "nfs_prostreet": true,
     "hardwar": false,
     "dungeon_keeper2": false,
+    "cnc_generals_zero_hour_remastered": false,
+    "red_alert3": false,
+    "midnight_club_la": false,
+    "soldat": false,
+    "opensoldat": false,
+    "openkeeper": false,
     "quake3": true,
     "call_of_duty": true,
     "dark_colony": false,
@@ -1774,6 +1801,12 @@ const defaultConfig: AppConfig = {
     "quake3": false,
     "mechwarrior3": false,
     "dungeon_keeper2": false,
+    "cnc_generals_zero_hour_remastered": false,
+    "red_alert3": false,
+    "midnight_club_la": false,
+    "soldat": false,
+    "opensoldat": false,
+    "openkeeper": false,
     "serious_sam_se": false,
     "motocross_madness": false,
     "settlers3": false,
@@ -2525,33 +2558,33 @@ const directProfiles: Record<string, DirectProfile> = {
   },
   emulator_mesen: {
     ...tcp("Nintendo Nes", "2000"),
-    support: "alpha",
+    support: "tested",
     connectAddress: "127.0.0.1:2000",
     note: "HOST: open a matching ROM in Mesen, then Tools > Netplay > Start Server on TCP port 2000. JOIN: click Join in GNH, then Tools > Netplay > Connect to Server: host 127.0.0.1, port 2000. Both PCs must use this GNH version and the same netplay port. Enter 127.0.0.1 on JOIN so the connection uses GNH; entering the HOST LAN IP connects directly. Select your controller in Mesen. Use the same Mesen version and ROM; disable run-ahead for netplay.",
     gameArgumentsHint: "Optional emulator arguments only. Open the ROM and start/join netplay in the emulator; GNH does not download games or emulate controllers.",
   },
   emulator_mesen_s: {
     ...tcp("Nintendo Snes", "2000"),
-    support: "alpha",
+    support: "tested",
     connectAddress: "127.0.0.1:2000",
     note: "HOST: open a matching ROM in Mesen-S, then Tools > Netplay > Start Server on TCP port 2000. JOIN: click Join in GNH, then Tools > Netplay > Connect to Server: host 127.0.0.1, port 2000. Both PCs must use this GNH version and the same netplay port. Enter 127.0.0.1 on JOIN so the connection uses GNH; entering the HOST LAN IP connects directly. Select your controller in Mesen-S. Use the same emulator version and ROM. This preset targets the legacy Mesen-S executable you selected.",
     gameArgumentsHint: "Optional emulator arguments only. Open the ROM and start/join netplay in the emulator; GNH does not download games or emulate controllers.",
   },
   emulator_project64: {
     ...tcp("Nintendo 64", "6400"),
-    support: "alpha",
+    support: "tested",
     connectAddress: "127.0.0.1:6400",
     note: "Requires the AQZ Netplay Input Plugin (play64.com); standard Project64 alone has no netplay. Configure AQZ and its real controller plugin on every PC, then open the same ROM/save. HOST: in the AQZ window type /host 6400. JOIN: after GNH Join, type /join 127.0.0.1:6400. HOST types /start once everyone is ready. This preset carries AQZ TCP, including its input fallback; native optional UDP is not tunneled. Do not use a public AQZ server or another host IP.",
     gameArgumentsHint: "Optional emulator arguments only. Open the ROM and start/join netplay in the emulator; GNH does not download games or emulate controllers.",
   },
   emulator_dolphin: {
-    ...udp("Nintendo - Gamecube/Wii", "2626", "alpha"),
+    ...udp("Nintendo - Gamecube/Wii", "2626", "tested"),
     connectAddress: "127.0.0.1:40000",
     note: "HOST: in Dolphin use Tools > Start NetPlay, choose Direct Connection and host on UDP port 2626, then select the game. JOIN: after GNH Join, use Direct Connection with address 127.0.0.1 and port 40000. These ports are intentionally different: the JOIN helper maps local UDP 40000 to HOST UDP 2626. Enter 127.0.0.1 on JOIN so the connection uses GNH; entering the HOST LAN IP connects directly. HOST assigns controllers and starts the game. Use the same Dolphin build, game revision and settings. Do not use a Dolphin traversal code with this GNH preset.",
     gameArgumentsHint: "Optional emulator arguments only. Open the ROM and start/join netplay in the emulator; GNH does not download games or emulate controllers.",
   },
   emulator_kega_fusion: {
-    ...udp("Sega - Genesis / 32X", "5394", "alpha"),
+    ...udp("Sega - Genesis / 32X", "5394", "tested"),
     connectAddress: "127.0.0.1:5394",
     note: "Kega Fusion EX uses the original Fusion 3.64 netplay. Both load the same ROM in the same emulator version. HOST: File > Netplay > Start Netplay Game on UDP 5394. JOIN: after GNH Join, use File > Netplay > Join Netplay Game and address 127.0.0.1. Configure the local Port 1 controller on each PC. Two-player route is experimental; test admission and both controllers before longer play.",
     gameArgumentsHint: "Optional emulator arguments only. Open the ROM and start/join netplay in the emulator; GNH does not download games or emulate controllers.",
@@ -3652,6 +3685,38 @@ const directProfiles: Record<string, DirectProfile> = {
   // Requested legacy-network experiments. Titles that fail the native path can
   // be moved onto the supplied IPXWrapper/Web-Lobby route without changing
   // their saved profile keys.
+  cnc_generals_zero_hour_remastered: {
+    name: "Command & Conquer: Generals Zero Hour Remastered", protocol: "udp", support: "tested", tunnelReady: true, inGameHostOnly: true, editablePorts: false,
+    ports: "8086,8088", connectAddress: "Open Network in ZHR",
+    note: "Tested with two PCs on the same LAN over direct GNH P2P. Internet play is unverified. On both PCs select ZeroHourRemastered64.exe and click Patch once to download the LAN build and license (30 MB). Leave automatic launch on. HOST creates a game in Multiplayer > Network. JOIN selects it in the LAN list. Two players, same build and maps.",
+  },
+  red_alert3: {
+    name: "Command & Conquer - Red Alert 3", protocol: "udp", support: "tested", tunnelReady: true, inGameHostOnly: true, editablePorts: false,
+    ports: "8086-8095", localBasePort: 40000, connectAddress: "LAN browser · UDP 8086 / 8094 / 8095",
+    note: "Tested with two PCs on the same LAN over direct GNH P2P. Internet play is unverified. On both PCs, select the same version, RA3Coop.exe (1.9) or RA3.exe (1.12). Let GNH start the game, then open Network.",
+  },
+  midnight_club_la: {
+    ...udp("Midnight Club: Los Angeles", "31000", "tested", "HOST: run larecomp_relay_server.exe locally on UDP 31000. Both players select 127.0.0.1:31000 in LARecomp. Use System Link."),
+    localBasePort: 31000, connectAddress: "127.0.0.1:31000", tunnelReady: true,
+    dedicatedServerToggle: true, dedicatedServerImages: ["larecomp_relay_server.exe"],
+    dedicatedServerHint: "Select larecomp_relay_server.exe on HOST for UDP 31000.",
+  },
+  soldat: {
+    ...udp("Soldat", "23073", "tested", "HOST: start the dedicated server with starter.exe and wait for UDP 23073. JOIN: enter 127.0.0.1 and port 40000 in Join Game. Leave the local game port at 23073. Use matching game versions and install maps beforehand."),
+    localBasePort: 40000, connectAddress: "127.0.0.1:40000", tunnelReady: true,
+    dedicatedServerToggle: true, dedicatedServerImages: ["soldatserver.exe"],
+    dedicatedServerHint: "Select Soldat starter.exe on HOST. Start the server on UDP 23073.",
+  },
+  opensoldat: {
+    ...udp("OpenSoldat", "23073", "tested", "HOST: start the game server on UDP 23073 and wait for the GNH listener report. JOIN: use Direct IP 127.0.0.1 port 23073. The LAN list is not forwarded. Install matching maps beforehand."),
+    localBasePort: 23073, connectAddress: "127.0.0.1:23073", tunnelReady: true,
+    dedicatedServerToggle: true, dedicatedServerImages: ["opensoldatserver.exe", "soldatserver.exe"],
+    dedicatedServerHint: "Select opensoldatserver.exe on HOST for UDP 23073.",
+  },
+  openkeeper: {
+    ...mixed("Dungeon Keeper 2 – OpenKeeper", "7575-7578", "On both PCs, select OpenKeeper.bat and click Patch → EXE once. HOST: copy the code and click Continue and start. Create the game on port 7575. JOIN: enter the code after GNH registers the room, then connect to 127.0.0.1:7575 in the game."),
+    support: "tested", localBasePort: 7575, tunnelReady: true, connectAddress: "127.0.0.1:7575",
+  },
   dungeon_keeper2: {
     ...mixed(
       "Dungeon Keeper 2",
@@ -4071,6 +4136,12 @@ const gameDescriptions: Record<string, string> = {
   daytona_usa_deluxe: "Daytona USA Deluxe Edition brings SEGA's arcade stock-car racing to Windows. This helper profile combines the Web Lobby/IPXWrapper route with automatic ISO mounting and DxWnd profile 0 launch.",
   hyperblade: "HyperBlade is a futuristic contact sport game played in enclosed arenas. This profile combines its Web Lobby/IPXWrapper route with automatic ISO mounting and DxWnd profile 0 launch.",
   test_drive5: 'Test Drive 5 is an arcade road racer with licensed sports cars, traffic and city-based courses. The helper uses IPXWrapper for its classic LAN mode.',
+  cnc_generals_zero_hour_remastered: "Zero Hour Remastered brings Generals battles to the 64-bit engine. Use matching builds and open the LAN browser after joining GNH.",
+  red_alert3: "Lead the Allies, Soviets or Empire of the Rising Sun. Use matching versions for LAN co-op.",
+  midnight_club_la: "Race through Los Angeles with LARecomp. Use the same System Link relay for both players.",
+  soldat: "A fast 2D multiplayer shooter with jetpacks, physics-based movement and team battles.",
+  opensoldat: "Open-source side-scrolling multiplayer shooter with jetpacks and team matches.",
+  openkeeper: "Tested with OpenKeeper-GNH.exe on both PCs over direct GNH P2P. Use matching builds and default ports.",
   dungeon_keeper2: "Bullfrog's dark fantasy strategy sequel combines dungeon management with battles against heroes and rival keepers. Its fixed TCP/UDP 7575 multiplayer path is relayed by the helper.",
   future_cop_lapd: "EA's futuristic action game combines transforming vehicle combat with missions and the cult Precinct Assault mode. Its legacy multiplayer has been moved to the proven IPXWrapper path.",
   get_medieval: 'A fantasy action game built around cooperative and competitive dungeon combat with distinct character classes. Its network profile uses IPXWrapper.',
@@ -4213,7 +4284,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <div><p class="eyebrow">www.siljo-planet.net</p><h1>Game Network Helper</h1></div>
         </div>
         <p class="muted">
-          Game Network Helper multiplayer 0.7.149 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
+          Game Network Helper multiplayer 0.7.165 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
         </p>
       </div>
       <div class="hero-actions">
@@ -4443,7 +4514,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           </label>
 
           <div class="ip-grid">
-            <label>Your PCem guest IP <input id="pcemIp" autocomplete="off" placeholder="10.77.0.62" /></label>
+            <label>Your PCem guest IP <input id="pcemIp" autocomplete="off" placeholder="10.77.0.10" /></label>
             <label>Peer PCem guest IP <input id="peerIp" autocomplete="off" placeholder="optional / legacy 2-player guard" /></label>
           </div>
 
@@ -4465,7 +4536,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       <div class="card wide direct-game-card" id="directGameCard" hidden>
         <div class="row compact-row">
           <div>
-            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.149 · Direct IP / DirectPlay / Native</p>
+            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.165 · Direct IP / DirectPlay / Native</p>
             <h2 id="windowsGameTitle">Direct IP / DirectPlay / Native Windows games</h2>
           </div>
           <span class="mode-tag good" id="directRoleBadge">JOIN</span>
@@ -4513,7 +4584,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           </div>
           <div class="info-box">
             <strong>Current scope</strong>
-            <span>GNH 0.7.149 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
+            <span>GNH 0.7.165 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
           </div>
         </div>
 
@@ -4605,6 +4676,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
             <button id="repairFirewallBtn">Check and repair (UAC)</button>
             <button id="serverListBtn" class="secondary" type="button" hidden>Add server list</button>
             <button id="ggc2PatchBtn" class="secondary" type="button" hidden>Patch LAN module</button>
+            <button id="extraPatchBtn" class="secondary" type="button" hidden>Patch</button>
             <button id="longbow2PatchBtn" class="secondary" type="button" hidden title="Apply low-ping and helicopter update patches">Patch</button>
           </div>
 
@@ -4633,7 +4705,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <button id="checkUpdateBtn" class="secondary" type="button">Check now</button>
           <button id="installUpdateBtn" type="button" disabled>Download &amp; install</button>
         </div>
-        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.149 · Latest: not checked</p>
+        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.165 · Latest: not checked</p>
         <p class="hint small-note" id="updateNotes" hidden></p>
       </div>
 
@@ -4764,6 +4836,7 @@ const el = {
   serverListBtn: document.querySelector<HTMLButtonElement>("#serverListBtn")!,
   storeBtn: document.querySelector<HTMLButtonElement>("#storeBtn")!,
   ggc2PatchBtn: document.querySelector<HTMLButtonElement>("#ggc2PatchBtn")!,
+  extraPatchBtn: document.querySelector<HTMLButtonElement>("#extraPatchBtn")!,
   longbow2PatchBtn: document.querySelector<HTMLButtonElement>("#longbow2PatchBtn")!,
   chairloaderBtn: document.querySelector<HTMLButtonElement>("#chairloaderBtn")!,
   melonloaderBtn: document.querySelector<HTMLButtonElement>("#melonloaderBtn")!,
@@ -4916,6 +4989,11 @@ const emulatorDescriptions: Record<string, string> = {
 };
 
 const pcGamingWikiUrls: Record<string, string> = {
+  cnc_generals_zero_hour_remastered: "https://www.pcgamingwiki.com/wiki/Command_%26_Conquer:_Generals",
+  soldat: "https://www.pcgamingwiki.com/wiki/Soldat",
+  red_alert3: "https://www.pcgamingwiki.com/wiki/Command_%26_Conquer:_Red_Alert_3",
+  midnight_club_la: "https://en.wikipedia.org/wiki/Midnight_Club:_Los_Angeles",
+  openkeeper: "https://www.pcgamingwiki.com/wiki/Dungeon_Keeper_2",
   borderlands_pre_sequel: "https://www.pcgamingwiki.com/wiki/Borderlands:_The_Pre-Sequel",
   borderlands: "https://www.pcgamingwiki.com/wiki/Borderlands",
   borderlands_2: "https://www.pcgamingwiki.com/wiki/Borderlands_2",
@@ -5205,6 +5283,9 @@ type GameStoreLink = { label: string; url: string };
 const retailStoreLink: GameStoreLink = { label: "Retail", url: "" };
 
 const directEngineModLinks: Record<string, GameStoreLink> = {
+  cnc_generals_zero_hour_remastered: { label: "Remastered", url: "https://commandcenter.uk/zero-hour-remastered" },
+  red_alert3: { label: "CNCNZ", url: "https://cncnz.com/downloads/red-alert-3-downloads/" },
+  midnight_club_la: { label: "LARecomp", url: "https://github.com/mzzvxm/larecomp" },
   claw: { label: "Claw mods", url: "https://captainclaw.net/en/downloads.html" },
   guns_gore_cannoli_2: { label: "LAN Module", url: "https://github.com/ggc2-lan-dev/ggc2-lanmodule" },
   nfs2: { label: "NFSIISE", url: "https://github.com/zaps166/NFSIISE" },
@@ -5227,6 +5308,7 @@ const directEngineModLinks: Record<string, GameStoreLink> = {
   gothic3_coop: {"label":"G3 Together","url":"https://github.com/GGM1k3y23/g3-together"},
   subnautica_nitrox: {"label": "Nitrox", "url": "https://github.com/SubnauticaNitrox/Nitrox"},
   the_long_dark: {"label": "Sky Co-op", "url": "https://github.com/RED1cat/SkyCoopInstaller"},
+  openkeeper: {label:"OpenKeeper", url:"https://github.com/tonihele/OpenKeeper"},
   longbow2: {"label": "Longbow2x64", "url": "https://github.com/amalahama/Longbow2x64-Release"},
   penumbra_overture: {"label": "Co-op mod", "url": "https://github.com/QuasiInteractive/penumbra-overture-coop"},
   thief2_metal_age: {"label": "T2Fix / NewDark", "url": "https://github.com/Xanfre/T2Fix"},
@@ -5317,6 +5399,7 @@ function setEngineModButton(link: GameStoreLink | null) {
   setMelonLoaderButton("");
   setExtraGameLinkButton("");
   el.ggc2PatchBtn.hidden = true;
+  el.extraPatchBtn.hidden = true;
   el.longbow2PatchBtn.hidden = true;
   el.chairloaderBtn.hidden = true;
   const visible = Boolean(link?.url);
@@ -5338,6 +5421,11 @@ function setServerListButton(profileId: string) {
 // Only link the classic release, or a current package that explicitly includes the
 // classic/original game. If that cannot be verified, keep the neutral Retail button.
 const directStoreLinks: Record<string, GameStoreLink> = {
+  cnc_generals_zero_hour_remastered: { label: "Steam", url: "https://store.steampowered.com/app/2229870/Command_Conquer_Generals/" },
+  red_alert3: { label: "Steam", url: "https://store.steampowered.com/app/17480/Command_Conquer_Red_Alert_3/" },
+  midnight_club_la: { label: "Rockstar", url: "https://www.rockstargames.com/games/midnightclubla" },
+  soldat: { label: "Website", url: "https://www.soldat.pl/en/" },
+  opensoldat: { label: "GitHub", url: "https://github.com/opensoldat/opensoldat" },
   borderlands_pre_sequel: { label: "Steam", url: "https://store.steampowered.com/app/261640/Borderlands_The_PreSequel/" },
   borderlands: { label: "Steam", url: "https://store.steampowered.com/app/729040/Borderlands_Game_of_the_Year_Enhanced/" },
   borderlands_2: { label: "Steam", url: "https://store.steampowered.com/app/49520/Borderlands_2/" },
@@ -5544,6 +5632,7 @@ const dosboxStoreLinks: Record<string, GameStoreLink> = {
 };
 
 const directStoreAliases: Record<string, string> = {
+  openkeeper: "dungeon_keeper2",
   heroes3_ipx: "heroes3",
   stronghold_crusader_ipx: "stronghold_crusader",
   settlers3_ipx: "settlers3",
@@ -5846,6 +5935,12 @@ async function installMissingDosboxProfiles(showResult = true) {
 const gameThumbBaseUrl = "https://www.siljo-planet.net/ab/public/assets/game_thumbs/gnh";
 
 const gameThumbAliases: Record<string, string> = {
+  cnc_generals_zero_hour_remastered: "ZHRemastered",
+  red_alert3: "ra3",
+  midnight_club_la: "mcla",
+  soldat: "soldat",
+  opensoldat: "opensoldat",
+  openkeeper: "dk2openkeeper",
   borderlands_pre_sequel: "Borderlands0",
   borderlands: "Borderlands1",
   borderlands_2: "Borderlands2",
@@ -6045,6 +6140,7 @@ function refreshGameInfo() {
   refreshGameHelp();
   setDosboxGameVisualSizing(false);
   el.ggc2PatchBtn.hidden = true;
+  el.extraPatchBtn.hidden = true;
   el.longbow2PatchBtn.hidden = true;
   if (activeAppMode() === "pcem") {
     el.gameInfoTitle.textContent = "PCem";
@@ -6077,12 +6173,16 @@ function refreshGameInfo() {
   const referenceUrl = pcGamingWikiUrl(profileId, profile);
   el.pcGamingWikiBtn.dataset.url = referenceUrl;
   el.pcGamingWikiBtn.textContent = isEmulatorProfile(profileId) ? "Netplay guide ↗" : dosboxReferenceLabel(referenceUrl);
-  el.pcGamingWikiBtn.hidden = profileId === "emulator_kega_fusion";
+  el.pcGamingWikiBtn.hidden = profileId === "emulator_kega_fusion" || profileId === "opensoldat";
   el.pcGamingWikiBtn.disabled = profileId === "custom" || profileId === "directplay_generic";
   setStoreButton(gameStoreLinkForDirect(profileId));
   setEngineModButton(directEngineModLinks[profileId] || null);
   setServerListButton(profileId);
   el.ggc2PatchBtn.hidden = profileId !== "guns_gore_cannoli_2";
+  el.extraPatchBtn.hidden = !["openkeeper","gforce","midtown_madness2","nfs_porsche","cnc_generals_zero_hour_remastered"].includes(profileId);
+  el.extraPatchBtn.textContent = profileId === "openkeeper"
+    ? (/(?:^|[\\/])OpenKeeper-GNH\.exe$/i.test(el.directGameExe.value.trim()) ? "Use BAT" : "Patch → EXE")
+    : profileId === "midtown_madness2" ? "MM2Hook" : profileId === "nfs_porsche" ? "SilentPatch" : "Patch";
   el.longbow2PatchBtn.hidden = profileId !== "longbow2";
   el.chairloaderBtn.hidden = profileId !== "prey_2017_coop";
   setMelonLoaderButton(profileId);
@@ -6324,7 +6424,6 @@ function activeDirectSupport(
   dedicated = useDedicatedServer(profileId),
 ): DirectSupport {
   const profile = getDirectProfile(profileId);
-  if (profileId === "quake") return quakeMode() === "quakeworld" ? "tested" : "alpha";
   if (!profile.dedicatedServerToggle) return profile.support;
   return dedicated
     ? (profile.dedicatedSupport || profile.support)
@@ -6930,7 +7029,7 @@ function configToForm(cfg: Partial<AppConfig>) {
   }
   const servers = cfg.direct_server_executables || {};
   el.directServerExe.value = servers[el.directProfile.value]
-    || (el.directProfile.value === "battlefield_vietnam" ? defaultConfig.direct_server_executables?.battlefield_vietnam : "")
+    || (["battlefield_vietnam", "opensoldat", "soldat", "midnight_club_la"].includes(el.directProfile.value) ? defaultConfig.direct_server_executables?.[el.directProfile.value] : "")
     || "";
   el.directGameArguments.value = configuredGameArgumentsFor();
   const serverArguments = cfg.direct_server_arguments || {};
@@ -6975,6 +7074,7 @@ const dungeonKeeperSeriesOrder: Record<string, string> = {
   dungeon_keeper: "Dungeon Keeper 01",
   dungeon_keeper_deeper_dungeons: "Dungeon Keeper 02",
   dungeon_keeper2: "Dungeon Keeper 03",
+  openkeeper: "Dungeon Keeper 04",
 };
 
 const jediSeriesOrder: Record<string, string> = {
@@ -7215,7 +7315,7 @@ function resetFirewallUi(message = "Not checked for this profile.") {
 }
 
 function simpleDirectPlayerInstructions(profileId: string, profile: DirectProfile, dedicatedEnabled: boolean): string {
-  if (profile.lanDiscovery) return profile.note;
+  if (profile.lanDiscovery || ["opensoldat", "soldat", "midnight_club_la", "openkeeper", "red_alert3", "cnc_generals_zero_hour_remastered"].includes(profileId)) return profile.note;
   if (["silent_hill", "jazzpunk", "mega_man_x", "house_of_the_dead_2", "cruisinusa", "subnautica_nitrox", "the_long_dark", "stardew_valley", "longbow2", "prey_2017_coop", "penumbra_overture", "thief2_metal_age", "gothic_coop", "gothic2_coop"].includes(profileId)) return profile.note;
   if (["timeshift", "darkwood", "skyrim_together_reborn", "cultures2", "hidden_dangerous2"].includes(profileId)) return profile.note;
   if (profileId === "crysis") return "HOST: create a co-op campaign and share its co-op code. JOIN: enter the GNH room code, then Co-op game → Join a friend and enter the HOST co-op code. Keep GNH running on both PCs.";
@@ -7288,6 +7388,7 @@ function simpleDirectPlayerInstructions(profileId: string, profile: DirectProfil
     return "HOST: click Host, launch Step On It and create a LAN/network race normally. JOIN: enter the GNH room code, click Join, launch Step On It and open its LAN room list. On same-LAN tests GNH shadows the physical room beacon so the selected room resolves to the local shim. For a fully verified tunnel, the log must show STEP ON IT FULL GNH PATH CONFIRMED after TCP signaling and bidirectional WebRTC UDP 47219 traffic.";
   }
   if (profile.protocol === "native_room") {
+    if (profile.note) return profile.note;
     return "HOST: click Host and share the six-character GNH room code. JOIN: enter the same code and click Join. This profile uses a GNH rendezvous room while its game networking remains native.";
   }
   if (profileId === "atomic_bomberman_fan_remake") {
@@ -7416,7 +7517,7 @@ function updateDirectProfileUi(applyPreset = false) {
   el.upnpWarning.hidden = !upnpForcedOff;
   // Profiles that require router UPnP OFF already have the clear warning above.
   // Hide the optional auto-mapping control entirely instead of showing a disabled box.
-  el.upnpAutoMappingBox.hidden = !upnpSupportedHere || upnpForcedOff;
+  el.upnpAutoMappingBox.hidden = !upnpSupportedHere || upnpForcedOff || el.directProfile.value === "cnc_generals_zero_hour_remastered";
   el.directUpnpEnabled.disabled = upnpForcedOff || !upnpSupportedHere;
   el.directUpnpEnabled.checked = upnpSupportedHere && !upnpForcedOff
     && Boolean((config.direct_upnp_enabled || {})[el.directProfile.value]);
@@ -7444,14 +7545,20 @@ function updateDirectProfileUi(applyPreset = false) {
           ? "Built-in online / LAN"
           : `${profile.protocol.toUpperCase()} game port(s)`;
   el.directPortsLabel.textContent = protocolLabel;
+  const internetCnc = ["red_alert3","cnc_generals_zero_hour_remastered"].includes(el.directProfile.value);
   const isCncGenerals = el.directProfile.value === "cnc_generals" || el.directProfile.value === "cnc_generals_zero_hour";
-  el.directUdpPorts.disabled = Boolean(profile.lanDiscovery) || detectedServer || Boolean(matchedJoinRoom()?.ports) || isEmulatorProfile(el.directProfile.value) || profile.protocol === "directplay" || profile.protocol === "ipxwrapper" || profile.protocol === "native" || profile.protocol === "native_room" || el.directProfile.value === "swat3" || el.directProfile.value === "nfs_rivals" || isCncGenerals || Boolean(profile.dedicatedServerToggle) || isQuake;
+  el.directUdpPorts.disabled = Boolean(profile.lanDiscovery) || detectedServer || Boolean(matchedJoinRoom()?.ports) || isEmulatorProfile(el.directProfile.value) || profile.protocol === "directplay" || profile.protocol === "ipxwrapper" || profile.protocol === "native" || profile.protocol === "native_room" || el.directProfile.value === "swat3" || el.directProfile.value === "nfs_rivals" || internetCnc || isCncGenerals || Boolean(profile.dedicatedServerToggle) || isQuake;
 
   if (profile.protocol === "udp") {
     const isAgeOfMythology = el.directProfile.value === "age_of_mythology" || el.directProfile.value === "age_of_mythology_titans";
     const isStarCraft = el.directProfile.value === "starcraft";
     const isAvp2Lan = el.directProfile.value === "aliens_vs_predator2";
-    el.directConnectAddress.textContent = Boolean(profile.lanDiscovery)
+    const zhrPath = el.directProfile.value === "cnc_generals_zero_hour_remastered"
+      && el.directConnectAddress.dataset?.zhrRoom === el.roomCode.value.trim()
+      ? el.directConnectAddress.dataset.zhrDisplay : undefined;
+    el.directConnectAddress.textContent = internetCnc
+      ? zhrPath || profile.connectAddress
+      : Boolean(profile.lanDiscovery)
       ? `LAN browser · ${profile.connectAddress}`
       : isAgeOfMythology
       ? profile.connectAddress
@@ -7570,7 +7677,7 @@ function updateAppModeUi() {
   if (windowsGame) {
     el.windowsGameEyebrow.textContent = ipxwrapper
       ? "Windows legacy LAN · IPXWrapper"
-      : "GNH 0.7.149 · Direct IP / DirectPlay / Native";
+      : "GNH 0.7.165 · Direct IP / DirectPlay / Native";
     el.windowsGameTitle.textContent = ipxwrapper
       ? "Windows IPXWrapper games"
       : emulator ? "Emulator Multiplayer" : "Direct IP / DirectPlay / Native Windows games";
@@ -7727,12 +7834,14 @@ async function loadRelayCatalog() {
 async function loadConfig() {
   try {
     config = await invoke<AppConfig>("load_config");
+    const migratedKeeper = config.direct_game_executables?.openkeeper === "D:\\Games\\OpenKeeper\\OpenKeeper.exe";
+    if (migratedKeeper) config.direct_game_executables.openkeeper = defaultConfig.direct_game_executables.openkeeper;
     const migratedAomHostPort = migrateLegacyAomHostPortArgument(config);
     const migratedBattlefield2Join = migrateLegacyBattlefield2DirectJoinArgument(config);
     const migratedMenuJoin = migrateLegacyMenuJoinArguments(config);
     configToForm(config);
     await updateSessionLogPreference();
-    if (migratedAomHostPort || migratedBattlefield2Join || migratedMenuJoin) {
+    if (migratedKeeper || migratedAomHostPort || migratedBattlefield2Join || migratedMenuJoin) {
       await invoke("save_config", { cfg: config });
       if (migratedAomHostPort) log("AoM config migrated: removed obsolete hostPort=2301 launch override.");
       if (migratedBattlefield2Join) log("Battlefield 2 config migrated: removed obsolete +joinServer helper launch override; JOIN now uses the in-game LAN/server browser.");
@@ -7769,7 +7878,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (errorMessage) {
     el.updateBadge.textContent = "Check failed";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = `Current: GNH 0.7.149 · Update check failed`;
+    el.updateStatusText.textContent = `Current: GNH 0.7.165 · Update check failed`;
     el.updateNotes.hidden = false;
     el.updateNotes.textContent = errorMessage;
     el.installUpdateBtn.disabled = true;
@@ -7779,7 +7888,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (!result) {
     el.updateBadge.textContent = "Not checked";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = "Current: GNH 0.7.149 · Latest: not checked";
+    el.updateStatusText.textContent = "Current: GNH 0.7.165 · Latest: not checked";
     el.updateNotes.hidden = true;
     el.updateNotes.textContent = "";
     el.installUpdateBtn.disabled = true;
@@ -7935,7 +8044,7 @@ async function browseExecutable(includeScripts = false): Promise<string | null> 
 }
 
 async function browseGameExe() {
-  const selected = await browseExecutable();
+  const selected = await browseExecutable(el.directProfile.value === "openkeeper");
 
   if (selected) {
     el.directGameExe.value = selected;
@@ -8326,6 +8435,13 @@ async function launchDirectPrograms(role: "host" | "join") {
   }
   const settingsShown = role === lastDirectRole;
   if (!(settingsShown ? el.launchDirectGame.checked : directAutoLaunch(el.directProfile.value, role))) return;
+  if (role === "host" && el.directProfile.value === "openkeeper") {
+    // The room is already registered. Only avoid starting a second game if a server exists.
+    const code = el.roomCode.value;
+    const existing = await invoke<boolean>("openkeeper_host_ready").catch(() => false);
+    if (el.directProfile.value !== "openkeeper" || code !== el.roomCode.value || el.directRole.value !== role || !bridgeRunning) return;
+    if (existing) { log("OpenKeeper server already active on port 7575. Skipping second launch."); return; }
+  }
 
   normalizeSpecialProfileArguments();
   const launchDedicatedServer = useDedicatedServer(el.directProfile.value, role);
@@ -8359,7 +8475,7 @@ async function launchDirectPrograms(role: "host" | "join") {
     }
     gameExe = resolvedOpenRct2;
   }
-  if (gameExe && ["alien_nations", "gforce", "crysis", "delta_force_bhd_coop", "penumbra_overture"].includes(el.directProfile.value)) {
+  if (gameExe && !(role === "join" && el.directProfile.value === "gforce") && ["alien_nations", "gforce", "crysis", "delta_force_bhd_coop", "penumbra_overture"].includes(el.directProfile.value)) {
     gameExe = await invoke<string>("prepare_captured_game_launch", {
       profile: el.directProfile.value, path: gameExe, host: role === "host", helperPort: directLocalBasePort(),
     });
@@ -8403,6 +8519,36 @@ async function launchDirectPrograms(role: "host" | "join") {
   }
   const serverArgsText = expandLaunchArgumentTokens(el.directServerArguments.value.trim(), role);
   const serverArgs = parseWindowsArguments(serverArgsText);
+  if (el.directProfile.value === "kingpin" && !gameArgs.some(a => a.toLowerCase() === "+map")) gameArgs.push("+map","kpdm1");
+  if (el.directProfile.value === "far_cry") {
+    try { log(await invoke<string>("preload_farcry",{path:gameExe})); }
+    catch (error) { log(`Far Cry preload: ${error}`); }
+    if (!bridgeRunning || el.directProfile.value !== "far_cry") return;
+  }
+  // GNH VC VIDEO - local rooms only. Keep the public GTACVC preset intact.
+  const vcVideo = el.directProfile.value === "gta_vice_city_gtac"
+    && el.roomCode.value.trim().toUpperCase() !== "GTACVC";
+  if (vcVideo) {
+    if (role === "host" && !serverArgs.length) serverArgs.push("-config", "server-vc.xml");
+    if (!gameArgs.length) gameArgs.push("/connect", "127.0.0.1:22002");
+    for (let i=0; i+1<gameArgs.length; i++) {
+      if (gameArgs[i].toLowerCase() === "/connect" && gameArgs[i+1] === "127.0.0.1:22001") {
+        gameArgs[i+1] = "127.0.0.1:22002";
+      }
+    }
+  }
+  let xmlPort: number | undefined;
+  if (el.directProfile.value.endsWith("_gtac") && serverExe && el.roomCode.value.trim().toUpperCase() !== "GTACVC") {
+    const index = serverArgs.findIndex(a => a.toLowerCase() === "-config");
+    const config = index >= 0 ? serverArgs[index+1] : vcVideo ? "server-vc.xml" : "server.xml";
+    try {
+      xmlPort = await invoke<number>("gta_xml_port", {path:serverExe, config});
+      const i = gameArgs.findIndex(a => a.toLowerCase() === "/connect");
+      if (i < 0) gameArgs.push("/connect", "127.0.0.1:"+xmlPort);
+      else if (/^127[.]0[.]0[.]1:220(0[0-9]|10)$/.test(gameArgs[i+1])) gameArgs[i+1]="127.0.0.1:"+xmlPort;
+      log(`GTA Connected: ${config} port ${xmlPort}.`);
+    } catch (error) { log(`GTA Connected: using profile defaults. ${error}`); }
+  }
 
   const activeProfile = getDirectProfile();
   if (activeProfile.protocol === "ipxwrapper") {
@@ -8425,6 +8571,11 @@ async function launchDirectPrograms(role: "host" | "join") {
     }
   }
 
+  const waitPort = ["opensoldat", "soldat"].includes(el.directProfile.value) ? 23073 : el.directProfile.value === "midnight_club_la" ? 31000 : 0;
+  if (role === "host" && waitPort && launchDedicatedServer && !detectedLocalDedicatedServer()
+      && (!serverExe || serverExe.toLowerCase() === gameExe.toLowerCase())) {
+    throw new Error(`Select the separate server executable for UDP ${waitPort} or disable dedicated launch and start the server manually.`);
+  }
   if (role === "host" && serverExe && launchDedicatedServer && !detectedLocalDedicatedServer()) {
     if (el.directProfile.value === "minecraft_java") {
       log(await invoke<string>("launch_minecraft_server", { path: serverExe, args: serverArgs }));
@@ -8432,7 +8583,10 @@ async function launchDirectPrograms(role: "host" | "join") {
       await launchDirectExecutable(serverExe, "Dedicated server", serverArgs);
     }
     if (serverArgsText) log("Dedicated server launched with the configured arguments.");
-    if (el.directProfile.value === "terraria") {
+    if (waitPort) {
+      log(`Waiting for the local server on UDP ${waitPort} before launching the game.`);
+      log(await invoke<string>("wait_for_udp_ports", { ports: [waitPort], timeoutMs: el.directProfile.value === "soldat" ? 120000 : 30000 }));
+    } else if (el.directProfile.value === "terraria") {
       log("Terraria: select a world in the server console if prompted. Join via IP at 127.0.0.1 on port 7777 once the server is ready.");
     } else if (el.directProfile.value === "minecraft_java") {
       log("Minecraft Java: waiting for TCP 25565 while the world loads. Use the matching Java Edition client and connect to 127.0.0.1:25565.");
@@ -8482,11 +8636,11 @@ async function launchDirectPrograms(role: "host" | "join") {
     } else if (["gta_3_gtac", "gta_vice_city_gtac", "gta_san_andreas_gtac", "gta_4_gtac"].includes(el.directProfile.value)) {
       const gtaConnectedPrimaryPorts: Record<string, number> = {
         gta_3_gtac: 22000,
-        gta_vice_city_gtac: 22001,
+        gta_vice_city_gtac: vcVideo ? 22002 : 22001,
         gta_san_andreas_gtac: 22003,
         gta_4_gtac: 22004,
       };
-      const primaryPort = gtaConnectedPrimaryPorts[el.directProfile.value] || 22000;
+      const primaryPort = xmlPort ?? gtaConnectedPrimaryPorts[el.directProfile.value] ?? 22000;
       log(`${activeProfile.name}: waiting for GTA Connected Server.exe to bind UDP and TCP ${primaryPort} before launching Launcher.exe...`);
       const ready = await invoke<string>("wait_for_tcp_udp_ports", {
         ports: [primaryPort],
@@ -8518,6 +8672,10 @@ async function launchDirectPrograms(role: "host" | "join") {
       });
       log(message);
       if (gameArgsText) log(`DxWnd profile launch ignores direct game arguments: ${gameArgsText}`);
+    } else if (el.directProfile.value === "cnc_generals_zero_hour_remastered") {
+      log(await invoke<string>("launch_zhr_game", {path:gameExe, args:gameArgs, host:role==="host"}));
+    } else if (el.directProfile.value === "red_alert3") {
+      log(await invoke<string>("launch_ra3_game", {path:gameExe, args:gameArgs, host:role==="host"}));
     } else if (el.directProfile.value === "nfs_most_wanted" && role === "join") {
       const message = await invoke<string>("launch_nfs_mw_join_program", { path: gameExe, label: "Game", args: gameArgs });
       log(message);
@@ -8811,6 +8969,9 @@ function sanitizeRoomCode(value: string): string {
 
 function showHostRoomDialog(roomCode: string): Promise<boolean> {
   el.hostRoomCodeDisplay.textContent = roomCode;
+  el.hostRoomCodeDisplay.hidden = !roomCode;
+  el.copyHostRoomCodeBtn.hidden = !roomCode;
+  el.hostRoomDialog.querySelector("h2")!.textContent = "Share this room code";
   const relayName = selectedRelayLabel();
   const hasRelayChoice = el.relayNode.options.length > 1;
   const dosboxScreenMirror = activeAppMode() === "dosbox" && selectedDosboxProfile()?.network_mode === "screenmirror";
@@ -8824,6 +8985,10 @@ function showHostRoomDialog(roomCode: string): Promise<boolean> {
   el.hostRoomVisibilityHint.textContent = (el.roomPublic.checked
     ? "Public room: the room code is shown in Games Web Lobby and activity. Share it with the joining player and continue when ready."
     : "Private room: Games Web Lobby and activity will show PRIVATE instead of this code. Share the real code directly with invited players only.") + relayNote;
+  if (activeAppMode() === "direct_game" && el.directProfile.value === "openkeeper") {
+    el.hostRoomVisibilityHint.textContent = "Click Continue and start to register the code. Create the room on port 7575 in OpenKeeper before connecting in the game." + relayNote;
+  }
+  el.hostRoomDialog.returnValue = "";
   return new Promise((resolve) => {
     const onClose = () => {
       el.hostRoomDialog.removeEventListener("close", onClose);
@@ -9026,6 +9191,16 @@ async function startBridge(): Promise<IpxWrapperSessionInfo | null> {
   await saveConfig();
   const cfg = formToConfig();
   if (cfg.app_mode === "direct_game") {
+    if (cfg.direct_profile === "cnc_generals_zero_hour_remastered") {
+      if (!el.launchDirectGame.checked) throw Error("ZHR needs automatic game launch on HOST and JOIN.");
+      cfg.direct_upnp_enabled={...cfg.direct_upnp_enabled,[cfg.direct_profile]:false};
+    }
+    if (cfg.direct_profile === "red_alert3" && !el.launchDirectGame.checked) {
+      throw new Error("RA3 requires automatic game launch on HOST and JOIN. Enable it and start the room again.");
+    }
+    if (cfg.direct_role === "join" && cfg.direct_profile === "gforce") {
+      log(await invoke<string>("join_gforce",{path:el.directGameExe.value.trim()}));
+    }
     if (cfg.direct_role === "host") {
       const profile = getDirectProfile();
       const autoDetect = Boolean(profile.dedicatedServerImages?.length) || /\.exe$/i.test(el.directServerExe.value.trim());
@@ -9132,12 +9307,50 @@ function syncChatOverlay(stopping = false): Promise<void> {
   return chatOverlayQueue;
 }
 
-async function stopBridgeRuntime(reason: string, automatic: boolean) {
+// Only retry a pending Cruis'n JOIN. Never relaunch after transport readiness.
+type CruisnAttempt = { room:string; retries:number; scheduled:boolean };
+let cruisnAttempt: CruisnAttempt | null = null;
+function retryCruisn(): boolean {
+  const attempt = cruisnAttempt;
+  const current = () => attempt === cruisnAttempt && attempt !== null &&
+    activeAppMode() === "direct_game" && el.directProfile.value === "cruisinusa" &&
+    el.directRole.value === "join" && el.roomCode.value === attempt.room;
+  if (!attempt || !current()) return false;
+  if (attempt.scheduled) return true;
+  if (attempt.retries >= 3) { cruisnAttempt = null; return false; }
+  attempt.scheduled = true;
+  const delay = 1000 * ++attempt.retries;
+  log(`Cruis'n USA: retry ${attempt.retries}/3 in ${delay/1000}s.`);
+  window.setTimeout(async () => {
+    if (!current() || sessionTransitioning) return;
+    try {
+      await stopBridgeRuntime("Cruis'n USA retry",true,true);
+      if (!current()) return;
+      resetDirectTransportReadiness();
+      pendingDirectLaunchRole = el.launchDirectGame.checked ? "join" : null;
+      attempt.scheduled = false;
+      await startBridge();
+    } catch (error) {
+      attempt.scheduled = false;
+      log(String(error));
+      if (current() && !retryCruisn()) { pendingDirectLaunchRole=null; setStatus("Bridge error","bad"); }
+    }
+  },delay);
+  return true;
+}
+
+async function stopBridgeRuntime(reason: string, automatic: boolean, retry = false) {
+  if (!retry) cruisnAttempt = null;
   if (sessionTransitioning) {
     throw new Error("Another tunnel reset is already in progress.");
   }
 
   sessionTransitioning = true;
+  delete el.directConnectAddress.dataset.zhrRoom;
+  delete el.directConnectAddress.dataset.zhrDisplay;
+  if (el.directProfile.value === "cnc_generals_zero_hour_remastered") {
+    el.directConnectAddress.textContent = getDirectProfile().connectAddress;
+  }
   screenMirrorState = null;
   clearJoinedPcemRoom();
   updateButtons();
@@ -9264,14 +9477,11 @@ async function hostRoom() {
 
   const roomCode = generateRoomCode();
   el.roomCode.value = roomCode;
-  const confirmed = await showHostRoomDialog(roomCode);
-  if (!confirmed) {
+  if (!await showHostRoomDialog(roomCode)) {
     log("Host room cancelled before the tunnel was started.");
     return;
   }
-
   await resetBridgeForNewSession("starting a new host room");
-
   await saveConfig();
   log(`New host room code: ${el.roomCode.value}`);
   resetDirectTransportReadiness();
@@ -9464,6 +9674,9 @@ async function joinRoomWithProfileLookup() {
   }
   el.roomCode.value = roomCode;
   await withBusyOverlay("Checking the room's game profile...", () => resolveJoinProfileFromCode(roomCode), "Joining room");
+  if (activeAppMode() === "direct_game" && el.directProfile.value === "soldat") {
+    if (!window.confirm("Soldat JOIN — enter IP 127.0.0.1 and port 40000 in Join Game. Change the default destination port 23073 to 40000. Leave the local player port unchanged.")) return;
+  }
 
   await resetBridgeForNewSession("starting a new join session");
   if (activeAppMode() === "pcem") prepareJoinedPcemRoom(roomCode);
@@ -9517,10 +9730,13 @@ async function joinRoomWithProfileLookup() {
   }
 
   resetDirectTransportReadiness();
+  cruisnAttempt = activeAppMode() === "direct_game" && el.directProfile.value === "cruisinusa"
+    ? {room:el.roomCode.value, retries:0, scheduled:false} : null;
   pendingDirectLaunchRole = activeAppMode() === "direct_game" && el.launchDirectGame.checked ? "join" : null;
   try {
     await startBridge();
   } catch (error) {
+    if (retryCruisn()) { log(String(error)); return; }
     pendingDirectLaunchRole = null;
     clearJoinedPcemRoom();
     throw error;
@@ -9569,6 +9785,25 @@ async function init() {
 
   await listen<BridgeEvent>("bridge-event", (event) => {
     const e = event.payload;
+    if (e.kind === "zhr-path") {
+      const [room, display] = e.message.split("|");
+      if (!sessionTransitioning && display && room && room === el.roomCode.value.trim()
+          && activeAppMode() === "direct_game" && el.directProfile.value === "cnc_generals_zero_hour_remastered") {
+        el.directConnectAddress.dataset.zhrRoom = room;
+        el.directConnectAddress.dataset.zhrDisplay = display;
+        el.directConnectAddress.textContent = display;
+        log(`ZHR 165 · ${display}`);
+      }
+      return;
+    }
+    if (["stopped", "disconnected", "error"].includes(e.kind)
+        && el.directConnectAddress.dataset.zhrRoom) {
+      delete el.directConnectAddress.dataset.zhrRoom;
+      delete el.directConnectAddress.dataset.zhrDisplay;
+      if (el.directProfile.value === "cnc_generals_zero_hour_remastered") {
+        el.directConnectAddress.textContent = getDirectProfile().connectAddress;
+      }
+    }
     if (screenMirrorState && ["connected", "started", "disconnected", "stopped"].includes(e.kind)) {
       // Screen Mirror lifecycle is scoped by session ID. Generic queued events
       // from an earlier bridge cannot change this room's state.
@@ -9611,6 +9846,7 @@ async function init() {
       bridgeRunning = true;
       setStatus("Rust bridge connected", "ok");
       log(e.message);
+      if (cruisnAttempt && markDirectTransportReady(e.message)) cruisnAttempt = null;
       if (pendingDirectLaunchRole && activeAppMode() === "direct_game" && markDirectTransportReady(e.message)) {
         const role = pendingDirectLaunchRole;
         pendingDirectLaunchRole = null;
@@ -9630,6 +9866,7 @@ async function init() {
       setStatus("Bridge status", "warn");
       log(e.message);
     } else if (e.kind === "error") {
+      if (retryCruisn()) { log(e.message); return; }
       pendingDirectLaunchRole = null;
       setStatus("Bridge error", "bad");
       log(e.message);
@@ -9939,7 +10176,7 @@ el.directProfile.addEventListener("change", () => {
     el.directRole.value === "host" ? "host" : "join",
   );
   el.directServerExe.value = servers[lastDirectProfile]
-    || (lastDirectProfile === "battlefield_vietnam" ? defaultConfig.direct_server_executables?.battlefield_vietnam : "")
+    || (["battlefield_vietnam", "opensoldat", "soldat", "midnight_club_la"].includes(lastDirectProfile) ? defaultConfig.direct_server_executables?.[lastDirectProfile] : "")
     || "";
   el.directServerArguments.value = Object.prototype.hasOwnProperty.call(serverArguments, lastDirectProfile)
     ? serverArguments[lastDirectProfile]
@@ -10111,6 +10348,7 @@ el.directServerArguments.addEventListener("change", async () => {
 
 el.directGameExe.addEventListener("input", () => {
   refreshAutomaticQuakeMode(false);
+  if (el.directProfile.value === "openkeeper") refreshGameInfo();
   if (el.directProfile.value === "quake") updateDirectProfileUi(false);
   resetFirewallUi("Game executable changed. Use Check firewall when you want to verify the rules.");
 });
@@ -10292,6 +10530,56 @@ el.ggc2PatchBtn.addEventListener("click", () => {
   if (bridgeRunning || sessionTransitioning) { log("Stop the GNH session and close Guns, Gore & Cannoli 2 before patching its LAN module."); return; }
   const path=el.directGameExe.value.trim();
   void withBusyOverlay("Patching the selected GGC2 LAN module; the original DLL is backed up…",async()=>{log(await invoke<string>("patch_ggc2_module",{path}));}).catch(e=>log(`GGC2 patch failed: ${e}`));
+});
+
+el.extraPatchBtn.addEventListener("click", async () => {
+  const id = el.directProfile.value;
+  try {
+    if (id === "cnc_generals_zero_hour_remastered") {
+      if (bridgeRunning || sessionTransitioning || joinRoomBusy) {log("Stop the GNH session before applying Patch.");return;}
+      const path=el.directGameExe.value.trim();
+      if (!window.confirm("Download missing GNH-LAN64.exe and license files from www.siljo-planet.net (up to 30 MB)? GNH checks both files and keeps the original game unchanged.")) return;
+      const message=await withBusyOverlay("Checking installed ZHR files…",async()=>{
+        const unlisten=await listen<string>("zhr-patch-progress",({payload})=>{ el.busyOverlayMessage.textContent=payload; });
+        try {return await invoke<string>("patch_zhr",{path});}
+        finally {unlisten();}
+      });
+      log(message);
+      if (el.directProfile.value===id && el.directGameExe.value.trim()===path) setStatus("ZHR patch ready","ok");
+    } else if (id === "openkeeper") {
+      if (bridgeRunning || sessionTransitioning) { log("Stop the GNH session before changing the OpenKeeper launcher."); return; }
+      const path = el.directGameExe.value.trim();
+      await withBusyOverlay("Checking OpenKeeper launcher…", async () => {
+        const selected = await invoke<string>("patch_openkeeper", {path});
+        if (el.directProfile.value !== id || el.directGameExe.value.trim() !== path) return;
+        const previous = config;
+        el.directGameExe.value = selected;
+        try {
+          await saveConfig();
+        } catch (error) {
+          el.directGameExe.value = path;
+          config = previous;
+          throw error;
+        }
+        resetFirewallUi("OpenKeeper launcher changed.");
+        refreshGameInfo();
+        log(`OpenKeeper launcher saved: ${selected}. The original BAT is unchanged.`);
+      });
+    } else if (id === "gforce") {
+      if (bridgeRunning || sessionTransitioning) { log("Stop GNH and close G-Force first."); return; }
+      const path = el.directGameExe.value.trim();
+      await withBusyOverlay("Checking G-Force and saving backup…", async () => {
+        log(await invoke<string>("patch_gforce", {path}));
+      });
+    } else if (id === "midtown_madness2" || id === "nfs_porsche") {
+      await invoke("open_external_url",{url: id === "midtown_madness2"
+        ? "https://github.com/Dummiesman/mm2hook"
+        : "https://silentsblog.com/mods/need-for-speed-porsche-unleashed/"});
+    }
+  } catch (error) {
+    log(`Patch: ${error}`);
+    if (id==="cnc_generals_zero_hour_remastered") setStatus(String(error),"bad");
+  }
 });
 
 // Opt-in only: normal Host, Join and game launch never modify Longbow files.

@@ -5,6 +5,12 @@ const directForum = "/forum/game-network-helper-gnh.6";
 const legacyForum = "/forum/games-web-lobby-and-servers.3";
 
 const directThreads: Record<string, string> = {
+  "openkeeper": "/thread/guide-dungeon-keeper-ii-openkeeper.978",
+  "soldat": "/thread/guide-soldat.980",
+  "opensoldat": "/thread/guide-opensoldat.979",
+  "midnight_club_la": "/thread/guide-midnight-club-los-angeles.977",
+  "red_alert3": "/thread/guide-command-conquer-red-alert-3.976",
+  "cnc_generals_zero_hour_remastered": "/thread/guide-command-conquer-generals-zero-hour-remastered.975",
   "borderlands_pre_sequel": "/thread/guide-borderlands-the-pre-sequel.954",
   "borderlands": "/thread/guide-borderlands.955",
   "borderlands_2": "/thread/guide-borderlands-2.956",

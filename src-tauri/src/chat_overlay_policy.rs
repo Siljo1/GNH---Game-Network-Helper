@@ -1,7 +1,7 @@
 //! Chat is opt-in and scoped to the requested classic game profiles.
 pub const PROFILES: &[&str] = &[
     "atomic_bomberman", "age_of_empires2", "red_alert2", "red_alert2_yuri",
-    "diablo1", "devilutionx", "diablo2", "star_wars_gb",
+    "diablo1", "devilutionx", "diablo2", "diablo_first_person", "star_wars_gb",
     "star_wars_gb_clone_campaigns", "dune2000",
 ];
 

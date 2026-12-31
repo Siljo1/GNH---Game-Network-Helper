@@ -1,5 +1,9 @@
 # Building GNH from source
 
+## ZHR packaging in 0.7.165
+
+The regular GNH build has no ZHR engine build step. Players choose Patch for an on-demand download. See [optional engine build](../tools/gnh-lan/README.md) for engine maintenance.
+
 ## Windows prerequisites
 
 Use Windows x64, Node.js 24.x (24.15.0 or later) LTS/npm, Git, Rust **1.90.0** with the
@@ -27,7 +31,7 @@ frontend build. See [toolchain notes](TYPESCRIPT_7_0_2_SL.md).
 From the repository root in PowerShell:
 
 ```powershell
-powershell -NoProfile -File .	ools\prepare-windows-deps.ps1
+powershell -NoProfile -File .\tools\prepare-windows-deps.ps1
 ```
 
 This downloads and SHA-256 verifies the build-only Npcap SDK, official DOSBox

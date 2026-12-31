@@ -11,6 +11,11 @@ may request artwork from Siljo Planet. These requests expose ordinary connection
 information such as your public IP, requested URL and request time to that server.
 They are not a claim that the app is completely offline before Host/Join.
 
+After you confirm Patch for Zero Hour Remastered, GNH requests missing files
+over HTTPS from www.siljo-planet.net. Requests use fixed filenames. File
+checksums and your game path stay on your computer. Reusing verified files
+does not contact the download server for the patch.
+
 Creating or joining a room connects to the selected relay/rendezvous service.
 That service receives room identifiers, profile/role and connection metadata.
 Public room information can be visible in the room list. Chat messages go to

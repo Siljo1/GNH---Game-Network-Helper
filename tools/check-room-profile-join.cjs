@@ -51,7 +51,7 @@ assert.throws(()=>resolveAutoJoin({code:'AB12CD',rooms:[quake,quake],warnings:[]
 assert.throws(()=>resolveAutoJoin({code:'AB12CD',rooms:[],warnings:[]},'AB12CD',windows,dosbox),/No active HOST/);
 
 const parsed=ts.createSourceFile('main.ts',source,ts.ScriptTarget.Latest,true);
-const names=new Set(['activeAppMode','autoJoinCatalogs','applyAutoJoinSelection','resolveJoinProfileFromCode','joinRoom','joinRoomWithProfileLookup',
+const names=new Set(['retryCruisn','activeAppMode','autoJoinCatalogs','applyAutoJoinSelection','resolveJoinProfileFromCode','joinRoom','joinRoomWithProfileLookup',
  'matchedJoinRoom','detectedLocalDedicatedServer','profileUsesDedicatedToggle','useDedicatedServer','effectiveDirectPorts','configuredDirectPorts']);
 const functions=parsed.statements.filter(n=>ts.isFunctionDeclaration(n)&&names.has(n.name?.text)).map(n=>n.getText(parsed)).join('\n');
 assert.equal(parsed.statements.filter(n=>ts.isFunctionDeclaration(n)&&names.has(n.name?.text)).length,names.size);
@@ -68,7 +68,7 @@ function fixture({mode='direct_game',profile='quake3',reply=result(base({game_ke
  let elapsed=0; const sleeps=[];
  const context={config:clone(config),el,resolveAutoJoin,
   lookupRoomWithHostWait:(lookup,code,waiting)=>lookupRoomWithHostWait(lookup,code,waiting,{now:()=>elapsed,sleep:async ms=>{sleeps.push(ms);elapsed+=ms;}}),
-  directProfiles:direct,dosboxProfiles:clone(dosbox),joinRoomBusy:false,sessionTransitioning:false,bridgeRunning:false,pendingDirectLaunchRole:null,matchedDirectRoom:null,detectedDedicatedHost:null,lastDirectRole:'host',quakeMode:()=>'netquake',Promise,Error,console,
+  directProfiles:direct,dosboxProfiles:clone(dosbox),joinRoomBusy:false,sessionTransitioning:false,bridgeRunning:false,cruisnAttempt:null,pendingDirectLaunchRole:null,matchedDirectRoom:null,detectedDedicatedHost:null,lastDirectRole:'host',quakeMode:()=>'netquake',Promise,Error,console,
   relayCatalog:{nodes:{si:{key:'si',name:'Slovenia',ws_url:'wss://relay.invalid/pcem',host:'relay.invalid',udp_port:3011}}},
   getDirectProfile:id=>direct[id||el.directProfile.value],isWindowsGameMode:()=>['direct_game','ipxwrapper'].includes(el.appMode.value),
   formToConfig:()=>({...clone(context.config),app_mode:el.appMode.value,direct_profile:el.directProfile.value,dosbox_profile:el.dosboxProfile.value,direct_role:el.directRole.value,room_code:el.roomCode.value,direct_protocol:direct[el.directProfile.value].protocol,

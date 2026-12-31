@@ -1,4 +1,4 @@
-# Using GNH 0.7.149
+# Using GNH 0.7.165
 
 ## Before playing
 
@@ -39,9 +39,13 @@ LAN searches use UDP 14001. GNH handles them on a private collector at
 joining. An empty browser calls for checking `GNH LOBBY ROUTE` and UDP 14001
 on both PCs. A visible lobby alone only confirms discovery.
 
-## Multiplayer in 0.7.149
+## Six additional profiles
 
-Use GNH 0.7.149 on both PCs. Start Host first and join its room code from the second PC. Install matching game and mod versions. For LAN games, test on separate networks so a native LAN session cannot mask a tunnel failure.
+See the [setup table and two-player ZHR instructions](RELEASE_0.7.165.md) for Zero Hour Remastered, Red Alert 3, OpenKeeper, Midnight Club Los Angeles, Soldat and OpenSoldat. For ZHR use Patch with the original game selected. The optional LAN build and license are downloaded only when missing. A different file at the same path will stop installation. To remove the LAN build, close GNH and the game and remove only GNH-LAN64.exe and GNH-LAN64-LICENSE.md from GameData.
+
+## Multiplayer in 0.7.165
+
+Use GNH 0.7.165 on both PCs. Start Host first and join its room code from the second PC. Install matching game and mod versions. For LAN games, test on separate networks so a native LAN session cannot mask a tunnel failure.
 
 - **Silent Hill** — Start Silent Hill United from the launcher. Host a LAN room. On JOIN select the GNH entry in the LAN list. Skip the native LAN copy. GNH reads the gameplay port from the room announcement. Test with two players on separate networks. [Silent Hill United](https://github.com/Depmify/Silent-Hill-United-Public) · [Guide](https://www.siljo-planet.net/thread/guide-silent-hill.973)
 - **Jazzpunk: Director's Cut** — Install the same co-op mod on both PCs. Host a multiplayer session, then join by IP using 127.0.0.1 and TCP port 27960. [Jazzpunk Co-op](https://github.com/KonnektorHUN1/jazzpunk-coop) · [Guide](https://www.siljo-planet.net/thread/guide-jazzpunk-director-s-cut.971)

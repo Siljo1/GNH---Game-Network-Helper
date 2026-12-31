@@ -1,4 +1,10 @@
-# Validation — GNH 0.7.149
+# Validation — GNH 0.7.165
+
+## 0.7.165 — On-demand downloads and C&C networking
+
+In 0.7.164 the ZHR HOST sent 9,022 gameplay packets and received 8,824 over direct GNH P2P. The JOIN counters matched in reverse. The two processes used loopback on UDP 8086 and 8088. Neither side reported a local delivery failure or relay gameplay traffic. RA3 1.9 and 1.12 also recorded matching gameplay counters on private endpoints. Confirm Internet play on separate networks with positive public P2P gameplay counters in both directions. Check the relay counters separately.
+
+For 0.7.165, the Patch flow has checks for user cancellation, installation during a session, progress and listener cleanup. The native file checks cover incorrect lengths, SHA-256 mismatches and preservation of other files. Before release, test a fresh installation and an existing installation on Windows. The catalog checks cover all 263 labels. The OpenSoldat and emulator label changes do not represent new paired gameplay tests.
 
 ## 0.7.149 — HOTD2RE packet delivery
 

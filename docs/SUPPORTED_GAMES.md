@@ -1,8 +1,7 @@
 # Game and emulator profiles
 
-GNH **0.7.149** has 257 game and emulator profiles. The maintainer uses
-`tested` as a catalog label. Paired Windows logs confirm two-way game traffic
-through GNH for all four Borderlands profiles.
+GNH **0.7.165** has 263 game and emulator profiles. The maintainer uses
+`tested` as a catalog label. A label alone does not establish Internet or relay coverage.
 See [Validation](VALIDATION.md) for details.
 
 Each row lists the game's **tested** status, protocol and native ports, followed by
@@ -52,8 +51,10 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | Clive Barker's Jericho <!-- profile: jericho --><br>**tested** | udp · 28100, 28199<br>[Co-op mod](https://github.com/dolbaras/jericho-coop) · [Help](https://www.siljo-planet.net/thread/guide-clive-barker-s-jericho.876) |
 | Codename: Eagle <!-- profile: codename_eagle --><br>**tested** | udp · 210, 212<br>[Help](https://www.siljo-planet.net/thread/guide-codename-eagle.713) |
 | Colin McRae Rally 2.0 <!-- profile: colin_mcrae_rally2 --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-colin-mcrae-rally-2-0.649) |
+| Command & Conquer - Red Alert 3 <!-- profile: red_alert3 --><br>**tested** | udp · 8086-8095<br>[Downloads](https://cncnz.com/downloads/red-alert-3-downloads/) · [Help](https://www.siljo-planet.net/thread/guide-command-conquer-red-alert-3.976) |
 | Command & Conquer: Generals <!-- profile: cnc_generals --><br>**tested** | udp · 8086, 8088-8095<br>[GenPatcher](https://legi.cc/genpatcher/) · [Help](https://www.siljo-planet.net/thread/guide-command-conquer-generals.714) |
 | Command & Conquer: Generals Zero Hour <!-- profile: cnc_generals_zero_hour --><br>**tested** | udp · 8086, 8088-8095<br>[GenPatcher](https://legi.cc/genpatcher/) · [Help](https://www.siljo-planet.net/thread/guide-command-conquer-generals-zero-hour.715) |
+| Command & Conquer: Generals Zero Hour Remastered <!-- profile: cnc_generals_zero_hour_remastered --><br>**tested** | udp · 8086, 8088<br>[Remastered](https://commandcenter.uk/zero-hour-remastered) · [Help](https://www.siljo-planet.net/thread/guide-command-conquer-generals-zero-hour-remastered.975) |
 | Command & Conquer: Red Alert 2 <!-- profile: red_alert2 --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-command-conquer-red-alert-2-yuri-s-revenge.492) |
 | Command & Conquer: Red Alert 2 — Yuri's Revenge <!-- profile: red_alert2_yuri --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-command-conquer-red-alert-2-yuri-s-revenge.492) |
 | Commandos: Behind Enemy Lines <!-- profile: commandos --><br>**tested** | mixed · 4321-4322<br>[Help](https://www.siljo-planet.net/thread/guide-commandos-behind-enemy-lines.716) |
@@ -79,6 +80,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | Diablo First Person <!-- profile: diablo_first_person --><br>**tested** | tcp · 6112<br>[Diablo First Person](https://drelvak.pages.dev/diablo-first-person/) · [Help](https://www.siljo-planet.net/thread/guide-diablo-first-person.949) |
 | Diablo II <!-- profile: diablo2 --><br>**tested** | tcp · 4000, 6112<br>[Help](https://www.siljo-planet.net/thread/guide-diablo-ii.721) |
 | Dune 2000 <!-- profile: dune2000 --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-dune-2000.299) |
+| Dungeon Keeper 2 – OpenKeeper <!-- profile: openkeeper --><br>**tested** | mixed · 7575-7578<br>[OpenKeeper](https://github.com/tonihele/OpenKeeper) · [Help](https://www.siljo-planet.net/thread/guide-dungeon-keeper-ii-openkeeper.978) |
 | Dungeon Keeper <!-- profile: dungeon_keeper --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-dungeon-keeper-dungeon-keeper-the-deeper-dungeons.488) |
 | Dungeon Keeper / KeeperFX <!-- profile: keeperfx --><br>**tested** | udp · 5556<br>[KeeperFX](https://keeperfx.net/) · [Help](https://www.siljo-planet.net/thread/guide-dungeon-keeper.820) |
 | Dungeon Keeper 2 <!-- profile: dungeon_keeper2_ipx --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-dungeon-keeper-2.489) |
@@ -141,9 +143,10 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | Medal of Honor: Allied Assault / OpenMoHAA <!-- profile: mohaa --><br>**tested** | udp · 12203<br>[OpenMoHAA](https://www.openmohaa.org/) · [Help](https://www.siljo-planet.net/thread/guide-medal-of-honor-allied-assault.747) |
 | Mega Man X <!-- profile: mega_man_x --><br>**tested** | udp · 7777<br>[MegaManXSNESRecomp](https://github.com/mstan/MegaManXSNESRecomp) · [Help](https://www.siljo-planet.net/thread/guide-mega-man-x.972) |
 | Midnight Club II <!-- profile: midnight_club2 --><br>**tested** | udp · 9741<br>[Help](https://www.siljo-planet.net/thread/guide-midnight-club-ii.885) |
+| Midnight Club: Los Angeles <!-- profile: midnight_club_la --><br>**tested** | udp · 31000<br>[LARecomp](https://github.com/mzzvxm/larecomp) · [Help](https://www.siljo-planet.net/thread/guide-midnight-club-los-angeles.977) |
 | Midtown Madness <!-- profile: midtown_madness --><br>**tested** | directplay · 2300-2400<br>[Help](https://www.siljo-planet.net/thread/guide-midtown-madness.750) |
 | Midtown Madness <!-- profile: midtown_madness_ipx --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-midtown-madness-1.322) |
-| Midtown Madness 2 <!-- profile: midtown_madness2 --><br>**tested** | directplay · 2300-2400<br>[Help](https://www.siljo-planet.net/thread/guide-midtown-madness-2.751) |
+| Midtown Madness 2 <!-- profile: midtown_madness2 --><br>**tested** | directplay · 2300-2400<br>[MM2Hook](https://github.com/Dummiesman/mm2hook) · [Help](https://www.siljo-planet.net/thread/guide-midtown-madness-2.751) |
 | Midtown Madness 2 <!-- profile: midtown_madness2_ipx --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-midtown-madness-2.323) |
 | Minecraft Java Edition <!-- profile: minecraft_java --><br>**tested** | tcp · 25565<br>[Help](https://www.siljo-planet.net/thread/guide-minecraft-java.894) |
 | Monster Truck Madness <!-- profile: monster_truck_madness --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-monster-truck-madness-1.307) |
@@ -164,7 +167,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | Need for Speed: High Stakes <!-- profile: nfs_high_stakes --><br>**tested** | tcp · 1030<br>[Modern Patch](https://veg.by/en/projects/nfs4/) · [Help](https://www.siljo-planet.net/thread/guide-need-for-speed-high-stakes.757) |
 | Need for Speed: Hot Pursuit 2 <!-- profile: nfs_hp2 --><br>**tested** | tcp · 8511<br>[Help](https://www.siljo-planet.net/thread/guide-need-for-speed-hot-pursuit-2.759) |
 | Need for Speed: Most Wanted <!-- profile: nfs_most_wanted --><br>**tested** | mixed · 9900, 9999, 3658<br>[Help](https://www.siljo-planet.net/thread/guide-need-for-speed-most-wanted.762) |
-| Need for Speed: Porsche Unleashed <!-- profile: nfs_porsche --><br>**tested** | mixed · 9442<br>[Verok's Patch](https://community.pcgamingwiki.com/files/file/2708-veroks-verokster-need-for-speed-v-porsche-unleashed-patch-v106/) · [Help](https://www.siljo-planet.net/thread/guide-need-for-speed-porsche-unleashed.758) |
+| Need for Speed: Porsche Unleashed <!-- profile: nfs_porsche --><br>**tested** | mixed · 9442<br>[Verok's Patch](https://community.pcgamingwiki.com/files/file/2708-veroks-verokster-need-for-speed-v-porsche-unleashed-patch-v106/) · [SilentPatch](https://silentsblog.com/mods/need-for-speed-porsche-unleashed/) · [Help](https://www.siljo-planet.net/thread/guide-need-for-speed-porsche-unleashed.758) |
 | Need for Speed: ProStreet <!-- profile: nfs_prostreet --><br>**tested** | mixed · 10104, 10105<br>[Help](https://www.siljo-planet.net/thread/guide-need-for-speed-prostreet.763) |
 | Need for Speed: Rivals <!-- profile: nfs_rivals --><br>**tested** | mixed · 42127, 14219, 17502-17503<br>[TurboRivals](https://github.com/Turbotoster7/TurboRivals) · [Help](https://www.siljo-planet.net/thread/guide-need-for-speed-rivals.765) |
 | Need for Speed: Shift <!-- profile: nfs_shift --><br>**tested** | mixed · 18201, 18206, 3658, 1042<br>[Help](https://www.siljo-planet.net/thread/guide-need-for-speed-shift.764) |
@@ -177,6 +180,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | No One Lives Forever <!-- profile: nolf --><br>**tested** | udp · 27888<br>[Modernizer](https://haekb.itch.io/nolf-modernizer) · [Help](https://www.siljo-planet.net/thread/guide-no-one-lives-forever.766) |
 | No One Lives Forever 2 <!-- profile: nolf2 --><br>**tested** | udp · 26888<br>[Modernizer](https://haekb.itch.io/nolf2-modernizer) · [Multiplayer 1.3](https://community.pcgamingwiki.com/files/file/701-no-one-lives-forever-2-multiplayer-for-nolf-2-package_online_1_3/) · [Help](https://www.siljo-planet.net/thread/guide-no-one-lives-forever-2.767) |
 | OpenClonk <!-- profile: openclonk --><br>**tested** | tcp · 11111, 11112<br>[Official project](https://www.openclonk.org/) · [Help](https://www.siljo-planet.net/thread/guide-openclonk.896) |
+| OpenSoldat <!-- profile: opensoldat --><br>**tested** | udp · 23073<br>[Project](https://github.com/opensoldat/opensoldat) · [Help](https://www.siljo-planet.net/thread/guide-opensoldat.979) |
 | Outlaws (Classic) <!-- profile: outlaws --><br>**tested** | directplay · 2300-2400<br>[Help](https://www.siljo-planet.net/thread/guide-outlaws.768) |
 | Outlaws + Handful of Missions: Remaster <!-- profile: outlaws_remastered --><br>**tested** | udp · 5069<br>[Help](https://www.siljo-planet.net/thread/guide-outlaws-plus-handful-of-missions-remaster.831) |
 | Painkiller Black Edition <!-- profile: painkiller_black --><br>**tested** | udp · 3455<br>[Help](https://www.siljo-planet.net/thread/guide-painkiller-black-edition.769) |
@@ -208,6 +212,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | SimCity 4 <!-- profile: simcity_4 --><br>**tested** | tcp · 7240<br>[SC4MP](https://www.sc4mp.org/) · [Help](https://www.siljo-planet.net/thread/guide-simcity-4-deluxe-edition.782) |
 | SiN Gold <!-- profile: sin_gold --><br>**tested** | udp · 27015<br>[Help](https://www.siljo-planet.net/thread/guide-sin-gold.834) |
 | SiN Reloaded <!-- profile: sin_reloaded --><br>**tested** | udp · 28010<br>[Help](https://www.siljo-planet.net/thread/guide-sin-reloaded.835) |
+| Soldat <!-- profile: soldat --><br>**tested** | udp · 23073<br>[Website](https://www.soldat.pl/en/) · [Help](https://www.siljo-planet.net/thread/guide-soldat.980) |
 | Soldier of Fortune <!-- profile: soldier_of_fortune --><br>**tested** | udp · 28910-28911<br>[Help](https://www.siljo-planet.net/thread/guide-soldier-of-fortune.784) |
 | Soldier of Fortune II: Double Helix <!-- profile: soldier_of_fortune2 --><br>**tested** | udp · 20100<br>[Help](https://www.siljo-planet.net/thread/guide-soldier-of-fortune-ii-double-helix.783) |
 | Sonic Robo Blast 2 <!-- profile: srb2 --><br>**tested** | udp · 5029<br>[Help](https://www.siljo-planet.net/thread/guide-sonic-robo-blast-2.814) |

@@ -165,15 +165,8 @@ mod tests {
     }
 }
 
-// Only the selected installation can supply the native IPXWrapper endpoints.
-// UDP_TABLE_OWNER_PID is shared with the Direct IP host lookup. No LAN scans.
 #[cfg(windows)]
-pub fn ipx_owner(
-    exe: &std::path::Path,
-    dir: &std::path::Path,
-    port: u16,
-    observed: Option<SocketAddrV4>, default_ip:Ipv4Addr,
-) -> Option<SocketAddrV4> {
+fn local_image(pid: u32) -> Option<std::path::PathBuf> {
     use std::{
         ffi::{c_void, OsString},
         os::windows::ffi::OsStringExt,
@@ -190,24 +183,59 @@ pub fn ipx_owner(
         ) -> i32;
         fn CloseHandle(h: *mut c_void) -> i32;
     }
-    fn image(pid: u32) -> Option<PathBuf> {
-        let mut path = vec![0u16; 32768];
-        let mut len = path.len() as u32;
-        unsafe {
-            let h = OpenProcess(0x1000, 0, pid);
-            if h.is_null() {
-                return None;
-            }
-            let ok = QueryFullProcessImageNameW(h, 0, path.as_mut_ptr(), &mut len);
-            CloseHandle(h);
-            if ok == 0 {
-                return None;
-            }
+
+    let mut path = vec![0u16; 32768];
+    let mut len = path.len() as u32;
+    unsafe {
+        let h = OpenProcess(0x1000, 0, pid);
+        if h.is_null() {
+            return None;
         }
-        PathBuf::from(OsString::from_wide(&path[..len as usize]))
-            .canonicalize()
-            .ok()
+        let ok = QueryFullProcessImageNameW(h, 0, path.as_mut_ptr(), &mut len);
+        CloseHandle(h);
+        if ok == 0 {
+            return None;
+        }
     }
+    PathBuf::from(OsString::from_wide(&path[..len as usize]))
+        .canonicalize()
+        .ok()
+}
+
+// Detect the LAN IP chosen by the game itself. RA3Coop starts a child .game.
+// Keep shared discovery sockets out of the game port selection phase.
+#[cfg(windows)]
+pub fn cnc_endpoints(ra: bool, selected: &std::path::Path) -> Vec<SocketAddrV4> {
+    let Ok(rows) = windows::listeners() else { return Vec::new() };
+    let selected = if ra {
+        super::profiles::red_alert3::files(selected).ok().and_then(|(image,_,_)|image.canonicalize().ok())
+    } else { selected.canonicalize().ok() };
+    let mut owners = HashMap::new();
+    let mut result = Vec::new();
+    for row in rows {
+        let ip = *row.address.ip();
+        if row.pid == std::process::id() {continue}
+        if ra && (ip.is_unspecified() || !matches!(row.address.port(),8086 | 8094 | 8095)) {continue}
+        let matches = owners.entry(row.pid).or_insert_with(|| {
+            let Some(path) = local_image(row.pid) else { return false };
+            selected.as_ref() == Some(&path)
+        });
+        if *matches { result.push(row.address); }
+    }
+    result.sort_unstable();
+    result.dedup();
+    result
+}
+
+// Only the selected installation can supply the native IPXWrapper endpoints.
+// UDP_TABLE_OWNER_PID is shared with the Direct IP host lookup. No LAN scans.
+#[cfg(windows)]
+pub fn ipx_owner(
+    exe: &std::path::Path,
+    dir: &std::path::Path,
+    port: u16,
+    observed: Option<SocketAddrV4>, default_ip:Ipv4Addr,
+) -> Option<SocketAddrV4> {
     let table = windows::listeners().ok()?;
     let rows: Vec<_> = table
         .iter()
@@ -220,7 +248,7 @@ pub fn ipx_owner(
         .filter(|r| r.address.port() == port && r.pid != std::process::id())
     {
         if !seen.insert(row.pid) { continue; }
-        let Some(path) = image(row.pid) else { continue };
+        let Some(path) = local_image(row.pid) else { continue };
         if path != exe && path.parent() != Some(dir) {
             continue;
         }
@@ -230,4 +258,67 @@ pub fn ipx_owner(
         found = Some(crate::ipx_native::endpoint(&rows, row.pid, observed, default_ip)?);
     }
     found
+}
+
+// Do not ask the remote player for a target IP. Use the actual local
+// IPv4 listener when present, including an explicit loopback-only bind.
+pub fn game_server_target(port:u16,routed:Ipv4Addr)->Ipv4Addr {
+    #[cfg(windows)]
+    if let Ok(rows)=windows::listeners() {
+        let mut ips:Vec<_>=rows.iter().filter(|row| row.address.port()==port && row.pid!=std::process::id())
+            .map(|r|*r.address.ip()).filter(|ip|!ip.is_multicast() && *ip!=Ipv4Addr::BROADCAST).collect();
+        ips.sort_unstable();
+        ips.dedup();
+        if ips.len()==1 && !ips[0].is_unspecified() {return ips[0];}
+        if ips.contains(&Ipv4Addr::LOCALHOST) && !ips.contains(&routed) {return Ipv4Addr::LOCALHOST;}
+    }
+    routed
+}
+
+#[cfg(windows)]
+pub fn watch_server(port:u16,soldat:bool,stop:std::sync::Arc<std::sync::atomic::AtomicBool>,log:impl Fn(String)) {
+    use std::{os::windows::process::CommandExt,process::Command,sync::atomic::Ordering};
+    let Some(system)=std::env::var_os("SystemRoot") else {return};
+    let netstat=std::path::PathBuf::from(system).join("System32").join("netstat.exe");
+    let keeper=port==7575;
+    let title=match port {7575=>"OpenKeeper",31000=>"Midnight Club LA",23073 if soldat=>"Soldat",_=>"OpenSoldat"};
+    let mut previous=String::new();
+    let mut polls=0;
+    while !stop.load(Ordering::SeqCst) {
+        let result=Command::new(&netstat).args(["-ano"]).creation_flags(0x08000000).output();
+        let data=match result {
+            Ok(output) if output.status.success()=>output.stdout,
+            _=>{log(format!("{title} HOST: could not read local listener status."));return;}
+        };
+        let mut sockets=Vec::new();
+        for line in String::from_utf8_lossy(&data).lines() {
+            let fields:Vec<_>=line.split_whitespace().collect();
+            if fields.len()<4 {continue;}
+            let proto=fields[0];
+            if proto!="UDP" && !(keeper && proto=="TCP" && fields[2].ends_with(":0")) {continue;}
+            let Ok(addr)=fields[1].parse::<std::net::SocketAddr>() else {continue};
+            if !(if keeper {(7575..=7578).contains(&addr.port())} else {addr.port()==port}) {continue;}
+            let Ok(pid)=fields.last().unwrap().parse::<u32>() else {continue};
+            if pid==std::process::id() {continue;}
+            let name=local_image(pid).and_then(|path|path.file_name().map(|n|n.to_string_lossy().into_owned()))
+                .unwrap_or_else(||format!("PID {pid}"));
+            sockets.push(format!("{proto} {addr} ({name})"));
+        }
+        sockets.sort();
+        let state=if sockets.is_empty() {
+            (if keeper {"No TCP/UDP listeners on 7575-7578. Create the room in OpenKeeper first."}
+            else if port==31000 {"No UDP 31000 listener. Start larecomp_relay_server.exe on HOST."}
+            else if soldat {"No UDP 23073 listener. Start the Soldat server via starter.exe."}
+            else {"No UDP 23073 listener. Start the OpenSoldat server on HOST before JOIN connects."}).to_string()
+        } else { sockets.join(", ") };
+        if state!=previous || (sockets.is_empty() && polls==10) {
+            log(format!("{title} HOST local sockets: {state}"));
+            previous=state;
+        }
+        polls+=1;
+        for _ in 0..20 {
+            if stop.load(Ordering::SeqCst) {return;}
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    }
 }

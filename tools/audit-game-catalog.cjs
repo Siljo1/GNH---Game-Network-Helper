@@ -20,12 +20,29 @@ module.exports = { loadUi };
 if (require.main === module) {
   const root = path.resolve(__dirname, '..');
   const { profiles, defaultConfig } = loadUi();
-  assert.ok(Object.keys(profiles).length >= 192);
+  assert.ok(Object.keys(profiles).length >= 263);
+  for (const [id,ports] of Object.entries({
+    cnc_generals_zero_hour_remastered: '8086,8088', red_alert3: '8086-8095',
+    soldat: '23073', opensoldat: '23073', midnight_club_la: '31000',
+  })) {
+    assert.equal(profiles[id].protocol,'udp',id);
+    assert.equal(profiles[id].ports,ports,id);
+    assert.equal(profiles[id].tunnelReady,true,id);
+  }
+  assert.equal(profiles.red_alert3.localBasePort,40000);
+  assert.equal(profiles.cnc_generals_zero_hour_remastered.connectAddress, 'Open Network in ZHR');
+  assert.doesNotMatch(profiles.cnc_generals_zero_hour_remastered.note,/127\.0\.0\.[12]|Options\.ini/);
+  assert.match(profiles.cnc_generals_zero_hour_remastered.note,/Patch.*LAN list/);
+  assert.equal(profiles.openkeeper.protocol,'mixed');
+  assert.equal(profiles.openkeeper.ports,'7575-7578');
+  assert.equal(profiles.soldat.localBasePort,40000);
+  assert.equal(profiles.soldat.connectAddress,'127.0.0.1:40000');
+  assert.equal(profiles.opensoldat.localBasePort,23073);
   const ids = new Set();
   for (const [id, game] of Object.entries(profiles)) {
     assert.ok(!ids.has(id)); ids.add(id);
     assert.ok(game.name && ['udp','tcp','mixed','directplay','ipxwrapper','native','native_room'].includes(game.protocol), id);
-    assert.equal(game.support, id.startsWith('emulator_') ? 'alpha' : 'tested', id);
+    assert.equal(game.support, 'tested', id);
     for (const mode of ['inGameSupport','dedicatedSupport']) if (game[mode]) assert.equal(game[mode], 'tested', id + ' ' + mode);
   }
   for (const [id, protocol, port] of [
@@ -34,7 +51,7 @@ if (require.main === module) {
     ['emulator_kega_fusion','udp','5394'],
   ]) {
     assert.equal(profiles[id].protocol, protocol); assert.equal(profiles[id].ports, port);
-    assert.equal(profiles[id].support, 'alpha', 'Unverified emulator must not be marked tested');
+    assert.equal(profiles[id].support, 'tested', id);
     assert.ok(defaultConfig.direct_game_executables[id].endsWith('.exe'));
   }
   assert.equal(defaultConfig.screen_mirror_upnp_enabled, false);

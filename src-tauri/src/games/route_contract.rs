@@ -6,6 +6,12 @@ use super::GameId;
 
 pub fn validate(id: GameId, protocol: &str, local_base: u16, native_ports: &[u16]) -> Result<(), String> {
     let (name, expected, base, required): (&str, &str, Option<u16>, &[u16]) = match id {
+        GameId::RedAlert3 => ("Red Alert 3","udp",None,&[8086,8087,8088,8089,8090,8091,8092,8093,8094,8095]),
+        GameId::CncGeneralsZeroHourRemastered => ("Zero Hour Remastered","udp",None,&[8086,8088]),
+        GameId::OpenKeeper => ("OpenKeeper","mixed",Some(7575),&[7575,7576,7577,7578]),
+        GameId::Soldat => ("Soldat","udp",Some(40000),&[23073]),
+        GameId::OpenSoldat => ("OpenSoldat","udp",Some(23073),&[23073]),
+        GameId::MidnightClubLa => ("Midnight Club: Los Angeles","udp",Some(31000),&[31000]),
         GameId::BorderlandsPreSequel => ("Borderlands - The Pre-Sequel", "udp", Some(super::borderlands::GAME_PORT), super::profiles::borderlands_pre_sequel::PORTS),
         GameId::Borderlands => ("Borderlands (Classic)", "udp", Some(super::borderlands::GAME_PORT), super::profiles::borderlands::PORTS),
         GameId::Borderlands2 => ("Borderlands 2", "udp", Some(super::borderlands::GAME_PORT), super::profiles::borderlands_2::PORTS),

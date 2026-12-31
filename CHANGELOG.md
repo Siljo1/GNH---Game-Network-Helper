@@ -1,6 +1,13 @@
 # Changelog
 
-Current source version **0.7.149**. See [Validation](docs/VALIDATION.md) for test coverage.
+Current source version **0.7.165**. See [Validation](docs/VALIDATION.md) for test coverage.
+
+## 0.7.165 — Game profiles and on-demand ZHR installation
+
+- Add profiles and guides for Zero Hour Remastered, Red Alert 3, Midnight Club Los Angeles, OpenKeeper, Soldat and OpenSoldat.
+- Download the optional ZHR engine and license through Patch. Reuse verified 0.7.164 files. Normal GNH builds omit the 30 MB engine.
+- Add C&C P2P gameplay counters, local OpenKeeper and G-Force setup and links to MM2Hook and SilentPatch.
+- Update the catalog to 263 TESTED labels. See the [release notes](docs/RELEASE_0.7.165.md) for verification scope.
 
 ## 0.7.149 — HOTD2RE packet delivery
 

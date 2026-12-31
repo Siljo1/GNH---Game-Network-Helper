@@ -48,7 +48,7 @@
     "check:coop-games": "node tools/check-coop-games-132.cjs"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.0.0",
+    "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.0.0"
   },
   "devDependencies": {

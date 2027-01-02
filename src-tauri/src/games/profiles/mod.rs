@@ -95,7 +95,6 @@ pub mod nfs_prostreet;
 pub mod nfs_shift;
 pub mod nfs_rivals;
 pub mod quake;
-pub mod revolt;
 pub mod rtcw;
 pub mod rune;
 pub mod serious_sam_fe;
@@ -124,7 +123,6 @@ pub mod dungeon_keeper2;
 pub mod motocross_madness;
 pub mod motocross_madness2;
 pub mod sega_rally2;
-pub mod toca2;
 pub mod carmageddon2;
 pub mod forsaken;
 pub mod heroes3;
@@ -302,7 +300,6 @@ pub fn resolve(profile: &str) -> Option<super::GameSpec> {
         nfs_shift::PROFILE => Some(nfs_shift::SPEC),
         nfs_rivals::PROFILE => Some(nfs_rivals::SPEC),
         quake::PROFILE => Some(quake::SPEC),
-        revolt::PROFILE => Some(revolt::SPEC),
         rtcw::PROFILE => Some(rtcw::SPEC),
         rune::PROFILE => Some(rune::SPEC),
         serious_sam_fe::PROFILE => Some(serious_sam_fe::SPEC),
@@ -331,7 +328,6 @@ pub fn resolve(profile: &str) -> Option<super::GameSpec> {
         motocross_madness::PROFILE => Some(motocross_madness::SPEC),
         motocross_madness2::PROFILE => Some(motocross_madness2::SPEC),
         sega_rally2::PROFILE => Some(sega_rally2::SPEC),
-        toca2::PROFILE => Some(toca2::SPEC),
         carmageddon2::PROFILE => Some(carmageddon2::SPEC),
         forsaken::PROFILE => Some(forsaken::SPEC),
         heroes3::PROFILE => Some(heroes3::SPEC),

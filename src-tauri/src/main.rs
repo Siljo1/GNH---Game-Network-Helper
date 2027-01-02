@@ -5,6 +5,7 @@ mod ipx_native;
 mod ipx_metrics;
 mod longbow2_patch;
 mod local150;
+mod gta_server;
 mod cnc_internet;
 #[cfg(any(windows, test))]
 mod zhr_options;
@@ -32,6 +33,8 @@ mod lobby_route;
 mod lobby_hooks;
 #[cfg(windows)]
 mod game_elevation;
+#[cfg(windows)]
+mod turbo_rivals;
 #[cfg(windows)]
 mod road_rash_launch;
 #[cfg(windows)]
@@ -480,6 +483,18 @@ fn config_from_value(v: Value) -> AppConfig {
         forward_to_relay: value_bool(&v, "forward_to_relay", d.forward_to_relay),
         inject_received: value_bool(&v, "inject_received", d.inject_received),
     };
+    if let Some(old) = cfg.direct_game_executables.get("toca2").filter(|s| !s.trim().is_empty()).cloned() {
+        let ipx = cfg.direct_game_executables.get("toca2_ipx");
+        if ipx.is_none() || ipx == d.direct_game_executables.get("toca2_ipx") {
+            cfg.direct_game_executables.insert("toca2_ipx".into(),old);
+        }
+    }
+    if cfg.direct_profile == "toca2" {
+        cfg.direct_profile = "toca2_ipx".into();
+        cfg.direct_protocol = "ipxwrapper".into();
+        cfg.direct_udp_ports.clear();
+        if cfg.app_mode == "direct_game" { cfg.app_mode = "ipxwrapper".into(); }
+    }
     if config_cleanup::retired_profile(&cfg.direct_profile) {
         let was_active = matches!(cfg.app_mode.as_str(), "direct_game" | "emulator");
         cfg.direct_profile = d.direct_profile.clone();
@@ -1161,7 +1176,12 @@ fn ipxwrapper_game_key_matches(returned: &str, expected: &str) -> bool {
         return true;
     }
     let aliases: &[&[&str]] = &[
-        &["lordsofmagic", "lordsofmagicse", "lom", "lomse"],
+        &["strongholdcrusader", "strongholdcrusaderhd"],
+        &["strongholdcrusaderextreme", "strongholdcrusaderextremehd"],
+        &["carmageddon2", "carma2"],
+        &["jediknight", "jediknightdf2"],
+        &["carmageddon3", "carmageddontdr2000"],
+        &["lordsofmagic", "lordsmagicse", "lordsofmagicse", "lom", "lomse"],
         &["starwarsracer", "swracer", "starwarsepisodeiracer", "starwarsepisode1racer"],
         &["worms2", "worms2plus"],
         &["fifa98", "fifaroadtoworldcup98"],
@@ -3613,7 +3633,7 @@ fn launch_dosbox_screen_mirror(
         let logging = settings.logging_enabled;
         let journal_path = helper_dir.join(format!("gnh-screenmirror-{role}-supervisor.log"));
         let mut journal = screen_mirror::Journal::open(&journal_path, logging)?;
-        journal.record(&format!("GNH 0.7.165 LAUNCH REQUEST: room={} profile={} role={role} host={advertised_host} input=UDP {input} video=TCP {} helper={}", session.code, profile.key, input.saturating_add(1), helper.display()));
+        journal.record(&format!("GNH 0.7.172 LAUNCH REQUEST: room={} profile={} role={role} host={advertised_host} input=UDP {input} video=TCP {} helper={}", session.code, profile.key, input.saturating_add(1), helper.display()));
         let mut command = Command::new(&helper);
         command.current_dir(&helper_dir).env("GNH_NETPLAY_LOGS", if logging { "1" } else { "0" });
         if role == "host" {
@@ -6973,7 +6993,7 @@ fn spawn_gnh_p2p_lane(
                 emit_bridge_simple(
                     &app,
                     "warning",
-                    format!("GNH 0.7.165 P2P {namespace_thread}: UDP socket failed ({error}); relay fallback remains active."),
+                    format!("GNH 0.7.172 P2P {namespace_thread}: UDP socket failed ({error}); relay fallback remains active."),
                 );
                 return;
             }
@@ -6982,7 +7002,7 @@ fn spawn_gnh_p2p_lane(
             emit_bridge_simple(
                 &app,
                 "warning",
-                format!("GNH 0.7.165 P2P {namespace_thread}: nonblocking setup failed ({error}); relay fallback remains active."),
+                format!("GNH 0.7.172 P2P {namespace_thread}: nonblocking setup failed ({error}); relay fallback remains active."),
             );
             return;
         }
@@ -7013,7 +7033,7 @@ fn spawn_gnh_p2p_lane(
             &app,
             "status",
             format!(
-                "GNH 0.7.165 P2P {namespace_thread}: rendezvous active; direct UDP hole punching is starting and relay stays on standby."
+                "GNH 0.7.172 P2P {namespace_thread}: rendezvous active; direct UDP hole punching is starting and relay stays on standby."
             ),
         );
 
@@ -7222,19 +7242,19 @@ fn spawn_gnh_p2p_lane(
                         format!("DOSBOX P2P path ready [{namespace_thread}]. See DOSBOX FLOW for the selected transport.")
                     } else if mesh_ready {
                         format!(
-                            "GNH 0.7.165 DIRECT P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; relay is standby only."
+                            "GNH 0.7.172 DIRECT P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; relay is standby only."
                         )
                     } else if expected_remote > 0 && adaptive_direct_ip && active_count > 0 {
                         format!(
-                            "GNH 0.7.165 PARTIAL P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; known Direct IP channels stay DIRECT per peer and only unresolved/offline peer paths use relay fallback."
+                            "GNH 0.7.172 PARTIAL P2P ACTIVE [{namespace_thread}]: {active_count}/{expected_remote} peer paths are direct; known Direct IP channels stay DIRECT per peer and only unresolved/offline peer paths use relay fallback."
                         )
                     } else if expected_remote > 0 {
                         format!(
-                            "GNH 0.7.165 P2P [{namespace_thread}] direct mesh not ready ({active_count}/{expected_remote}); relay fallback is active while hole punching continues."
+                            "GNH 0.7.172 P2P [{namespace_thread}] direct mesh not ready ({active_count}/{expected_remote}); relay fallback is active while hole punching continues."
                         )
                     } else {
                         format!(
-                            "GNH 0.7.165 P2P [{namespace_thread}] waiting for another player; relay/rendezvous remains ready."
+                            "GNH 0.7.172 P2P [{namespace_thread}] waiting for another player; relay/rendezvous remains ready."
                         )
                     },
                 );
@@ -7342,7 +7362,7 @@ fn spawn_gnh_p2p_lane(
                                             &app,
                                             "status",
                                             format!(
-                                                "GNH 0.7.165 RELIABLE FRAME RETAINED [{namespace_thread}]: id={id} bytes={} fragments={}; initial UDP send was incomplete. The full frame remains queued for the existing retry/ACK path. Incomplete initial sends={reliable_initial_send_failures}.",
+                                                "GNH 0.7.172 RELIABLE FRAME RETAINED [{namespace_thread}]: id={id} bytes={} fragments={}; initial UDP send was incomplete. The full frame remains queued for the existing retry/ACK path. Incomplete initial sends={reliable_initial_send_failures}.",
                                                 outgoing.payload.len(),
                                                 (outgoing.payload.len() + GNH_P2P_FRAGMENT_PAYLOAD - 1) / GNH_P2P_FRAGMENT_PAYLOAD,
                                             ),
@@ -7488,7 +7508,7 @@ fn spawn_gnh_p2p_lane(
                                                     &app,
                                                     "status",
                                                     format!(
-                                                        "GNH 0.7.165 Direct IP TCP ACK-gap fast repair active [{namespace_thread}]: direct RTT={} ms, smoothed RTT={} ms, adaptive retry timeout={} ms.",
+                                                        "GNH 0.7.172 Direct IP TCP ACK-gap fast repair active [{namespace_thread}]: direct RTT={} ms, smoothed RTT={} ms, adaptive retry timeout={} ms.",
                                                         peer.last_rtt_ms.unwrap_or(0),
                                                         peer.srtt_ms.unwrap_or(peer.last_rtt_ms.unwrap_or(0)),
                                                         adaptive_timeout.as_millis()
@@ -12173,12 +12193,12 @@ fn rewrite_directplay_tcp_stream_chunk(
 #[cfg(test)]
 mod directplay_rewrite_tests {
     use super::{
-        directplay_enum_callback, directplay_is_take_no_prisoners, directplay_is_toca2,
+        directplay_enum_callback, directplay_is_take_no_prisoners,
         directplay_local_callback_candidates, directplay_message_trace,
         directplay_preserves_nested_spdata_ports, directplay_rewrites_nested_winsock_spdata,
         directplay_rewrites_requestplayerid_placeholder, directplay_sanitizes_public_wan_sockaddr,
         directplay_tcp_listener_ports_from_netstat, directplay_uses_native_unspecified_spdata,
-        directplay_uses_same_network_admission_reply, directplay_uses_same_network_reply,
+        directplay_uses_same_network_reply,
         directplay_uses_virtual_enum_reply, directplay_uses_virtual_payload_identity,
         directplay_uses_virtual_remote_identity, directplay_uses_virtual_udp_identity, rewrite_directplay_enum_callback,
         rewrite_directplay_aoe_requestplayerid_placeholder, rewrite_directplay_callback_placeholder,
@@ -12521,17 +12541,10 @@ mod directplay_rewrite_tests {
         assert!(directplay_uses_native_unspecified_spdata("MechWarrior 4: Mercenaries"));
         assert!(!directplay_rewrites_requestplayerid_placeholder("MechWarrior 4: Mercenaries"));
 
-        let revolt_policy = games::isolated_directplay_policy(games::GameId::Revolt)
-            .expect("Re-Volt must keep an isolated DirectPlay transport policy");
-        assert!(revolt_policy.sanitize_public_wan_sockaddr);
-        assert!(revolt_policy.rewrite_nested_winsock_spdata);
-        assert!(revolt_policy.virtual_tcp_identity);
-        assert!(revolt_policy.virtual_udp_identity);
-        assert!(!directplay_uses_virtual_payload_identity("Re-Volt"));
-        assert!(directplay_uses_same_network_reply("Re-Volt"));
-        assert!(directplay_uses_same_network_admission_reply("Re-Volt"));
-        assert!(directplay_preserves_nested_spdata_ports("Re-Volt"));
-        assert!(directplay_uses_native_unspecified_spdata("Re-Volt"));
+        let classic = games::resolve("revolt");
+        assert_eq!(classic.id, games::GameId::IpxWrapper);
+        assert!(games::isolated_directplay_policy(classic.id).is_none());
+        assert_eq!(games::resolve("revolt_rvgl").id, games::GameId::RevoltRvgl);
         assert!(!directplay_uses_virtual_payload_identity("Outlaws (Classic)"));
 
         assert!(directplay_rewrites_requestplayerid_placeholder("Star Trek: Away Team"));
@@ -12690,7 +12703,7 @@ mod directplay_rewrite_tests {
             );
             assert_eq!(actual, non_ipv4);
             assert!(trace.is_none());
-            // Existing AoE/TOCA2 admission behavior still handles command 5 only.
+            // Existing AoE admission behavior still handles command 5 only.
             let (actual, trace) = rewrite_directplay_aoe_requestplayerid_placeholder(
                 &packet, DIRECTPLAY_PROXY_IP, DIRECTPLAY_PROXY_PORT,
             );
@@ -13066,14 +13079,6 @@ mod directplay_rewrite_tests {
     }
 
     #[test]
-    fn toca2_enables_public_wan_and_nested_spdata_sanitization() {
-        assert!(directplay_is_toca2("TOCA 2 Touring Cars"));
-        assert!(directplay_sanitizes_public_wan_sockaddr("TOCA 2 Touring Cars"));
-        assert!(directplay_rewrites_nested_winsock_spdata("TOCA 2 Touring Cars"));
-        assert!(!directplay_uses_same_network_reply("TOCA 2 Touring Cars"));
-    }
-
-    #[test]
     fn tnp_netstat_listener_parser_finds_rotated_dynamic_callback() {
         let sample = "\r\n  Proto  Local Address          Foreign Address        State           PID\r\n  TCP    0.0.0.0:26313          0.0.0.0:0              LISTENING       4242\r\n  TCP    127.0.0.1:31877        0.0.0.0:0              LISTENING       4242\r\n  TCP    127.0.0.1:40000        127.0.0.1:2400         ESTABLISHED     4242\r\n  TCP    0.0.0.0:9999           0.0.0.0:0              LISTENING       9999\r\n";
         assert_eq!(
@@ -13383,7 +13388,7 @@ fn spawn_swat3_udp_thread(
                                         &counters,
                                         "connected",
                                         format!(
-                                            "GNH 0.7.165 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X} [SWAT 3 LAN/P2P bridge]",
+                                            "GNH 0.7.172 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X} [SWAT 3 LAN/P2P bridge]",
                                             role.to_uppercase(),
                                             room_code.trim().to_uppercase(),
                                             udp_peers,
@@ -13442,7 +13447,7 @@ fn spawn_swat3_udp_thread(
         }
 
         let _ = direct_udp_send_with_p2p(&relay_socket, p2p_lane.as_ref(), &unregister);
-        emit_bridge(&app, &counters, "stopped", "GNH 0.7.165 SWAT 3 UDP bridge stopped.".to_string());
+        emit_bridge(&app, &counters, "stopped", "GNH 0.7.172 SWAT 3 UDP bridge stopped.".to_string());
     })
 }
 
@@ -14762,7 +14767,7 @@ fn spawn_step_on_it_udp_thread(
                                         &app,
                                         &counters,
                                         "connected",
-                                        format!("GNH 0.7.165 Step On It UDP/WebRTC tunnel registered. role={} room={} peers={} channel={channel_id:08X}", role.to_uppercase(), room_code.trim().to_uppercase(), udp_peers),
+                                        format!("GNH 0.7.172 Step On It UDP/WebRTC tunnel registered. role={} room={} peers={} channel={channel_id:08X}", role.to_uppercase(), room_code.trim().to_uppercase(), udp_peers),
                                     );
                                 }
                             } else if kind == "error" {
@@ -20447,7 +20452,6 @@ fn spawn_direct_game_udp_thread(
                                                     || directplay_is_moto_racer_dp2(&game_name)
                                                     || directplay_is_motocross_madness(&game_name)
                                                     || directplay_is_take_no_prisoners(&game_name)
-                                                    || directplay_is_toca2(&game_name)
                                                     || games::profiles::alien_nations::is_game_name(&game_name))
                                                     && destination_port == DIRECTPLAY_ENUM_PORT
                                                 {
@@ -24862,7 +24866,7 @@ fn spawn_direct_game_udp_thread(
                                         &counters,
                                         "connected",
                                         format!(
-                                            "GNH 0.7.165 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X}",
+                                            "GNH 0.7.172 Direct IP UDP tunnel registered. role={} room={} peers={} channel={:08X}",
                                             role.to_uppercase(),
                                             room_code.trim().to_uppercase(),
                                             udp_peers,
@@ -25061,7 +25065,7 @@ fn spawn_direct_game_udp_thread(
             }
         }
         let _ = direct_udp_send_with_p2p(&relay_socket, p2p_lane.as_ref(), &unregister);
-        emit_bridge(&app, &counters, "stopped", "GNH 0.7.165 Direct IP UDP tunnel stopped.".to_string());
+        emit_bridge(&app, &counters, "stopped", "GNH 0.7.172 Direct IP UDP tunnel stopped.".to_string());
     })
 }
 
@@ -26328,6 +26332,57 @@ fn nfs_mw_tcp_trace_preview(payload: &[u8]) -> String {
     text
 }
 
+// Do not block the TCP control loop while the host selects and loads a park.
+// Hand the first successful connection to the real client, never use a probe.
+async fn open_rct2_channel(
+    app: AppHandle, counters: Arc<Mutex<BridgeCounters>>, stop: Arc<AtomicBool>,
+    target: std::net::SocketAddrV4, channel: u32, local_sender: u32,
+    tx: mpsc::UnboundedSender<DirectTcpOutbound>, mut rx: mpsc::UnboundedReceiver<DirectTcpCommand>,
+) {
+    let port = target.port();
+    let connect = async {
+        let mut waiting = false;
+        loop {
+            if stop.load(Ordering::SeqCst) { return None; }
+            match TcpStream::connect(target).await {
+                Ok(stream) => return Some(Ok(stream)),
+                Err(e) if e.kind() == std::io::ErrorKind::ConnectionRefused => {
+                    if !waiting {
+                        emit_bridge(&app,&counters,"park-wait",format!("Waiting for game server: start the OpenRCT2 park on {target}. Retrying for up to 90 seconds."));
+                        waiting = true;
+                    }
+                    tokio::time::sleep(Duration::from_millis(750)).await;
+                }
+                Err(e) => return Some(Err(e)),
+            }
+        }
+    };
+    let result = tokio::select! {
+        _ = rx.recv() => {
+            if !stop.load(Ordering::SeqCst) {
+                emit_bridge(&app,&counters,"park-ended","OpenRCT2 JOIN closed before the park was available. Rejoin when ready.".into());
+            }
+            let _ = tx.send(DirectTcpOutbound::Closed(channel));
+            return;
+        }
+        result = tokio::time::timeout(Duration::from_secs(90), connect) => result,
+    };
+    if stop.load(Ordering::SeqCst) { return; }
+    match result {
+        Ok(Some(Ok(stream))) => {
+            if tx.send(DirectTcpOutbound::Frame(encode_direct_tcp_frame(DIRECT_TCP_OPEN_OK,local_sender,channel,port,&[]))).is_err() {return;}
+            emit_bridge(&app,&counters,"park-ready",format!("OpenRCT2 TCP channel {channel} connected to {target}."));
+            run_direct_tcp_stream(stream,channel,port,local_sender,counters,tx,rx,None,None,None,None,None,None,false,None).await;
+            return;
+        }
+        Ok(Some(Err(e))) => emit_bridge(&app,&counters,"error",format!("OpenRCT2 connection to {target} failed: {e}")),
+        Err(_) => emit_bridge(&app,&counters,"park-ended",format!("OpenRCT2 server {target} was not ready after 90 seconds. Start a park and retry JOIN.")),
+        Ok(None) => return,
+    }
+    let _ = tx.send(DirectTcpOutbound::Frame(encode_direct_tcp_frame(DIRECT_TCP_CLOSE,local_sender,channel,port,&[])));
+    let _ = tx.send(DirectTcpOutbound::Closed(channel));
+}
+
 async fn run_direct_tcp_stream(
     stream: TcpStream,
     channel: u32,
@@ -26336,7 +26391,7 @@ async fn run_direct_tcp_stream(
     counters: Arc<Mutex<BridgeCounters>>,
     outbound_tx: mpsc::UnboundedSender<DirectTcpOutbound>,
     mut command_rx: mpsc::UnboundedReceiver<DirectTcpCommand>,
-    ready_rx: Option<oneshot::Receiver<()>>,
+    ready_rx: Option<(oneshot::Receiver<()>, u64)>,
     incoming_directplay_rewrite: Option<(DirectPlayCoordinator, Ipv4Addr, bool, bool, bool, bool, bool, bool, bool, bool, &'static str)>,
     nfs_mw_dir_rewrite: Option<Ipv4Addr>,
     nfs_mw_sku_rewrite: Option<Ipv4Addr>,
@@ -26345,8 +26400,8 @@ async fn run_direct_tcp_stream(
     openclonk_reference: bool,
     longbow_report: Option<(AppHandle, Arc<Mutex<BridgeCounters>>, bool)>,
 ) {
-    if let Some(ready_rx) = ready_rx {
-        match tokio::time::timeout(Duration::from_secs(15), ready_rx).await {
+    if let Some((ready_rx, wait_seconds)) = ready_rx {
+        match tokio::time::timeout(Duration::from_secs(wait_seconds), ready_rx).await {
             Ok(Ok(())) => {}
             _ => {
                 let _ = outbound_tx.send(DirectTcpOutbound::Frame(encode_direct_tcp_frame(
@@ -26889,7 +26944,6 @@ fn directplay_uses_virtual_remote_identity(game_name: &str) -> bool {
     matches!(
         game_name.trim(),
         "MechWarrior 3"
-            | "Re-Volt"
             | "Star Wars: Galactic Battlegrounds Saga"
             | "Star Wars: Galactic Battlegrounds: Clone Campaigns"
             | "The Settlers III"
@@ -26923,16 +26977,11 @@ fn directplay_is_take_no_prisoners(game_name: &str) -> bool {
     game_name.trim().eq_ignore_ascii_case("Take No Prisoners")
 }
 
-fn directplay_is_toca2(game_name: &str) -> bool {
-    game_name.trim().eq_ignore_ascii_case("TOCA 2 Touring Cars")
-}
-
 // h167: synthetic packed-payload identity regressed Away Team before
 // ADDFORWARDREQUEST. Keep payload SockAddr
 // rewriting on the normal helper endpoint; socket-level legacy identity remains
 // independently available to the titles that still require it.
 fn directplay_uses_virtual_payload_identity(_game_name: &str) -> bool {
-    // Native two-PC captures rule out synthetic payload identity for Re-Volt.
     // Socket-level peer virtualization can stay enabled, but DirectPlay
     // packet/player-table SockAddr fields must retain same-network semantics.
     false
@@ -26941,23 +26990,12 @@ fn directplay_uses_virtual_payload_identity(_game_name: &str) -> bool {
 fn directplay_uses_native_unspecified_spdata(game_name: &str) -> bool {
     matches!(
         game_name.trim(),
-        "MechWarrior 4: Mercenaries" | "Re-Volt"
+        "MechWarrior 4: Mercenaries"
     )
 }
 
-fn directplay_uses_same_network_admission_reply(game_name: &str) -> bool {
-    // Native Re-Volt REQUESTPLAYERREPLY/SUPERENUMPLAYERSREPLY packets carry
-    // 0.0.0.0:2300 on LAN. Keep this separate from the broader WAN sanitizer.
-    game_name.trim().eq_ignore_ascii_case("Re-Volt")
-}
-
 fn directplay_rewrites_requestplayerid_placeholder(game_name: &str) -> bool {
-    // TOCA2's post-sweep trace reaches REQUESTPLAYERID with the legacy
-    // same-network 0.0.0.0:2300 callback and then dies before
-    // REQUESTPLAYERREPLY. AoE already has a proven narrow rewrite for this
-    // placeholder, so reuse only that admission rewrite here.
     directplay_is_age_of_empires(game_name)
-        || directplay_is_toca2(game_name)
         // 1NSANE's supplied traces stop at REQUESTPLAYERID with this exact
         // 0.0.0.0:2300 callback after enumeration has already succeeded.
         || games::profiles::insane::is_game_name(game_name)
@@ -26982,7 +27020,6 @@ fn directplay_sanitizes_public_wan_sockaddr(game_name: &str) -> bool {
                 | "MechWarrior 3"
                 | "MechWarrior 4: Mercenaries"
                 | "Outlaws (Classic)"
-                | "Re-Volt"
         )
         // AoE/AoE2 enumerate correctly with the normal helper endpoint, but
         // REQUESTPLAYERID can still carry either a public/NAT callback or the
@@ -27008,11 +27045,6 @@ fn directplay_sanitizes_public_wan_sockaddr(game_name: &str) -> bool {
         // endpoint before the session appears. If it advances into player-id
         // admission, keep any public/NAT callback on the helper too.
         || directplay_is_take_no_prisoners(game_name)
-        // TOCA 2 reaches REQUESTPLAYERID after a successful EnumSessions
-        // callback, but its live trace still advertises the JOIN machine's
-        // public/NAT endpoint. Keep that callback on the helper before HOST
-        // tries to use the unroutable 26313 address.
-        || directplay_is_toca2(game_name)
         // Sega Rally 2 live traces reach REQUESTPLAYERID over the relay but
         // advertise the JOIN machine's public/NAT callback address (for example
         // 193.x.x.x:26313). The HOST provider then tries to use that unreachable
@@ -27031,7 +27063,6 @@ fn directplay_rewrites_nested_winsock_spdata(game_name: &str) -> bool {
             | "Crimson Skies"
             | "MechWarrior 3"
             | "Outlaws (Classic)"
-            | "Re-Volt"
     )
         || games::profiles::insane::is_game_name(game_name)
         || directplay_is_age_of_empires(game_name)
@@ -27052,11 +27083,6 @@ fn directplay_rewrites_nested_winsock_spdata(game_name: &str) -> bool {
         // SPData can therefore reintroduce the JOIN public/LAN TCP/UDP route
         // after the outer REQUESTPLAYERID callback was already sanitized.
         || directplay_is_take_no_prisoners(game_name)
-        // TOCA 2 uses the same packed DirectPlay player/name-table records as
-        // the other legacy providers that leak nested TCP/UDP SOCKADDR_IN
-        // fields after the outer callback has been sanitized. Virtualize them
-        // proactively so admission cannot switch back to the public/LAN route.
-        || directplay_is_toca2(game_name)
         // Sega Rally 2 now gets through REQUESTPLAYERID/REQUESTPLAYERREPLY, but
         // live traces stall immediately after ADDFORWARDREQUEST and
         // SUPERENUMPLAYERSREPLY. Those messages carry packed-player Winsock
@@ -27067,12 +27093,11 @@ fn directplay_rewrites_nested_winsock_spdata(game_name: &str) -> bool {
 }
 
 fn directplay_preserves_nested_spdata_ports(game_name: &str) -> bool {
-    // MW4/Re-Volt preserve provider ports through native-unspecified
+    // MW4 preserves provider ports through native-unspecified
     // mode (0.0.0.0 + original 230x/2350 ports), matching confirmed LAN behavior.
     matches!(
         game_name.trim(),
         "MechWarrior 4: Mercenaries"
-            | "Re-Volt"
     )
 }
 
@@ -27083,8 +27108,7 @@ fn directplay_uses_virtual_udp_identity(game_name: &str) -> bool {
     // HOST provider waiting/frozen after SUPERENUMPLAYERSREPLY.
     matches!(
         game_name.trim(),
-        "Re-Volt"
-            | "Star Wars: Galactic Battlegrounds Saga"
+        "Star Wars: Galactic Battlegrounds Saga"
             | "Star Wars: Galactic Battlegrounds: Clone Campaigns"
             | "The Settlers III"
     )
@@ -27117,9 +27141,6 @@ fn directplay_uses_same_network_reply(game_name: &str) -> bool {
             // keep browser/admission semantics on 0.0.0.0:2300 while the
             // process-wide connect/sendto guard owns the real relay route.
             | "Road Rash"
-            // Native two-PC capture confirms Re-Volt also advertises the LAN
-            // service-provider endpoint as 0.0.0.0:2300.
-            | "Re-Volt"
             // h168 Away Team A/B: explicit 127.0.0.2 enumeration plus a
             // synthetic 198.18 socket peer reached admission but repeatedly
             // fell back into callback retries. Test the remaining legacy
@@ -27999,7 +28020,7 @@ fn spawn_swat3_tcp_thread(
                             counters.clone(),
                             outbound_tx.clone(),
                             command_rx,
-                            Some(ready_rx),
+                            Some((ready_rx,15)),
                             None,
                             None,
                             None,
@@ -28086,7 +28107,7 @@ fn spawn_swat3_tcp_thread(
                 let _ = command_tx.send(DirectTcpCommand::Close);
             }
             listener_handle.abort();
-            emit_bridge(&app, &counters, "stopped", "GNH 0.7.165 SWAT 3 TCP bridge stopped.".to_string());
+            emit_bridge(&app, &counters, "stopped", "GNH 0.7.172 SWAT 3 TCP bridge stopped.".to_string());
         });
     })
 }
@@ -28518,14 +28539,6 @@ fn spawn_direct_game_tcp_thread(
                     },
                 );
             }
-            if directplay && directplay_is_toca2(&game_name) {
-                emit_bridge(
-                    &app,
-                    &counters,
-                    "status",
-                    "TOCA2 HOTFIX132: public/NAT DirectPlay callbacks and packed-player Winsock SPData are sanitized to 127.0.0.2:2400; UDP 47624 and the first reverse TCP callback remain discovery-only until REQUESTPLAYERREPLY/CREATEPLAYER confirms admission.".to_string(),
-                );
-            }
             if directplay && directplay_is_age_of_empires(&game_name) {
                 emit_bridge(
                     &app,
@@ -28613,6 +28626,17 @@ fn spawn_direct_game_tcp_thread(
                                                 games::profiles::settlers4::host_tcp_ip(&game_name, target_ip, port), port,
                                             )
                                         };
+                                        if game_name.trim() == "RollerCoaster Tycoon 2" && port == 11753 {
+                                            if connections.contains_key(&channel) { continue; }
+                                            if connections.len() >= 64 {
+                                                let _ = tcp_send_binary!(encode_direct_tcp_frame(DIRECT_TCP_CLOSE,local_sender,channel,port,&[]));
+                                                continue;
+                                            }
+                                            let (tx,rx) = mpsc::unbounded_channel();
+                                            connections.insert(channel,(port,tx));
+                                            tokio::spawn(open_rct2_channel(app.clone(),counters.clone(),stop.clone(),target,channel,local_sender,outbound_tx.clone(),rx));
+                                            continue;
+                                        }
                                         let native_host_port = directplay_coordinator.as_ref()
                                             .filter(|coordinator| coordinator.alien_native_udp())
                                             .and_then(DirectPlayCoordinator::alien_host_tcp_port);
@@ -28914,7 +28938,10 @@ fn spawn_direct_game_tcp_thread(
                                                         ),
                                                     );
                                                 } else {
-                                                    if game_name.trim() == "OpenClonk" && error.kind() == std::io::ErrorKind::ConnectionRefused {
+                                                    if peer_identity_map.is_some() && game_name.trim() == "Need for Speed: Rivals"
+                                                        && matches!(port,42127|14219|17502) && error.kind() == std::io::ErrorKind::ConnectionRefused {
+                                                        emit_bridge(&app,&counters,"channel-warning",format!("TurboRivals server refused {target} on TCP channel {channel}. Check Start server if still playing. GNH room remains available. {error}"));
+                                                    } else if game_name.trim() == "OpenClonk" && error.kind() == std::io::ErrorKind::ConnectionRefused {
                                                         emit_bridge(&app, &counters, "warning", format!("OpenClonk HOST is not listening at {target}. Create or keep the HOST network lobby open, then join again from the game menu. TCP channel {channel} was closed; the GNH tunnel remains available."));
                                                     } else {
                                                         emit_bridge(&app, &counters, "error", format!("Could not connect TCP channel {channel} to {target}: {error}. Is the game/dedicated server listening?"));
@@ -29101,7 +29128,7 @@ fn spawn_direct_game_tcp_thread(
                                                     outbound_tx.clone(),
                                                     command_rx,
                                                     None,
-                                                    directplay_coordinator.clone().map(|coordinator| (coordinator, directplay_reply_proxy_ip, true, directplay_uses_same_network_reply(&game_name), directplay_sanitize_public_wan, directplay_preserve_enum_reply_sockaddr, directplay_rewrites_requestplayerid_placeholder(&game_name), directplay_rewrite_nested_spdata, directplay_is_motocross_madness_2(&game_name), directplay_uses_same_network_admission_reply(&game_name), "HOST->JOIN")),
+                                                    directplay_coordinator.clone().map(|coordinator| (coordinator, directplay_reply_proxy_ip, true, directplay_uses_same_network_reply(&game_name), directplay_sanitize_public_wan, directplay_preserve_enum_reply_sockaddr, directplay_rewrites_requestplayerid_placeholder(&game_name), directplay_rewrite_nested_spdata, directplay_is_motocross_madness_2(&game_name), false, "HOST->JOIN")),
                                                     None,
                                                     None,
                                                     None,
@@ -29344,7 +29371,7 @@ fn spawn_direct_game_tcp_thread(
                                     outbound_tx.clone(),
                                     command_rx,
                                     None,
-                                    directplay_coordinator.clone().map(|coordinator| (coordinator, directplay_reply_proxy_ip, true, directplay_uses_same_network_reply(&game_name), directplay_sanitize_public_wan, directplay_preserve_enum_reply_sockaddr, directplay_rewrites_requestplayerid_placeholder(&game_name), directplay_rewrite_nested_spdata, directplay_is_motocross_madness_2(&game_name), directplay_uses_same_network_admission_reply(&game_name), "HOST->JOIN")),
+                                    directplay_coordinator.clone().map(|coordinator| (coordinator, directplay_reply_proxy_ip, true, directplay_uses_same_network_reply(&game_name), directplay_sanitize_public_wan, directplay_preserve_enum_reply_sockaddr, directplay_rewrites_requestplayerid_placeholder(&game_name), directplay_rewrite_nested_spdata, directplay_is_motocross_madness_2(&game_name), false, "HOST->JOIN")),
                                     None,
                                     None,
                                     None,
@@ -29428,7 +29455,7 @@ fn spawn_direct_game_tcp_thread(
                             counters.clone(),
                             outbound_tx.clone(),
                             command_rx,
-                            Some(ready_rx),
+                            Some((ready_rx, if game_name.trim() == "RollerCoaster Tycoon 2" && port == 11753 { 95 } else { 15 })),
                             if directplay {
                                 directplay_coordinator.clone().map(|coordinator| {
                                     let proxy_ip = if is_host && directplay_uses_virtual_payload_identity(&game_name) {
@@ -29438,7 +29465,7 @@ fn spawn_direct_game_tcp_thread(
                                     } else {
                                         directplay_reply_proxy_ip
                                     };
-                                    (coordinator, proxy_ip, !is_host, directplay_uses_same_network_reply(&game_name), directplay_sanitize_public_wan, directplay_preserve_enum_reply_sockaddr, directplay_rewrites_requestplayerid_placeholder(&game_name), directplay_rewrite_nested_spdata, directplay_is_motocross_madness_2(&game_name), !is_host && directplay_uses_same_network_admission_reply(&game_name), if is_host { "JOIN->HOST" } else { "HOST->JOIN" })
+                                    (coordinator, proxy_ip, !is_host, directplay_uses_same_network_reply(&game_name), directplay_sanitize_public_wan, directplay_preserve_enum_reply_sockaddr, directplay_rewrites_requestplayerid_placeholder(&game_name), directplay_rewrite_nested_spdata, directplay_is_motocross_madness_2(&game_name), false, if is_host { "JOIN->HOST" } else { "HOST->JOIN" })
                                 })
                             } else {
                                 None
@@ -29567,15 +29594,6 @@ fn spawn_direct_game_tcp_thread(
                                             "status",
                                             format!(
                                                 "Take No Prisoners enumeration TCP callback {port} is crossing the helper relay; this proves discovery transport only. Waiting for the session to appear and REQUESTPLAYERID/CREATEPLAYER before declaring gameplay confirmed."
-                                            ),
-                                        );
-                                    } else if directplay_is_toca2(&game_name) {
-                                        emit_bridge(
-                                            &app,
-                                            &counters,
-                                            "status",
-                                            format!(
-                                                "TOCA 2 enumeration TCP callback {port} is crossing the helper relay; this proves discovery transport only. Waiting for sanitized REQUESTPLAYERID/REQUESTPLAYERREPLY/CREATEPLAYER before declaring gameplay confirmed."
                                             ),
                                         );
                                     } else if games::profiles::insane::is_game_name(&game_name) {
@@ -29964,37 +29982,6 @@ fn spawn_direct_game_tcp_thread(
                                         _ => {}
                                     }
                                 }
-                                if directplay_is_toca2(&game_name) {
-                                    match (direction, command) {
-                                        ("JOIN->HOST", 0x0005) if rewritten_to.is_some() => {
-                                            emit_bridge(
-                                                &app,
-                                                &counters,
-                                                "status",
-                                                format!(
-                                                    "TOCA2 CALLBACK SANITIZED: REQUESTPLAYERID SockAddr {before}{after}; HOST now sees the helper callback instead of the JOIN public/NAT address."
-                                                ),
-                                            );
-                                        }
-                                        ("HOST->JOIN", 0x0007) => {
-                                            emit_bridge(
-                                                &app,
-                                                &counters,
-                                                "status",
-                                                "DIRECTPLAY JOIN HANDSHAKE CONFIRMED: TOCA 2 Touring Cars REQUESTPLAYERREPLY reached JOIN through the helper relay; waiting for CREATEPLAYER/session admission.".to_string(),
-                                            );
-                                        }
-                                        ("JOIN->HOST", 0x0008) => {
-                                            emit_bridge(
-                                                &app,
-                                                &counters,
-                                                "status",
-                                                "GAME TRAFFIC CONFIRMED: TOCA 2 Touring Cars CREATEPLAYER crossed the local helper transport after callback/SPData sanitization; DirectPlay session admission is active.".to_string(),
-                                            );
-                                        }
-                                        _ => {}
-                                    }
-                                }
                                 if directplay_is_take_no_prisoners(&game_name) {
                                     match (direction, command) {
                                         ("HOST->JOIN", 0x0001) => {
@@ -30224,7 +30211,7 @@ fn spawn_direct_game_tcp_thread(
             for handle in listener_handles {
                 handle.abort();
             }
-            emit_bridge(&app, &counters, "stopped", "GNH 0.7.165 Direct IP TCP tunnel stopped.".to_string());
+            emit_bridge(&app, &counters, "stopped", "GNH 0.7.172 Direct IP TCP tunnel stopped.".to_string());
         });
     })
 }
@@ -31067,6 +31054,11 @@ fn patch_gforce(state: State<'_, BridgeState>, path:String)->Result<String,Strin
 #[tauri::command]
 fn join_gforce(path:String)->Result<String,String>{local150::gforce(path,false)}
 #[tauri::command]
+async fn add_gta_server_files(server_exe: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || gta_server::install(&server_exe))
+        .await.map_err(|e|e.to_string())?
+}
+#[tauri::command]
 fn gta_xml_port(path:String,config:String)->Result<u16,String>{local150::gta(path,config)}
 #[tauri::command]
 async fn preload_farcry(path:String)->Result<String,String>{
@@ -31593,7 +31585,7 @@ fn start_direct_game_bridge(
         let coordinator = DirectPlayCoordinator::new();
         coordinator.set_insane_admission_callbacks(matches!(resolved_game.id, games::GameId::Insane | games::GameId::AlienNations));
         coordinator.set_alien_native_udp(resolved_game.id == games::GameId::AlienNations);
-        // Title-scoped DirectPlay compatibility. MW4/Re-Volt match confirmed native
+        // Title-scoped DirectPlay compatibility. MW4 matches confirmed native
         // LAN packet semantics: 0.0.0.0 plus original TCP/UDP ports.
         if directplay_preserves_nested_spdata_ports(&cfg.game_name) {
             coordinator.set_preserve_spdata_ports(true);
@@ -32060,7 +32052,7 @@ fn start_direct_game_bridge(
         "started",
         if direct_protocol == "native_room" {
             format!(
-                "GNH 0.7.165 native multiplayer rendezvous room starting. role={} game={} room={} {}. GNH does not relay this game's native packets.",
+                "GNH 0.7.172 native multiplayer rendezvous room starting. role={} game={} room={} {}. GNH does not relay this game's native packets.",
                 role.to_uppercase(),
                 cfg.game_name,
                 cfg.room_code.trim().to_uppercase(),
@@ -32068,7 +32060,7 @@ fn start_direct_game_bridge(
             )
         } else {
             format!(
-                "GNH 0.7.165 Direct IP {} tunnel starting. role={} game={} room={} {}",
+                "GNH 0.7.172 Direct IP {} tunnel starting. role={} game={} room={} {}",
                 direct_protocol.to_uppercase(),
                 role.to_uppercase(),
                 cfg.game_name,
@@ -32671,70 +32663,16 @@ fn firewall_program_commands(path_var: &str, rules: &[String], protocol: &str) -
 }
 
 #[tauri::command]
-fn repair_windows_firewall(
-    game_exe: String,
-    server_exe: String,
-    hosts_aliases: Vec<String>,
-    protocol: String,
-    ports: String,
-) -> Result<String, String> {
-    let protocol = normalize_firewall_protocol(&protocol)?;
-    let ports = validate_firewall_ports(&ports)?;
-    let helper_path = std::env::current_exe()
-        .map_err(|e| format!("Could not resolve helper executable: {e}"))?
-        .to_string_lossy().to_string();
-    let game_path = game_exe.trim().to_string();
-    let server_path = server_exe.trim().to_string();
-
-    if game_path.is_empty() { return Err("Select the game's executable before repairing Windows Firewall.".into()); }
-    for (label, path) in [("game", &game_path), ("dedicated server", &server_path)] {
-        if !path.is_empty() && !std::path::Path::new(path).exists() {
-            return Err(format!("Selected {label} executable does not exist: {path}"));
-        }
-    }
-
-    let helper_rules = helper_firewall_rule_names();
-    let game_rules = game_firewall_rule_names(&game_path, protocol);
-    let server_rules = if server_path.is_empty() { Vec::new() } else { game_firewall_rule_names(&server_path, protocol) };
-    let all_rules = helper_rules.iter().chain(game_rules.iter()).chain(server_rules.iter()).cloned().collect::<Vec<_>>();
-    let game_commands = firewall_program_commands("game", &game_rules, protocol);
-    let server_commands = if server_path.is_empty() { String::new() } else { firewall_program_commands("server", &server_rules, protocol) };
-    let aliases = hosts_aliases.into_iter().map(|v| v.trim().to_string()).filter(|v| !v.is_empty()).collect::<Vec<_>>();
-
-    let token = format!("{}_{}", std::process::id(), chrono_millis());
-    let script_path = std::env::temp_dir().join(format!("siljo_firewall_{token}.ps1"));
-    let result_path = std::env::temp_dir().join(format!("siljo_firewall_{token}.result.txt"));
-
+async fn patch_game_hosts(profile: String) -> Result<String, String> {
+    use base64::Engine;
+    let alias = match profile.as_str() {
+        "nfs_rivals" => "gosredirector.ea.com",
+        "nfs_underground" => "ps2nfs04.ea.com",
+        _ => return Err("Unsupported hosts profile.".into()),
+    };
     let script = format!(r#"$ErrorActionPreference='Stop'
-$helper='{helper}'
-$game='{game}'
-$server='{server}'
-$result='{result}'
-$ruleNames={rules}
-$aliases={aliases}
-$description='Created by Siljo Game Network Helper for profile ports: {ports}'
-$stage='starting repair'
-function Disable-ExactBlockRules([string]$program) {{
-  if ([string]::IsNullOrWhiteSpace($program)) {{ return }}
-  Get-NetFirewallRule -ErrorAction SilentlyContinue | Where-Object {{ $_.Enabled -eq 'True' -and $_.Action -eq 'Block' }} | ForEach-Object {{
-    $rule=$_
-    $app=$rule | Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue
-    $ruleProgram=[Environment]::ExpandEnvironmentVariables([string]$app.Program)
-    if ($ruleProgram -and $ruleProgram -ne 'Any' -and $ruleProgram -ieq $program) {{ $rule | Disable-NetFirewallRule | Out-Null }}
-  }}
-}}
+$aliases=@('{alias}')
 try {{
-  $stage='disabling exact executable BLOCK rules'
-  Disable-ExactBlockRules $helper
-  Disable-ExactBlockRules $game
-  Disable-ExactBlockRules $server
-  $stage='replacing helper and game ALLOW rules'
-  foreach ($name in $ruleNames) {{ Get-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule }}
-  New-NetFirewallRule -DisplayName '{helper_udp_in}' -Direction Inbound -Action Allow -Program $helper -Protocol UDP -Profile Any -Description $description | Out-Null
-  New-NetFirewallRule -DisplayName '{helper_udp_out}' -Direction Outbound -Action Allow -Program $helper -Protocol UDP -Profile Any -Description $description | Out-Null
-  New-NetFirewallRule -DisplayName '{helper_tcp_out}' -Direction Outbound -Action Allow -Program $helper -Protocol TCP -Profile Any -Description $description | Out-Null
-  {game_commands}
-  {server_commands}
   if ($aliases.Count -gt 0) {{
     $hostsPath=Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'
     $hostsBackupStable=$hostsPath + '.siljo-helper.bak'
@@ -32751,11 +32689,7 @@ try {{
       }} finally {{
         $reader.Dispose()
       }}
-      $stage='creating non-overwriting Windows hosts backups'
-      Copy-Item -LiteralPath $hostsPath -Destination $hostsBackupUnique -ErrorAction Stop
-      if (-not (Test-Path -LiteralPath $hostsBackupStable)) {{
-        Copy-Item -LiteralPath $hostsPath -Destination $hostsBackupStable -ErrorAction Stop
-      }}
+
     }}
     foreach ($alias in $aliases) {{
       $aliasKey=([string]$alias).ToLowerInvariant()
@@ -32782,7 +32716,7 @@ try {{
       foreach ($line in $lines) {{
         $text=[string]$line
         if ([string]::IsNullOrWhiteSpace($text) -or $text -match '^\s*#') {{ continue }}
-        $body=$text
+        $body=$text.Trim()
         $commentIndex=$body.IndexOf('#')
         if ($commentIndex -ge 0) {{ $body=$body.Substring(0,$commentIndex) }}
         # A malformed MVP15.4.1 literal `t line is not treated as a valid mapping.
@@ -32801,11 +32735,20 @@ try {{
         }}
       }}
       if ($conflictingAddresses.Count -gt 0) {{
-        throw ('Existing hosts alias ' + $alias + ' maps to ' + (($conflictingAddresses | Select-Object -Unique) -join ', ') + '. For safety the helper did not rewrite the hosts file. Remove or comment that exact alias manually, then run repair again.')
+        exit 4
+      }}
+      if ($hasExactTurboBlock -or $hasCorrect) {{ continue }}
+      if ($requiresTurboBlock -and $hasTurboMarker) {{ exit 5 }}
+      if (Test-Path -LiteralPath $hostsPath) {{
+      $stage='creating non-overwriting Windows hosts backups'
+      Copy-Item -LiteralPath $hostsPath -Destination $hostsBackupUnique -ErrorAction Stop
+      if (-not (Test-Path -LiteralPath $hostsBackupStable)) {{
+        Copy-Item -LiteralPath $hostsPath -Destination $hostsBackupStable -ErrorAction Stop
+      }}
       }}
       if ($requiresTurboBlock -and -not $hasExactTurboBlock) {{
         if ($hasTurboMarker) {{
-          throw 'Existing TurboRivals hosts marker is incomplete or not in the exact managed format. Remove the old TurboRivals marker block manually, then run repair again.'
+          exit 5
         }}
         $stage='appending exact TurboRivals Windows hosts block without rewriting existing content'
         $prefix=''
@@ -32850,7 +32793,7 @@ try {{
       foreach ($line in $verifyLines) {{
         $text=[string]$line
         if ([string]::IsNullOrWhiteSpace($text) -or $text -match '^\s*#') {{ continue }}
-        $body=$text
+        $body=$text.Trim()
         $commentIndex=$body.IndexOf('#')
         if ($commentIndex -ge 0) {{ $body=$body.Substring(0,$commentIndex) }}
         $tokens=@($body -split '\s+' | Where-Object {{ $_ -ne '' }})
@@ -32865,8 +32808,95 @@ try {{
       }}
     }}
     $stage='flushing Windows DNS cache'
-    & ipconfig.exe /flushdns | Out-Null
+    & (Join-Path $env:SystemRoot 'System32\ipconfig.exe') /flushdns | Out-Null
   }}
+
+  exit 0
+}} catch {{ exit 3 }}"#);
+    // Only the fixed hosts action elevates. No writable script file or user-supplied command.
+    let bytes: Vec<u8> = script.encode_utf16().flat_map(u16::to_le_bytes).collect();
+    let encoded = base64::engine::general_purpose::STANDARD.encode(bytes);
+    let launcher = format!(r#"$ErrorActionPreference='Stop'
+$p=Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -Verb RunAs -Wait -PassThru -ArgumentList '-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand {encoded}'
+exit $p.ExitCode"#);
+    let ps = std::path::PathBuf::from(std::env::var_os("SystemRoot").ok_or("Windows required.")?)
+        .join(r"System32\WindowsPowerShell\v1.0\powershell.exe");
+    let status = tauri::async_runtime::spawn_blocking(move || Command::new(ps)
+        .args(["-NoProfile","-NonInteractive","-WindowStyle","Hidden","-Command",&launcher]).status())
+        .await.map_err(|e| e.to_string())?.map_err(|e| e.to_string())?;
+    match status.code() {
+        Some(0) => Ok(format!("Windows hosts verified for {alias} → 127.0.0.1.")),
+        Some(4) => Err(format!("Conflicting hosts mapping for {alias}. No changes made.")),
+        Some(5) => Err("Invalid TurboRivals markers in hosts. No changes made.".into()),
+        Some(3) => Err("Could not write or verify hosts. Check permissions and hosts.siljo-helper.bak.".into()),
+        _ => Err("Windows hosts patch cancelled or elevation failed.".into()),
+    }
+}
+
+#[tauri::command]
+fn repair_windows_firewall(
+    game_exe: String,
+    server_exe: String,
+    hosts_aliases: Vec<String>,
+    protocol: String,
+    ports: String,
+) -> Result<String, String> {
+    let protocol = normalize_firewall_protocol(&protocol)?;
+    let ports = validate_firewall_ports(&ports)?;
+    let helper_path = std::env::current_exe()
+        .map_err(|e| format!("Could not resolve helper executable: {e}"))?
+        .to_string_lossy().to_string();
+    let game_path = game_exe.trim().to_string();
+    let server_path = server_exe.trim().to_string();
+
+    if game_path.is_empty() { return Err("Select the game's executable before repairing Windows Firewall.".into()); }
+    for (label, path) in [("game", &game_path), ("dedicated server", &server_path)] {
+        if !path.is_empty() && !std::path::Path::new(path).exists() {
+            return Err(format!("Selected {label} executable does not exist: {path}"));
+        }
+    }
+
+    let helper_rules = helper_firewall_rule_names();
+    let game_rules = game_firewall_rule_names(&game_path, protocol);
+    let server_rules = if server_path.is_empty() { Vec::new() } else { game_firewall_rule_names(&server_path, protocol) };
+    let all_rules = helper_rules.iter().chain(game_rules.iter()).chain(server_rules.iter()).cloned().collect::<Vec<_>>();
+    let game_commands = firewall_program_commands("game", &game_rules, protocol);
+    let server_commands = if server_path.is_empty() { String::new() } else { firewall_program_commands("server", &server_rules, protocol) };
+    if !hosts_aliases.is_empty() { return Err("Use Add to host separately.".into()); }
+
+    let token = format!("{}_{}", std::process::id(), chrono_millis());
+    let script_path = std::env::temp_dir().join(format!("siljo_firewall_{token}.ps1"));
+    let result_path = std::env::temp_dir().join(format!("siljo_firewall_{token}.result.txt"));
+
+    let script = format!(r#"$ErrorActionPreference='Stop'
+$helper='{helper}'
+$game='{game}'
+$server='{server}'
+$result='{result}'
+$ruleNames={rules}
+$description='Created by Siljo Game Network Helper for profile ports: {ports}'
+$stage='starting repair'
+function Disable-ExactBlockRules([string]$program) {{
+  if ([string]::IsNullOrWhiteSpace($program)) {{ return }}
+  Get-NetFirewallRule -ErrorAction SilentlyContinue | Where-Object {{ $_.Enabled -eq 'True' -and $_.Action -eq 'Block' }} | ForEach-Object {{
+    $rule=$_
+    $app=$rule | Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue
+    $ruleProgram=[Environment]::ExpandEnvironmentVariables([string]$app.Program)
+    if ($ruleProgram -and $ruleProgram -ne 'Any' -and $ruleProgram -ieq $program) {{ $rule | Disable-NetFirewallRule | Out-Null }}
+  }}
+}}
+try {{
+  $stage='disabling exact executable BLOCK rules'
+  Disable-ExactBlockRules $helper
+  Disable-ExactBlockRules $game
+  Disable-ExactBlockRules $server
+  $stage='replacing helper and game ALLOW rules'
+  foreach ($name in $ruleNames) {{ Get-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule }}
+  New-NetFirewallRule -DisplayName '{helper_udp_in}' -Direction Inbound -Action Allow -Program $helper -Protocol UDP -Profile Any -Description $description | Out-Null
+  New-NetFirewallRule -DisplayName '{helper_udp_out}' -Direction Outbound -Action Allow -Program $helper -Protocol UDP -Profile Any -Description $description | Out-Null
+  New-NetFirewallRule -DisplayName '{helper_tcp_out}' -Direction Outbound -Action Allow -Program $helper -Protocol TCP -Profile Any -Description $description | Out-Null
+  {game_commands}
+  {server_commands}
   $stage='writing success result'
   Set-Content -LiteralPath $result -Value 'OK' -Encoding UTF8
 }} catch {{
@@ -32875,7 +32905,7 @@ try {{
   exit 1
 }}"#,
         helper=ps_quote(&helper_path), game=ps_quote(&game_path), server=ps_quote(&server_path),
-        result=ps_quote(&result_path.to_string_lossy()), rules=powershell_array(&all_rules), aliases=powershell_array(&aliases),
+        result=ps_quote(&result_path.to_string_lossy()), rules=powershell_array(&all_rules),
         ports=ps_quote(&ports), helper_udp_in=ps_quote(&helper_rules[0]), helper_udp_out=ps_quote(&helper_rules[1]),
         helper_tcp_out=ps_quote(&helper_rules[2]), game_commands=game_commands, server_commands=server_commands);
 
@@ -32904,8 +32934,8 @@ try {{
     let protocol_label = if protocol == "directplay" { "TCP/UDP".to_string() } else { protocol.to_uppercase() };
     let mut targets = vec![game_path.clone()];
     if !server_path.is_empty() { targets.push(server_path); }
-    let alias_note = if aliases.is_empty() { String::new() } else { format!(" Windows hosts aliases mapped to the local helper/server address 127.0.0.1: {}. Existing hosts content was not rewritten; a timestamped backup was created and hosts.siljo-helper.bak is never overwritten.", aliases.join(", ")) };
-    Ok(format!("Windows Firewall repaired for helper and {}. Disabled exact executable BLOCK conflicts and created persistent {} rules.{}", targets.join(" + "), protocol_label, alias_note))
+
+    Ok(format!("Windows Firewall repaired for helper and {}. Disabled exact executable BLOCK conflicts and created persistent {} rules.", targets.join(" + "), protocol_label))
 }
 
 #[tauri::command]
@@ -34390,7 +34420,7 @@ unsafe fn sacred_gold_process_snapshot() -> HashMap<u32, (u32, String)> {
 
 #[cfg(all(windows, target_pointer_width = "32"))]
 compile_error!(
-    "GNH 0.7.165 requires a 64-bit Windows build. NFS Rivals uses native x64 NFS14.exe; build GNH for x86_64-pc-windows-msvc."
+    "GNH 0.7.172 requires a 64-bit Windows build. NFS Rivals uses native x64 NFS14.exe; build GNH for x86_64-pc-windows-msvc."
 );
 
 #[cfg(windows)]
@@ -51105,11 +51135,23 @@ fn spawn_batch_socket_route_watcher(app: AppHandle, pid: u32, executable: std::p
 
 // Reuse the same public GNH launcher contract as classic Generals on both sides.
 #[tauri::command]
+fn inspect_turbo_rivals(path: String) -> Result<(String,String,String),String> {
+    let path=std::path::Path::new(path.trim());
+    if !path.is_absolute() || !path.file_name().is_some_and(|s|s.eq_ignore_ascii_case("TurboRivals.exe")) {
+        return Err("Select the full path of TurboRivals.exe in the Rivals profile.".into());
+    }
+    #[cfg(windows)]
+    { turbo_rivals::inspect(path) }
+    #[cfg(not(windows))]
+    { Err("TurboRivals requires Windows.".into()) }
+}
+
+#[tauri::command]
 fn launch_ra3_game(app:AppHandle,path:String,args:Vec<String>,host:bool)->Result<String,String> {
     use std::io::{Read,Seek,SeekFrom};
     let launcher=std::path::Path::new(&path);
-    let (image,config,coop)=games::profiles::red_alert3::files(launcher)?;
-    let args=games::profiles::red_alert3::arguments(&config,coop,args)?;
+    let (image,config)=games::profiles::red_alert3::files(launcher)?;
+    let args=games::profiles::red_alert3::arguments(&config,args)?;
     let exe=image.as_path();
     if !exe.is_file() || !std::path::Path::new(&args[1]).is_file() {
         return Err(format!("RA3 requires {} and {}. Check the game version and language or provide -config for your language.",exe.display(),args[1]));
@@ -52685,11 +52727,70 @@ fn launch_dxwnd_profile(app: AppHandle, game_exe: String, profile: u32) -> Resul
     ))
 }
 
+fn patch_dark_colony(exe: &str, drive: &str) -> Result<(), String> {
+    use std::{fs, path::Path, io::Write};
+    let letter = match drive.as_bytes() {
+        [c, b':'] if c.is_ascii_alphabetic() => c.to_ascii_uppercase(),
+        _ => return Err("Dark Colony ISO has no drive letter. Check the mounted image.".into()),
+    };
+    let folder = Path::new(exe).parent().ok_or("Select the Dark Colony executable.")?;
+    if !Path::new(exe).is_file() { return Err(format!("Dark Colony executable missing: {exe}")); }
+    let mut changes = Vec::new();
+    for name in ["hbnfufl.a01","hbnfufl.a02"] {
+        let path = folder.join(name);
+        let info = fs::symlink_metadata(&path).map_err(|e|format!("{}: {e}",path.display()))?;
+        if !info.is_file() || info.len() > 4096 { return Err(format!("Unexpected Dark Colony file: {name}")); }
+        let bytes = fs::read(&path).map_err(|e|format!("{name}: {e}"))?;
+        let start = if bytes.starts_with(&[239,187,191]) {3} else {0};
+        let pos = start + bytes[start..].iter().take_while(|c|c.is_ascii_whitespace()).count();
+        let data = &bytes[pos..];
+        if !data.first().is_some_and(u8::is_ascii_alphabetic)
+            || !(data[1..].iter().all(|c| c.is_ascii_whitespace() || *c == 0)
+                || (data.get(1)==Some(&b':') && (matches!(data.get(2),Some(b'/'|b'\\'))
+                    || data[2..].iter().all(|c|c.is_ascii_whitespace() || *c==0)))) {
+            return Err(format!("Unknown drive format in {name}. Dark Colony files unchanged."));
+        }
+        if data[0] != letter {
+            let backup = folder.join(format!("{name}.gnh.bak"));
+            changes.push((path,backup,bytes,pos));
+        }
+    }
+    for (_,backup,bytes,_) in &changes {
+        match fs::OpenOptions::new().create_new(true).write(true).open(backup) {
+            Ok(mut file) => {
+                if let Err(e) = file.write_all(bytes).and_then(|_|file.sync_all()) {
+                    drop(file);
+                    let _ = fs::remove_file(backup);
+                    return Err(format!("Dark Colony backup failed: {e}"));
+                }
+            }
+            Err(e) if e.kind()==std::io::ErrorKind::AlreadyExists && backup.is_file() => (),
+            Err(e) => return Err(format!("{}: {e}",backup.display())),
+        }
+    }
+    // Change only the drive byte, preserving path, padding and line endings.
+    let write = |path: &Path,pos: usize,byte: u8| -> std::io::Result<()> {
+        use std::io::{Seek,SeekFrom};
+        let mut file = fs::OpenOptions::new().write(true).open(path)?;
+        file.seek(SeekFrom::Start(pos as u64))?;
+        file.write_all(&[byte])
+    };
+    for (i,(path,_,_,pos)) in changes.iter().enumerate() {
+        if let Err(e) = write(path,*pos,letter) {
+            for (p,_,old,at) in &changes[..i] {
+                write(p,*at,old[*at]).map_err(|err|format!("Dark Colony rollback failed: {err}. Restore .gnh.bak copies."))?;
+            }
+            return Err(format!("{}: {e}",path.display()));
+        }
+    }
+    Ok(())
+}
+
 #[tauri::command]
-fn mount_game_iso(path: String) -> Result<String, String> {
+fn mount_game_iso(path: String, dark_colony_exe: Option<String>) -> Result<String, String> {
     #[cfg(not(windows))]
     {
-        let _ = path;
+        let _ = (path,dark_colony_exe);
         return Err("Automatic ISO mounting is supported on Windows only.".to_string());
     }
 
@@ -52714,8 +52815,8 @@ fn mount_game_iso(path: String) -> Result<String, String> {
 
         let image_q = ps_quote(&path);
         let script = format!(
-            "$ErrorActionPreference='Stop'; $p='{}'; $img=Get-DiskImage -ImagePath $p -ErrorAction SilentlyContinue; if (-not $img -or -not $img.Attached) {{ Mount-DiskImage -ImagePath $p -StorageType ISO -Access ReadOnly | Out-Null; Start-Sleep -Milliseconds 700 }}; $vol=Get-DiskImage -ImagePath $p | Get-Volume -ErrorAction SilentlyContinue | Where-Object {{$_.DriveLetter}} | Select-Object -First 1; if ($vol) {{ Write-Output ($vol.DriveLetter + ':') }} else {{ Write-Output 'mounted' }}",
-            image_q
+            "$ErrorActionPreference='Stop'; $p='{}'; $img=Get-DiskImage -ImagePath $p -ErrorAction SilentlyContinue; if (-not $img -or -not $img.Attached) {{ Mount-DiskImage -ImagePath $p -StorageType ISO -Access ReadOnly | Out-Null; Start-Sleep -Milliseconds 700 }}; for ($i=0; $i -lt {tries}; $i++) {{ $vol=Get-DiskImage -ImagePath $p | Get-Volume -ErrorAction SilentlyContinue | Where-Object {{$_.DriveLetter}} | Select-Object -First 1; if ($vol) {{ Write-Output ([string]$vol.DriveLetter + ':'); break }}; Start-Sleep -Milliseconds 250 }}; if (-not $vol) {{ Write-Output 'mounted' }}",
+            image_q, tries=if dark_colony_exe.is_some() {32} else {1}
         );
         let output = Command::new("powershell")
             .args([
@@ -52739,6 +52840,10 @@ fn mount_game_iso(path: String) -> Result<String, String> {
             });
         }
         let drive = String::from_utf8_lossy(&output.stdout).trim().to_string();
+        if let Some(exe) = dark_colony_exe {
+            patch_dark_colony(&exe, &drive)?;
+            return Ok(format!("Dark Colony ISO mounted at {drive} • hbnfufl.a01 and hbnfufl.a02 verified."));
+        }
         Ok(if drive.is_empty() || drive == "mounted" {
             format!("ISO mounted: {path}")
         } else {
@@ -52874,6 +52979,12 @@ fn launch_direct_program(app: AppHandle, path: String, label: String, args: Vec<
         return Err(format!("{label} executable not found: {path}"));
     }
 
+    // TurboRivals must exit this function before either UAC path.
+    #[cfg(windows)]
+    if executable.file_name().is_some_and(|s|s.eq_ignore_ascii_case("TurboRivals.exe")) {
+        if !executable.is_absolute() { return Err("Select a full TurboRivals.exe path.".into()); }
+        return turbo_rivals::launch(executable,&args,label=="Dedicated server");
+    }
     #[cfg(windows)]
     if force_elevated.unwrap_or(false) {
         game_elevation::request(&app, &path, label, &args, match cruisn_host {
@@ -54203,6 +54314,7 @@ fn main() {
             install_ms_loopback_adapter,
             rename_first_tap_adapter,
             check_windows_firewall,
+            patch_game_hosts,
             repair_windows_firewall,
             load_config,
             save_config,
@@ -54221,7 +54333,7 @@ fn main() {
             launch_direct_program,
             launch_minecraft_server,
             patch_ggc2_module,
-            patch_longbow2, patch_openkeeper, patch_gforce, join_gforce, gta_xml_port, preload_farcry,
+            patch_longbow2, patch_openkeeper, patch_gforce, join_gforce, add_gta_server_files, gta_xml_port, preload_farcry,
             minecraft_server_options,
             save_minecraft_server_options,
             minecraft_server_console,
@@ -54236,7 +54348,7 @@ fn main() {
             openkeeper_host_ready,
             launch_interstate76_host_program,
             install_interstate76_server_list,
-            patch_zhr, launch_zhr_game, launch_ra3_game,
+            patch_zhr, launch_zhr_game, inspect_turbo_rivals, launch_ra3_game,
             launch_ut2004_join_program,
             launch_swat3_program,
             launch_legacy_directplay_join_program,

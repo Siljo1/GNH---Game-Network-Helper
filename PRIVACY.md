@@ -58,3 +58,11 @@ Use the Windows uninstaller to remove an installed build. Review retained local
 data separately before deleting it; it can contain your saved server state.
 The project does not define retention periods for independently operated relays,
 upstream services or games. Contact their operators for those policies.
+
+## Optional local file changes
+
+**Add to host** changes name resolution for all users on the computer after
+approval. The redirect persists after GNH closes. **Add server files** copies
+bundled GTA Connected resources into the chosen server directory. Review the
+XML settings and scripts before starting a server. Selecting a Dark Colony ISO
+lets GNH update the two drive-letter files next to the game.

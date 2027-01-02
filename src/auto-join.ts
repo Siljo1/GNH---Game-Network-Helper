@@ -43,7 +43,12 @@ export async function lookupRoomWithHostWait(
 }
 
 const aliases = [
-  ["lordsofmagic", "lordsofmagicse", "lom", "lomse"],
+  ["strongholdcrusader", "strongholdcrusaderhd"],
+  ["strongholdcrusaderextreme", "strongholdcrusaderextremehd"],
+  ["carmageddon2", "carma2"],
+  ["jediknight", "jediknightdf2"],
+  ["carmageddon3", "carmageddontdr2000"],
+  ["lordsofmagic", "lordsmagicse", "lordsofmagicse", "lom", "lomse"],
   ["starwarsracer", "swracer", "starwarsepisodeiracer", "starwarsepisode1racer"],
   ["worms2", "worms2plus"], ["fifa98", "fifaroadtoworldcup98"],
   ["daytonausa", "daytonausadeluxe", "daytonausadeluxeedition", "daytonadeluxe"],

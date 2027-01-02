@@ -1,0 +1,39 @@
+<!--
+    www.siljo-planet.net
+    GTA IV Rockstar Native Co-op
+    Built-in Rockstar/GFWL-style gamemode through GTA Connected.
+-->
+<server>
+    <servername>www.siljo-planet.net - GTA IV Deal Breaker</servername>
+    <game>gta:iv</game>
+    <gamemode>Deal Breaker - Rockstar Native Co-op</gamemode>
+    <serverbrowser>false</serverbrowser>
+    <maxplayers>4</maxplayers>
+    <password></password>
+    <minclientversion>1.7.0</minclientversion>
+    <duplicatenames>false</duplicatenames>
+
+    <port>22005</port>
+    <httpport>22005</httpport>
+    <httpserver>true</httpserver>
+
+    <!-- Rockstar's built-in sync/mode, NOT our scripted sandbox. -->
+    <iv_nativemultiplayer>true</iv_nativemultiplayer>
+    <iv_gamemode>13</iv_gamemode>
+    <iv_episode>0</iv_episode>
+
+    <logpath>logs/iv-dealbreaker</logpath>
+    <logtimestamp>[%d/%m/%Y - %X]</logtimestamp>
+
+    <modules>
+    </modules>
+
+    <!-- Rules -->
+    <!-- https://wiki.gtaconnected.com/ServerRules -->
+    <rule name="Owner" value="Siljo" />
+    <rule name="Website" value="https://www.siljo-planet.net/" />
+
+    <!-- Native Rockstar mode: intentionally no scripted resource. -->
+    <resources>
+    </resources>
+</server>

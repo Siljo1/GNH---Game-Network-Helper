@@ -5,7 +5,12 @@ const {fixture,ui}=require('./check-game-additions.cjs');
  const f=fixture('openclonk'),links=f.context.assets.directStoreLinks,engines=f.context.assets.directEngineModLinks;
  for(const id of ['atomic_bomberman_andrei_ace','atomic_bomberman_elraro','open_atomic_bomberman_97'])assert.deepEqual(JSON.parse(JSON.stringify(links[id])),{label:'Retail',url:''});
  assert.equal(links.delta_force_bhd_coop.url,links.delta_force_bhd.url);assert.equal(links.delta_force_bhd_coop.label,'Steam');
- assert.equal(links.revolt_rvgl.url,links.revolt.url);assert.equal(links.revolt_rvgl.label,'GOG');
+ assert.equal(ui.profiles.revolt.protocol,'ipxwrapper');
+ assert.equal(ui.profiles.revolt.ipxLobbyKey,'revolt');
+ assert.equal(ui.profiles.revolt.ipxLegacyPort,55277);
+ assert.equal(links.revolt.label,'Retail');assert.equal(links.revolt.url,'');
+ assert.equal(f.context.gameThumbUrl('revolt'),'https://www.siljo-planet.net/ab/public/assets/game_thumbs/revolt.webp');
+ assert.equal(links.revolt_rvgl.url,'https://www.gog.com/en/game/revolt');assert.equal(links.revolt_rvgl.label,'GOG');
  assert.equal(links.openttd.url,'https://www.gog.com/en/game/transport_tycoon_deluxe');
  for(const id of['wargus','warcraft2_bne']){assert.equal(links[id].label,'Battle.net');assert.equal(links[id].url,'https://us.shop.battle.net/en-us/product/warcraft-2-battle-net-edition');}
  assert.equal(engines.srb2,undefined);assert.equal(engines.sm64coopdx,undefined);assert.equal(ui.profiles.sm64coopdx.name,'Super Mario 64');assert.equal(ui.profiles.atomic_bomberman_remake_2,undefined);

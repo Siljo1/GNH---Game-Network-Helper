@@ -20,7 +20,14 @@ module.exports = { loadUi };
 if (require.main === module) {
   const root = path.resolve(__dirname, '..');
   const { profiles, defaultConfig } = loadUi();
-  assert.ok(Object.keys(profiles).length >= 263);
+  assert.ok(Object.keys(profiles).length >= 262);
+  assert.equal(profiles.toca2_ipx.protocol, 'ipxwrapper');
+  assert.equal(profiles.toca2_ipx.ipxLobbyKey, 'toca2');
+  assert.equal(profiles.toca2_ipx.ipxLegacyPort, 55256);
+  assert.equal(defaultConfig.direct_server_arguments.wheel_of_time, 'Arena_01.wot -server');
+  for (const role of ['host','join']) for (const mode of ['ingame','dedicated']) {
+    assert.equal(defaultConfig.direct_game_arguments['wheel_of_time:'+mode+':'+role], '');
+  }
   for (const [id,ports] of Object.entries({
     cnc_generals_zero_hour_remastered: '8086,8088', red_alert3: '8086-8095',
     soldat: '23073', opensoldat: '23073', midnight_club_la: '31000',
@@ -69,7 +76,7 @@ if (require.main === module) {
   }
   const nativeDefaults = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri/src/default_config.json'), 'utf8'));
   assert.deepEqual(JSON.parse(JSON.stringify(defaultConfig)), nativeDefaults, 'Frontend and native defaults differ');
-  for (const retired of ['alpha_centauri', 'alpha_centauri_alien_crossfire', 'emulator_xemu', 'emulator_xenia', 'turok2']) {
+  for (const retired of ['toca2', 'alpha_centauri', 'alpha_centauri_alien_crossfire', 'emulator_xemu', 'emulator_xenia', 'turok2']) {
     assert.ok(!profiles[retired] && !modules.has(retired), `Retired profile: ${retired}`);
     for (const config of [defaultConfig, nativeDefaults]) {
       for (const value of Object.values(config)) {

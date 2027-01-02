@@ -5,7 +5,7 @@ use std::collections::HashMap;
 // configuration files are never changed by this migration.
 pub fn retired_profile(key: &str) -> bool {
     matches!(key.split(':').next().unwrap_or("").trim().to_ascii_lowercase().as_str(),
-        "atomic_bomberman_remake_2" | "emulator_xemu" | "emulator_xenia" | "alpha_centauri" | "alpha_centauri_alien_crossfire" | "turok2")
+        "toca2" | "atomic_bomberman_remake_2" | "emulator_xemu" | "emulator_xenia" | "alpha_centauri" | "alpha_centauri_alien_crossfire" | "turok2")
 }
 
 pub fn remove_retired_profile_settings<T>(settings: &mut HashMap<String, T>) {

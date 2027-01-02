@@ -111,7 +111,6 @@ pub enum GameId {
     NfsShift,
     NfsRivals,
     Quake,
-    Revolt,
     Rtcw,
     Rune,
     SeriousSamFe,
@@ -146,7 +145,6 @@ pub enum GameId {
     MotocrossMadness,
     MotocrossMadness2,
     SegaRally2,
-    Toca2,
     Carmageddon2,
     Forsaken,
     Heroes3,
@@ -256,7 +254,6 @@ pub struct DirectPlayProfilePolicy {
 pub fn isolated_directplay_policy(id: GameId) -> Option<DirectPlayProfilePolicy> {
     match id {
         GameId::Mechwarrior4 => Some(profiles::mechwarrior4::DIRECTPLAY_POLICY),
-        GameId::Revolt => Some(profiles::revolt::DIRECTPLAY_POLICY),
         GameId::Insane => Some(profiles::insane::DIRECTPLAY_POLICY),
         GameId::AlienNations => Some(profiles::alien_nations::DIRECTPLAY_POLICY),
         _ => None,

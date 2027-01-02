@@ -4,7 +4,7 @@ use super::*;
 
 const LOBBY: u16 = 8086;
 const RA_TAG:u8 = 0x33; // RA3 1.12
-const COOP_TAG:u8 = 0x35; // RA3 1.9
+const LEGACY_RA_TAG:u8 = 0x35; // RA3 1.9
 const ZH_TAG:u8 = 0x37; // paired-address GNH LAN build
 const HEADER:usize = 5;
 const RA_HEADER:usize = HEADER + 4;
@@ -24,7 +24,7 @@ fn wire_header(ra:bool)->usize { if ra {RA_HEADER} else {HEADER} }
 fn parse_frame(ra:bool, port:u16, data:&[u8])->Option<(u16,Ipv4Addr)> {
     if data.len()<=wire_header(ra) || data.len()>DIRECT_GAME_MAX_PAYLOAD
         || data[3..5]!=port.to_be_bytes() {return None}
-    if (ra && !matches!(data[0],RA_TAG|COOP_TAG)) || (!ra && data[0]!=ZH_TAG) {return None}
+    if (ra && !matches!(data[0],RA_TAG|LEGACY_RA_TAG)) || (!ra && data[0]!=ZH_TAG) {return None}
     let src=u16::from_be_bytes([data[1],data[2]]);
     if !expected_pair(ra,src,port) {return None}
     let peer=if ra {Ipv4Addr::new(data[5],data[6],data[7],data[8])} else {Ipv4Addr::UNSPECIFIED};
@@ -45,7 +45,6 @@ enum ReadResult {
 pub(super) struct Link {
     ra: bool,
 
-    ra_coop:bool,
     ra_local:Ipv4Addr,
     ra_peer:Option<Ipv4Addr>,
     // Local SAGE player slots never share a socket with an Internet peer.
@@ -129,7 +128,7 @@ pub(super) fn open(ra: bool) -> Result<Link,String> {
             peers.push((port,local_socket(proxy_addr(port))?));
         }
     }
-    Ok(Link { ra, ra_coop:false, ra_local:Ipv4Addr::UNSPECIFIED, ra_peer:None, ra_self:Vec::new(), ra_local_tx:[0;2], ra_local_fail:0, peers, ra_repeats:Vec::new(), zh_observed:Vec::new(), zh_game:None, zh_invalid:false, direct:Vec::new(), endpoints:Vec::new(), cursor:0, last_advert:None, ignored:0, last_ignored:None })
+    Ok(Link { ra, ra_local:Ipv4Addr::UNSPECIFIED, ra_peer:None, ra_self:Vec::new(), ra_local_tx:[0;2], ra_local_fail:0, peers, ra_repeats:Vec::new(), zh_observed:Vec::new(), zh_game:None, zh_invalid:false, direct:Vec::new(), endpoints:Vec::new(), cursor:0, last_advert:None, ignored:0, last_ignored:None })
 }
 
 fn local_socket(addr:SocketAddrV4)->Result<UdpSocket,String> {
@@ -172,7 +171,7 @@ impl Link {
         self.ra_peer=Some(remote);
         Ok(true)
     }
-    fn tag(&self)->u8 { if !self.ra { ZH_TAG } else if self.ra_coop { COOP_TAG } else { RA_TAG } }
+    fn tag(&self)->u8 { if !self.ra { ZH_TAG } else { RA_TAG } }
     fn valid(&self, port:u16)->bool { self.peers.iter().any(|(p,_)|*p==port) }
 
     #[cfg(windows)]
@@ -196,7 +195,7 @@ impl Link {
             self.zh_observed=observed.clone();
         }
         if self.set_zh_endpoints(observed) && self.zh_invalid {
-            emit_bridge(app,c,"warning","ZHR 165 unexpected UDP address. Forwarding paused. Check the game build and HOST/JOIN roles.".into());
+            emit_bridge(app,c,"warning","ZHR 172 unexpected UDP address. Forwarding paused. Check the game build and HOST/JOIN roles.".into());
         }
         Ok(())
     }
@@ -354,10 +353,9 @@ fn run(mut link:Link,app:&AppHandle,c:&Arc<Mutex<BridgeCounters>>,stop:&AtomicBo
             std::net::IpAddr::V4(ip)=>ip,
             _=>Ipv4Addr::UNSPECIFIED,
         };
-        let (_,_,coop)=games::profiles::red_alert3::files(&exe)?;
-        link.ra_coop=coop;
+        games::profiles::red_alert3::files(&exe)?;
         link.init_ra_local(local)?;
-        emit_bridge(app,c,"status",format!("RA3 165 local identity {}. Waiting for the other player's lobby address. Both PCs require 0.7.165.",link.ra_local));
+        emit_bridge(app,c,"status",format!("RA3 172 local identity {}. Waiting for the other player's lobby address. Both PCs require 0.7.172.",link.ra_local));
     }
     let client=make_udp_client_id();
     let control=|kind:&str|udp_control_message(kind,&cfg.room_code,&cfg.game_name,&client,mode);
@@ -386,7 +384,7 @@ fn run(mut link:Link,app:&AppHandle,c:&Arc<Mutex<BridgeCounters>>,stop:&AtomicBo
     let mut zh_match=ZhMatch::default();
     if !link.ra {
         let (game,peer)=crate::zhr_options::addresses(host);
-        emit_bridge(app,c,"status",format!("ZHR 165 expecting GNH-LAN64.exe on {game}. Local GNH peer {peer} UDP 8086/8088. Two players only."));
+        emit_bridge(app,c,"status",format!("ZHR 172 expecting GNH-LAN64.exe on {game}. Local GNH peer {peer} UDP 8086/8088. Two players only."));
     }
     let mut zh_check=Instant::now();
     let mut expired_after_close=0u64;
@@ -512,7 +510,7 @@ fn run(mut link:Link,app:&AppHandle,c:&Arc<Mutex<BridgeCounters>>,stop:&AtomicBo
                 bump(c,|b|b.relay_tx+=1);
                 if port!=LOBBY && !first_game[0] {
                     first_game[0]=true;
-                    emit_bridge(app,c,"status",format!("C&C 165 first game TX UDP {} -> {port} via {}",u16::from_be_bytes([wire[1],wire[2]]),if direct {"P2P"}else{"backup relay"}));
+                    emit_bridge(app,c,"status",format!("C&C 172 first game TX UDP {} -> {port} via {}",u16::from_be_bytes([wire[1],wire[2]]),if direct {"P2P"}else{"backup relay"}));
                 }
                 flow[if wire[1..3]==8086u16.to_be_bytes(){0}else{2}]+=1;
             }else{bump(c,|b|b.dropped+=1);}
@@ -541,17 +539,17 @@ fn run(mut link:Link,app:&AppHandle,c:&Arc<Mutex<BridgeCounters>>,stop:&AtomicBo
                 }
                 let Some((_,remote))=parse_frame(link.ra,port,body) else {
                     if failures.insert("frame-version".to_string()) {
-                        emit_bridge(app,c,"warning","Unexpected C&C frame. Check that both players use GNH 0.7.165 and the same game.".into());
+                        emit_bridge(app,c,"warning","Unexpected C&C frame. Check that both players use GNH 0.7.172 and the same game.".into());
                     }
                     continue;
                 };
                 if link.ra && body[0]!=link.tag() {
                     let _=socket.send(&control("unregister"));
-                    return Err("RA3 version mismatch. Select RA3Coop.exe (1.9) on both PCs or RA3.exe (1.12) on both PCs.".into())
+                    return Err("RA3 version mismatch. Select RA3.exe (1.12) on both PCs.".into())
                 }
                 if !link.ra && link.zh_state()==2 {continue}
                 if link.ra && link.select_ra_peer(remote,host)? {
-                    emit_bridge(app,c,"status",format!("RA3 165 peer {} on UDP 8086, 8094 and 8095. Local delivery stays on loopback.",link.ra_peer.unwrap()));
+                    emit_bridge(app,c,"status",format!("RA3 172 peer {} on UDP 8086, 8094 and 8095. Local delivery stays on loopback.",link.ra_peer.unwrap()));
                 }
                 if port==LOBBY && body.len()-wire_header(link.ra)!=advert_size {
                     other_lobby[1]+=1;
@@ -560,7 +558,7 @@ fn run(mut link:Link,app:&AppHandle,c:&Arc<Mutex<BridgeCounters>>,stop:&AtomicBo
                 if backup && port!=LOBBY {relay_game[1]+=1;}
                 if port!=LOBBY && !first_game[1] {
                     first_game[1]=true;
-                    emit_bridge(app,c,"status",format!("C&C 165 first game RX UDP {} -> {port} via {}",u16::from_be_bytes([body[1],body[2]]),if backup {"backup relay"}else{"P2P"}));
+                    emit_bridge(app,c,"status",format!("C&C 172 first game RX UDP {} -> {port} via {}",u16::from_be_bytes([body[1],body[2]]),if backup {"backup relay"}else{"P2P"}));
                 }
                 // Keep only the newest short-lived advertisement while the game starts.
                 if port==LOBBY && link.destination(LOBBY).is_none() {
@@ -708,7 +706,7 @@ mod tests {
 
     #[test]
     fn lobby_sizes_and_profile_isolation() {
-        for (tag,ra,size) in [(RA_TAG,true,476),(COOP_TAG,true,476),(ZH_TAG,false,477)] {
+        for (tag,ra,size) in [(RA_TAG,true,476),(LEGACY_RA_TAG,true,476),(ZH_TAG,false,477)] {
             let mut frame=vec![tag];
             frame.extend(LOBBY.to_be_bytes());
             frame.extend(LOBBY.to_be_bytes());
@@ -737,7 +735,7 @@ mod tests {
         f.push(42);
         assert_eq!(parse_frame(true,LOBBY,&f),Some((LOBBY,remote)));
         assert!(parse_frame(false,LOBBY,&f).is_none());
-        f[0]=COOP_TAG;
+        f[0]=LEGACY_RA_TAG;
         assert_eq!(parse_frame(true,LOBBY,&f),Some((LOBBY,remote)));
         f[5]=127;
         assert!(parse_frame(true,LOBBY,&f).is_none());

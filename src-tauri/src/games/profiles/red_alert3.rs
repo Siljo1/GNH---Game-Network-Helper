@@ -6,20 +6,15 @@ use std::path::{Path, PathBuf};
 
 pub const ROUTE: &str = "Command & Conquer: Generals route (Red Alert 3)";
 
-// Keep the configured launcher as the user's selection. Only its corresponding
-// game image owns the Network sockets in the two captured installations.
-pub fn files(launcher: &Path) -> Result<(PathBuf, PathBuf, bool), String> {
-    let root = launcher.parent().ok_or("Select the full path to RA3Coop.exe or RA3.exe.")?;
-    let name = launcher.file_name().unwrap_or_default().to_string_lossy();
-    let (binary, config, coop) = match name.to_ascii_lowercase().as_str() {
-        "ra3coop.exe" => ("ra3_1.9.game", "RA3_english_1.9.SkuDef", true),
-        "ra3.exe" => ("RA3_1.12.game", "RA3_English_1.12.SkuDef", false),
-        _ => return Err("Select RA3Coop.exe (1.9) or RA3.exe (1.12).".into()),
-    };
-    Ok((root.join("Data").join(binary), root.join(config), coop))
+pub fn files(launcher: &Path) -> Result<(PathBuf, PathBuf), String> {
+    let root = launcher.parent().ok_or("Select the full path to RA3.exe.")?;
+    if !launcher.file_name().is_some_and(|name| name.eq_ignore_ascii_case("RA3.exe")) {
+        return Err("Select RA3.exe (1.12).".into());
+    }
+    Ok((root.join("Data").join("RA3_1.12.game"), root.join("RA3_English_1.12.SkuDef")))
 }
 
-pub fn arguments(config: &Path, coop: bool, extra: Vec<String>) -> Result<Vec<String>, String> {
+pub fn arguments(config: &Path, extra: Vec<String>) -> Result<Vec<String>, String> {
     let mut args = vec!["-config".to_string(), config.to_str().ok_or("Invalid RA3 config path")?.to_owned()];
     let mut custom_config = false;
     let mut it = extra.into_iter();
@@ -37,12 +32,6 @@ pub fn arguments(config: &Path, coop: bool, extra: Vec<String>) -> Result<Vec<St
             custom_config = true;
         } else {
             args.push(arg);
-        }
-    }
-    if coop {
-        if !args.iter().any(|a|a.eq_ignore_ascii_case("-coop")) { args.push("-coop".into()); }
-        if !args.iter().any(|a|matches!(a.to_ascii_lowercase().as_str(),"-low"|"-medium"|"-high"|"-ultrahigh"|"-verylow"|"-veryhigh")) {
-            args.push("-medium".into());
         }
     }
     Ok(args)
@@ -70,18 +59,12 @@ pub fn validate_config(config:&Path,image:&Path)->Result<(),String> {
 mod tests {
     use super::*;
     #[test]
-    fn captured_launchers() {
+    fn standard_launcher() {
         let root = Path::new("C&C - Red Alert 3").join("RA3");
-        let (image,config,coop) = files(&root.join("RA3Coop.exe")).unwrap();
-        assert_eq!(image,root.join("Data").join("ra3_1.9.game"));
-        assert_eq!(config,root.join("RA3_english_1.9.SkuDef"));
-        let args = arguments(&config,coop,vec![]).unwrap();
-        assert_eq!(&args[2..],["-coop","-medium"]);
-        let args = arguments(&config,coop,vec!["-coop".into(),"-high".into()]).unwrap();
-        assert_eq!(&args[2..],["-coop","-high"]);
-        let (image,config,coop) = files(&root.join("RA3.exe")).unwrap();
+        let (image,config) = files(&root.join("RA3.exe")).unwrap();
         assert_eq!(image,root.join("Data").join("RA3_1.12.game"));
-        assert_eq!(arguments(&config,coop,vec![]).unwrap().len(),2);
-        assert!(files(&root.join("other.exe")).is_err());
+        assert_eq!(config,root.join("RA3_English_1.12.SkuDef"));
+        assert_eq!(arguments(&config,vec![]).unwrap().len(),2);
+        assert!(files(&root.join("RA3Coop.exe")).is_err());
     }
 }

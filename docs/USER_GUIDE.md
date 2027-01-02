@@ -1,4 +1,4 @@
-# Using GNH 0.7.165
+# Using GNH 0.7.172
 
 ## Before playing
 
@@ -41,11 +41,49 @@ on both PCs. A visible lobby alone only confirms discovery.
 
 ## Six additional profiles
 
-See the [setup table and two-player ZHR instructions](RELEASE_0.7.165.md) for Zero Hour Remastered, Red Alert 3, OpenKeeper, Midnight Club Los Angeles, Soldat and OpenSoldat. For ZHR use Patch with the original game selected. The optional LAN build and license are downloaded only when missing. A different file at the same path will stop installation. To remove the LAN build, close GNH and the game and remove only GNH-LAN64.exe and GNH-LAN64-LICENSE.md from GameData.
+## Game setup
 
-## Multiplayer in 0.7.165
+Install 0.7.172 on both PCs and use matching games and mods.
 
-Use GNH 0.7.165 on both PCs. Start Host first and join its room code from the second PC. Install matching game and mod versions. For LAN games, test on separate networks so a native LAN session cannot mask a tunnel failure.
+### GTA Connected
+
+Close the server. Select a GTA Connected profile and check the path to Server.exe.
+The default directory is `D:\Games\Grand Theft Auto Connected\Server`.
+Choose **Add server files** and confirm the folder. The action installs up to 27
+files locally. It skips existing files, including customized scripts and XML.
+The GTA Connected server executable is a separate installation.
+
+| Profile | Default server arguments |
+|---|---|
+| GTA III | `-config "server-gta3.xml"` |
+| Vice City | `-config "server-vc.xml"` |
+| San Andreas | `-config "server-sa.xml"` |
+| GTA IV | `-config "server-iv.xml"` |
+
+### Need for Speed
+
+**Add to host** asks for Windows approval to add a persistent, computer-wide
+redirect. Underground uses `127.0.0.1 ps2nfs04.ea.com`. Rivals uses
+`127.0.0.1 gosredirector.ea.com` inside the TurboRivals block.
+The helper backs up the hosts file before adding a mapping. Conflicting
+addresses stop the change. To undo it, remove only the added line or
+TurboRivals block from the Windows hosts file. Keep TurboRivals and GNH
+running as a standard user.
+
+### Other games
+
+- **Re-Volt and TOCA 2** — Select Windows IPXWrapper. Use the retail version of Re-Volt with IPX support. RVGL retains its own UDP profile.
+- **Red Alert 3** — Select `RA3.exe`, start the room and use Network in the game.
+- **The Wheel of Time** — For a dedicated game select `System\WoT.exe` and use `Arena_01.wot -server`. Leave ordinary HOST and JOIN game arguments empty.
+- **Tony Hawk's Underground 2** — Press F10 on HOST to start co-op and F11 on JOIN to enter it.
+- **Dark Colony** — Select the ISO. GNH updates the drive letter in `hbnfufl.a01` and `hbnfufl.a02` beside the game executable, keeping the first backups as `.gnh.bak`.
+- **OpenRCT2** — Start the park on HOST. If the client closes while waiting, reconnect once the server is ready.
+
+For Zero Hour Remastered use the [two-player setup](RELEASE_0.7.165.md) and keep the original game selected. The optional LAN build and license are downloaded only when missing. A different file at the same path will stop installation. To remove the LAN build, close GNH and the game and remove only GNH-LAN64.exe and GNH-LAN64-LICENSE.md from GameData.
+
+## Multiplayer in 0.7.172
+
+Use GNH 0.7.172 on both PCs. Start Host first and join its room code from the second PC. Install matching game and mod versions. For LAN games, test on separate networks so a native LAN session cannot mask a tunnel failure.
 
 - **Silent Hill** — Start Silent Hill United from the launcher. Host a LAN room. On JOIN select the GNH entry in the LAN list. Skip the native LAN copy. GNH reads the gameplay port from the room announcement. Test with two players on separate networks. [Silent Hill United](https://github.com/Depmify/Silent-Hill-United-Public) · [Guide](https://www.siljo-planet.net/thread/guide-silent-hill.973)
 - **Jazzpunk: Director's Cut** — Install the same co-op mod on both PCs. Host a multiplayer session, then join by IP using 127.0.0.1 and TCP port 27960. [Jazzpunk Co-op](https://github.com/KonnektorHUN1/jazzpunk-coop) · [Guide](https://www.siljo-planet.net/thread/guide-jazzpunk-director-s-cut.971)

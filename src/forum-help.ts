@@ -150,7 +150,6 @@ const directThreads: Record<string, string> = {
   "quake": "/thread/guide-quake.770",
   "quake2": "/thread/guide-quake-ii.771",
   "quake3": "/thread/guide-quake-iii-arena.772",
-  "revolt": "/thread/guide-re-volt.773",
   "road_rash": "/thread/guide-road-rash.774",
   "road_rash_30th_anniversary": "/thread/guide-road-rash.774",
   "rollercoaster_tycoon_2": "/thread/guide-rollercoaster-tycoon-2-triple-thrill-pack.775",
@@ -176,7 +175,6 @@ const directThreads: Record<string, string> = {
   "settlers3": "/thread/guide-the-settlers-iii.796",
   "simpsons_hit_and_run": "/thread/guide-the-simpsons-hit-run.797",
   "wheel_of_time": "/thread/guide-the-wheel-of-time.798",
-  "toca2": "/thread/guide-toca-2-touring-cars.799",
   "total_annihilation": "/thread/guide-total-annihilation.800",
   "openttd": "/thread/guide-transport-tycoon-deluxe.801",
   "unreal": "/thread/guide-unreal.802",
@@ -202,6 +200,7 @@ const directThreads: Record<string, string> = {
 };
 
 const legacyThreads: Record<string, string> = {
+  "revolt": "/thread/help-re-volt.981",
   "dark_angael": "/thread/help-dark-angael.869",
   "had": "/thread/help-hidden-dangerous-action-pack.870",
   "kknd2": "/thread/help-kknd2-krossfire.871",

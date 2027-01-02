@@ -1,4 +1,9 @@
-# Validation — GNH 0.7.165
+# Validation — GNH 0.7.172
+
+## 0.7.172
+
+The catalog audit checks the IPX-only TOCA 2 profile and the dedicated and ordinary Wheel of Time presets. The GTA Connected copy test checks all 27 bundled files, preserves a customized XML file, and restores a missing script. These checks cover source and file behavior. Windows gameplay and Internet connectivity require separate paired runs.
+
 
 ## 0.7.165 — On-demand downloads and C&C networking
 

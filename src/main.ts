@@ -1,4 +1,3 @@
-import { attachMinecraftOptions } from "./minecraft-options";
 import { crysisCoopArguments } from "./crysis-coop";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -229,7 +228,7 @@ const defaultConfig: AppConfig = {
     "hyperblade": "D:\\Games\\HyperBlade\\HyperX-XP.exe",
     "dungeon_keeper2": "D:\\Games\\Dungeon Keeper 2\\DKII-DX.exe",
     "cnc_generals_zero_hour_remastered": "D:\\Games\\Zero Hour Remastered\\GameData\\ZeroHourRemastered64.exe",
-    "red_alert3": "D:\\Games\\C&C - Red Alert 3\\RA3\\RA3Coop.exe",
+    "red_alert3": "D:\\Games\\C&C - Red Alert 3\\RA3\\RA3.exe",
     "midnight_club_la": "D:\\Games\\Midnight Club\\LAR\\LARecompLauncher.exe",
     "soldat": "D:\\Games\\Soldat\\soldat.exe",
     "opensoldat": "D:\\Games\\OpenSoldat\\OpenSoldat.exe",
@@ -292,7 +291,6 @@ const defaultConfig: AppConfig = {
     "sega_rally2": "D:\\Games\\SEGA RALLY 2\\SEGA RALLY 2.exe",
     "aliens_vs_predator_1999": "D:\\Games\\avp_gold\\avp.exe",
     "nfs2": "D:\\Games\\nfs2se\\nfs2se.exe",
-    "toca2": "D:\\Games\\Toca2\\Game\\toca2.exe",
     "blood2_nightmare": "D:\\Games\\Blood2+Nightmare_levels\\BLOOD2.EXE",
     "jedi_knight": "D:\\Games\\Star Wars Jedi Knight - Dark Forces 2\\JK.EXE",
     "interstate82": "D:\\Games\\I82\\i82stubz.exe",
@@ -551,7 +549,6 @@ const defaultConfig: AppConfig = {
     "quake2": "",
     "serious_sam_fe": "",
     "stronghold_crusader": "",
-    "toca2": "",
     "aliens_vs_predator2:host": "",
     "blood2": "",
     "colin_mcrae_rally2": "",
@@ -669,7 +666,7 @@ const defaultConfig: AppConfig = {
     "painkiller_black:join": "",
     "sacred_2_gold:join": "",
     "igi2": "",
-    "wheel_of_time:dedicated:join": "open 127.0.0.2",
+    "wheel_of_time:dedicated:join": "",
     "flatout2:join": "",
     "wheel_of_time:ingame:join": "",
     "battlezone": "/win /g1920x1080",
@@ -695,8 +692,8 @@ const defaultConfig: AppConfig = {
     "dune2000": "",
     "myth3:host": "",
     "dungeon_keeper_deeper_dungeons": "",
-    "wheel_of_time:ingame:host": "Arena_01.wot?Listen",
-    "wheel_of_time:dedicated:host": "Arena_01.wot?Listen",
+    "wheel_of_time:ingame:host": "",
+    "wheel_of_time:dedicated:host": "",
     "moto_racer2": "",
     "postal": "",
     "sacred_gold:host": "",
@@ -1169,7 +1166,6 @@ const defaultConfig: AppConfig = {
     "jedi_knight_mots": "",
     "colin_mcrae_rally2": "",
     "get_medieval": "",
-    "toca2": "",
     "xiii": "",
     "jedi_knight": "",
     "dungeon_keeper2": "",
@@ -1236,7 +1232,7 @@ const defaultConfig: AppConfig = {
     "codename_eagle": "",
     "flatout2": "",
     "myth3": "",
-    "wheel_of_time": "",
+    "wheel_of_time": "Arena_01.wot -server",
     "swat4_stetchkov_syndicate": "",
     "far_cry": "",
     "far_cry_2": "",
@@ -1466,7 +1462,6 @@ const defaultConfig: AppConfig = {
     "colin_mcrae_rally2": false,
     "ultimate_race_pro": false,
     "claw": false,
-    "toca2": false,
     "unreal": false,
     "nfs_underground": true,
     "atomic_bomberman": false,
@@ -1779,7 +1774,6 @@ const defaultConfig: AppConfig = {
     "crimson_skies": false,
     "hexen2_portals": false,
     "wolf_et": false,
-    "toca2": false,
     "battlezone": false,
     "half_life_opposing_force": false,
     "nolf": false,
@@ -2936,8 +2930,9 @@ const directProfiles: Record<string, DirectProfile> = {
     dedicatedServerRequiredOnHost: true,
     defaultDedicatedServerEnabled: true,
     dedicatedSupport: "tested",
-    dedicatedServerHint: "GTA Connected Server.exe from the GTA III server folder (server.xml game=gta:iii, primary port/httpport 22000)",
-    dedicatedServerArgumentsHint: "Usually leave empty. Server.exe reads server.xml from its own folder. GNH tunnels TCP+UDP 22000-22010; this profile waits for the GTA III server on 22000.",
+    defaultServerArguments: '-config "server-gta3.xml"',
+    dedicatedServerHint: "Choose GTA Connected Server.exe. Add server files installs missing XML files and resources.",
+    dedicatedServerArgumentsHint: 'Use -config "server-gta3.xml" for this game.',
     roleSpecificGameArguments: true,
     defaultHostGameArguments: "/connect 127.0.0.1:22000",
     defaultJoinGameArguments: "/connect 127.0.0.1:22000",
@@ -2957,8 +2952,9 @@ const directProfiles: Record<string, DirectProfile> = {
     dedicatedServerRequiredOnHost: true,
     defaultDedicatedServerEnabled: true,
     dedicatedSupport: "tested",
-    dedicatedServerHint: "GTA Connected Server.exe from the Vice City server folder (server.xml game=gta:vc, primary port/httpport 22001)",
-    dedicatedServerArgumentsHint: "Usually leave empty. Server.exe reads server.xml from its own folder. GNH tunnels TCP+UDP 22000-22010; this profile waits for the primary Vice City server on 22001.",
+    defaultServerArguments: '-config "server-vc.xml"',
+    dedicatedServerHint: "Choose GTA Connected Server.exe. Add server files installs missing XML files and resources.",
+    dedicatedServerArgumentsHint: 'Use -config "server-vc.xml" for this game.',
     roleSpecificGameArguments: true,
     defaultHostGameArguments: "/connect 127.0.0.1:22001",
     defaultJoinGameArguments: "/connect 127.0.0.1:22001",
@@ -2978,8 +2974,9 @@ const directProfiles: Record<string, DirectProfile> = {
     dedicatedServerRequiredOnHost: true,
     defaultDedicatedServerEnabled: true,
     dedicatedSupport: "tested",
-    dedicatedServerHint: "GTA Connected Server.exe from the San Andreas server folder (server.xml game=gta:sa, primary port/httpport 22003)",
-    dedicatedServerArgumentsHint: "Usually leave empty. Server.exe reads server.xml from its own folder. GNH tunnels TCP+UDP 22000-22010; this profile waits for the San Andreas server on 22003.",
+    defaultServerArguments: '-config "server-sa.xml"',
+    dedicatedServerHint: "Choose GTA Connected Server.exe. Add server files installs missing XML files and resources.",
+    dedicatedServerArgumentsHint: 'Use -config "server-sa.xml" for this game.',
     roleSpecificGameArguments: true,
     defaultHostGameArguments: "/connect 127.0.0.1:22003",
     defaultJoinGameArguments: "/connect 127.0.0.1:22003",
@@ -2999,8 +2996,9 @@ const directProfiles: Record<string, DirectProfile> = {
     dedicatedServerRequiredOnHost: true,
     defaultDedicatedServerEnabled: true,
     dedicatedSupport: "tested",
-    dedicatedServerHint: "GTA Connected Server.exe from the GTA IV server folder (server.xml game=gta:iv, primary port/httpport 22004)",
-    dedicatedServerArgumentsHint: "Usually leave empty. Server.exe reads server.xml from its own folder. GNH tunnels TCP+UDP 22000-22010; this profile waits for the primary GTA IV server on 22004.",
+    defaultServerArguments: '-config "server-iv.xml"',
+    dedicatedServerHint: "Choose GTA Connected Server.exe. Add server files installs missing XML files and resources.",
+    dedicatedServerArgumentsHint: 'Use -config "server-iv.xml" for this game.',
     roleSpecificGameArguments: true,
     defaultHostGameArguments: "/connect 127.0.0.1:22004",
     defaultJoinGameArguments: "/connect 127.0.0.1:22004",
@@ -3065,16 +3063,16 @@ const directProfiles: Record<string, DirectProfile> = {
     connectAddress: "LAN browser — automatic",
     dedicatedServerToggle: true,
     defaultDedicatedServerEnabled: false,
-    defaultServerArguments: "Arena_01.wot?Listen -lanplay",
-    dedicatedServerHint: "Use the same System\\WoT.exe as the server executable. H282 uses the GOG-compatible listen-server launch that was verified locally: Arena_01.wot?Listen -lanplay.",
-    dedicatedServerArgumentsHint: "Verified GOG listen-server syntax: Arena_01.wot?Listen -lanplay. Change Arena_01.wot to another multiplayer map as needed.",
+    defaultServerArguments: "Arena_01.wot -server",
+    dedicatedServerHint: "Select WoT.exe in the System folder.",
+    dedicatedServerArgumentsHint: "Arena_01.wot -server starts a dedicated arena server.",
     serverLaunchDelayMs: 4000,
     roleSpecificGameArguments: true,
     defaultHostGameArguments: "",
     defaultJoinGameArguments: "",
-    hostGameArgumentsHint: "HOST: use dedicated/listen mode with the same System\\WoT.exe and server arguments Arena_01.wot?Listen -lanplay. H284 forwards remote UDP 7777 gameplay to the local listen server; LAN query/status diagnostics remain available.",
-    joinGameArgumentsHint: "JOIN: leave arguments empty and use the normal LAN browser. H285/H286 inject the GOG-compatible UE1 beacon locally, relay the native UDP 2000 -> 7778 status query, and then carry UDP 7777 gameplay through the helper.",
-    note: "Confirmed GOG relay path: H285/H286 locally injects the UE1 LAN beacon into the live WoT browser socket, then relays status UDP 2000 -> 7778 and bidirectional gameplay on HOST UDP 7777. Legacy REPORTQUERY routing remains diagnostic support for older builds.",
+    hostGameArgumentsHint: "Leave blank and host in the game, or enable the dedicated server.",
+    joinGameArgumentsHint: "Leave blank and select the session in the LAN browser.",
+    note: "Select the session in the LAN browser.",
   },
   guns_gore_cannoli_2: {
     ...udp(
@@ -3307,14 +3305,14 @@ const directProfiles: Record<string, DirectProfile> = {
     ...mixed(
       "Need for Speed: Rivals",
       "42127,14219,17502-17503",
-      "GNH 0.7.081 isolated TurboRivals profile. HOST runs TurboRivals normally (or optionally via the dedicated-server controls). JOIN points TurboRivals at 127.0.0.1 so gosredirector/backend traffic enters the helper. GNH carries TurboRivals TCP 42127/14219/17502 and UDP 17502-17503, then routes NFS14.exe gameplay UDP 3659 through a Rivals-only virtual player mesh without taking ownership of the game's native UDP 3659 socket. HOST stays 127.0.0.1:3659; remote players use stable 127.0.0.2-127.0.0.7 identities and deterministic helper endpoints for up to six players. EA App must remain running and signed in.",
+      "Use matching TurboRivals versions on both PCs. Start GNH and TurboRivals without administrator rights. HOST runs TurboRivals normally (or optionally via the dedicated-server controls). JOIN points TurboRivals at 127.0.0.1 so gosredirector/backend traffic enters the helper. GNH carries TurboRivals TCP 42127/14219/17502 and UDP 17502-17503, then routes NFS14.exe gameplay UDP 3659 through a Rivals-only virtual player mesh without taking ownership of the game's native UDP 3659 socket. HOST stays 127.0.0.1:3659; remote players use stable 127.0.0.2-127.0.0.7 identities and deterministic helper endpoints for up to six players. EA App must remain running and signed in.",
     ),
     support: "tested",
     dedicatedServerHint: "TurboRivals.exe",
     dedicatedServerToggle: true,
     defaultDedicatedServerEnabled: false,
     defaultServerArguments: "--run-server --entitlements online",
-    dedicatedServerArgumentsHint: "TurboRivals 1.5.0 server mode from the supplied build. Keep EA App/game ownership checks unchanged; GNH only transports the replacement backend connection.",
+    dedicatedServerArgumentsHint: "Use the same TurboRivals installation as the launcher. Run both as a standard user. Keep EA App/game ownership checks unchanged; GNH only transports the replacement backend connection.",
     connectAddress: "TurboRivals JOIN host/address: 127.0.0.1",
     hostsAliases: ["gosredirector.ea.com"],
   },
@@ -3386,11 +3384,6 @@ const directProfiles: Record<string, DirectProfile> = {
     defaultHostGameArguments: "",
     defaultJoinGameArguments: "",
     dedicatedServerHint: "NetQuake: a compatible dedicated engine; QuakeWorld: mvdsv.exe, qwsv.exe or another QW server",
-  },
-  revolt: {
-    ...directPlay("Re-Volt"),
-    support: "tested",
-    note: "Confirmed DirectPlay relay profile. Native-LAN player-table semantics are preserved while the helper owns the transport path.",
   },
   rtcw: { ...udp("Wolfenstein - Return to Castle", "27960"), legacyName: "Wolfenstein - Return to Castle / ioRTCW" },
   rune: {
@@ -3499,7 +3492,7 @@ const directProfiles: Record<string, DirectProfile> = {
       "UT2004 LAN browser can discover a same-LAN server directly, but JOIN-side route hooks force the selected server's UDP 7777 gameplay endpoint through the helper. Any non-loopback :7777 destination is redirected to 127.0.0.1:40000, which maps through the relay to HOST UDP 7777. LAN discovery itself is left native for now.",
     ),
   },
-  warcraft2_bne: ipxWrapper("Warcraft II: Battle.net Edition", "war2bne", 54950),
+  warcraft2_bne: ipxWrapper("Warcraft II: Battle.net Edition", "war2bne", 54912),
   wolf_et: {
     legacyName: "Wolfenstein: Enemy Territory / ET Legacy",
     ...udp("Wolfenstein: Enemy Territory", "27960"),
@@ -3605,12 +3598,16 @@ const directProfiles: Record<string, DirectProfile> = {
   // Legacy catalog: fixed TCP titles plus profiles corrected to the DirectPlay 4 bridge.
   age_of_empires: directPlay("Age of Empires"),
   age_of_empires2: directPlay("Age of Empires II: The Age of Kings"),
+  revolt: {
+    ...ipxWrapper("Re-Volt", "revolt", 55277),
+    prominentNotice: "Use the Retail edition with IPXWrapper installed on both PCs. In Multiplayer select IPX Connection, then Start Game on HOST or Join Game on JOIN.",
+  },
   ignition: ipxWrapper("Ignition", "ignition", 54922),
   postal: ipxWrapper("POSTAL: Classic and Uncut", "postal", 55263),
   aliens_vs_predator_1999: ipxWrapper("Aliens versus Predator (1999)", "avp", 55215),
   atomic_bomberman: ipxWrapper("Atomic Bomberman", "atomic", 54792),
-  red_alert2: ipxWrapper("Command & Conquer: Red Alert 2", "ra2", 54990),
-  red_alert2_yuri: ipxWrapper("Command & Conquer: Red Alert 2 — Yuri's Revenge", "yuri", 55010),
+  red_alert2: ipxWrapper("Command & Conquer: Red Alert 2", "ra2", 54913),
+  red_alert2_yuri: ipxWrapper("Command & Conquer: Red Alert 2 — Yuri's Revenge", "yuri", 54914),
   dark_colony: {
     ...ipxWrapper("Dark Colony", "darkcolony", 55209),
     usesIso: true,
@@ -3627,59 +3624,59 @@ const directProfiles: Record<string, DirectProfile> = {
   moto_racer: ipxWrapper("Moto Racer", "motoracer1", 55255),
   moto_racer2: ipxWrapper("Moto Racer 2", "motoracer2", 55220),
   sega_touring_car: ipxWrapper("SEGA Touring Car Championship", "segatouringcar", 55252),
-  lords_of_magic_se: ipxWrapper("Lords of Magic SE", "lordsofmagic", 55256),
-  star_wars_episode_i_racer: ipxWrapper("STAR WARS Episode I: Racer", "starwarsracer", 55257),
-  worms_2_plus: ipxWrapper("Worms 2 Plus", "worms2", 55258),
-  fifa_98: ipxWrapper("FIFA: Road to World Cup 98", "fifa98", 55259),
+  lords_of_magic_se: ipxWrapper("Lords of Magic SE", "lords_magic_se", 55259),
+  star_wars_episode_i_racer: ipxWrapper("STAR WARS Episode I: Racer", "star_wars_racer", 55260),
+  worms_2_plus: ipxWrapper("Worms 2 Plus", "worms2_plus", 55261),
+  fifa_98: ipxWrapper("FIFA: Road to World Cup 98", "fifa98", 55246),
   daytona_usa_deluxe: {
-    ...ipxWrapper("Daytona USA Deluxe Edition", "daytonausa", 55260),
+    ...ipxWrapper("Daytona USA Deluxe Edition", "daytonausa", 55250),
     usesIso: true,
     isoRequired: true,
     dxwndProfile: 0,
     prominentNotice: "Select DAYTONA USA Deluxe.exe and the game ISO. Keep DxWnd.exe in the game folder or a DxWnd subfolder; GNH prepares and starts it automatically.",
   },
   hyperblade: {
-    ...ipxWrapper("HyperBlade", "hyperblade", 55261),
+    ...ipxWrapper("HyperBlade", "hyperblade", 54921),
     usesIso: true,
     isoRequired: true,
     dxwndProfile: 0,
     prominentNotice: "Select the game executable and ISO. Keep DxWnd.exe in the game folder or a DxWnd subfolder; GNH prepares and starts it automatically.",
   },
   test_drive5: ipxWrapper("Test Drive 5", "testdrive5", 55236),
-  heroes3_ipx: ipxWrapper("Heroes of Might and Magic III Complete", "heroes3", 55268),
-  stronghold_crusader_ipx: ipxWrapper("Stronghold Crusader HD", "stronghold_crusader", 55269),
-  stronghold_crusader_extreme_ipx: ipxWrapper("Stronghold Crusader Extreme HD", "stronghold_crusader_extreme", 55270),
+  heroes3_ipx: ipxWrapper("Heroes of Might and Magic III Complete", "heroes3", 55266),
+  stronghold_crusader_ipx: ipxWrapper("Stronghold Crusader HD", "stronghold_crusader_hd", 55269),
+  stronghold_crusader_extreme_ipx: ipxWrapper("Stronghold Crusader Extreme HD", "stronghold_crusader_extreme_hd", 55270),
   settlers3_ipx: ipxWrapper("The Settlers III: Ultimate Collection", "settlers3", 55271),
   total_annihilation_ipx: ipxWrapper("Total Annihilation", "total_annihilation", 55272),
-  dungeon_keeper2_ipx: ipxWrapper("Dungeon Keeper 2", "dk2", 55273),
-  hexen2_ipx: ipxWrapper("Hexen 2", "hexen2", 55274),
-  hexen2_portals_ipx: ipxWrapper("Hexen 2 - Portal of Praevus", "hexen2_praevus", 55275),
-  interstate76_ipx: ipxWrapper("Interstate '76", "i76", 55276),
+  dungeon_keeper2_ipx: ipxWrapper("Dungeon Keeper 2", "dk2", 55212),
+  hexen2_ipx: ipxWrapper("Hexen 2", "hexen2", 55257),
+  hexen2_portals_ipx: ipxWrapper("Hexen 2 - Portal of Praevus", "hexen2_praevus", 55258),
+  interstate76_ipx: ipxWrapper("Interstate '76", "i76", 55248),
   mageslayer: {
-    ...ipxWrapper("MageSlayer", "mageslayer", 55277),
+    ...ipxWrapper("MageSlayer", "mageslayer", 55229),
     dxwndProfile: 0,
     prominentNotice: "Select MAGESLAY.EXE. Keep DxWnd.exe in the game folder or a DxWnd subfolder; GNH starts the game through DxWnd.",
   },
-  monster_truck_madness: ipxWrapper("Monster Truck Madness", "mtm", 55278),
-  monster_truck_madness2: ipxWrapper("Monster Truck Madness 2", "mtm2", 55279),
-  motocross_madness_ipx: ipxWrapper("Motocross Madness", "motocross", 55280),
-  motocross_madness2_ipx: ipxWrapper("Motocross Madness 2", "motocross2", 55281),
-  midtown_madness_ipx: ipxWrapper("Midtown Madness", "midtown", 55282),
-  midtown_madness2_ipx: ipxWrapper("Midtown Madness 2", "midtown2", 55283),
-  nfs2_ipx: ipxWrapper("Need for Speed 2: SE", "nfs2se", 55284),
-  nfs3_ipx: ipxWrapper("Need for Speed 3: Hot Pursuit", "nfs3hp", 55285),
-  nfs_high_stakes_ipx: ipxWrapper("Need for Speed 4: High Stakes", "nfs4hs", 55286),
-  starcraft_ipx: ipxWrapper("StarCraft", "starcraft", 55287),
+  monster_truck_madness: ipxWrapper("Monster Truck Madness", "mtm", 55233),
+  monster_truck_madness2: ipxWrapper("Monster Truck Madness 2", "mtm2", 55234),
+  motocross_madness_ipx: ipxWrapper("Motocross Madness", "motocross", 55239),
+  motocross_madness2_ipx: ipxWrapper("Motocross Madness 2", "motocross2", 55240),
+  midtown_madness_ipx: ipxWrapper("Midtown Madness", "midtown", 55241),
+  midtown_madness2_ipx: ipxWrapper("Midtown Madness 2", "midtown2", 55242),
+  nfs2_ipx: ipxWrapper("Need for Speed 2: SE", "nfs2se", 55243),
+  nfs3_ipx: ipxWrapper("Need for Speed 3: Hot Pursuit", "nfs3hp", 55244),
+  nfs_high_stakes_ipx: ipxWrapper("Need for Speed 4: High Stakes", "nfs4hs", 55245),
+  starcraft_ipx: ipxWrapper("StarCraft", "starcraft", 54911),
   dark_angael: { ...ipxWrapper("Dark Angael", "dark_angael", 55273), support: "tested" },
   kknd2_krossfire: { ...ipxWrapper("Krush Kill 'N Destroy 2: Krossfire", "kknd2", 55274), support: "tested" },
-  toca2_ipx: ipxWrapper("TOCA 2 Touring Cars", "toca2", 55288),
+  toca2_ipx: ipxWrapper("TOCA 2 Touring Cars", "toca2", 55256),
   twisted_metal2: {
-    ...ipxWrapper("Twisted Metal 2", "tm2", 55289),
+    ...ipxWrapper("Twisted Metal 2", "tm2", 55221),
     dxwndProfile: 0,
     prominentNotice: "Select TM2.exe. Keep DxWnd.exe in the game folder or a DxWnd subfolder; GNH starts the game through DxWnd.",
   },
-  sega_rally2_ipx: ipxWrapper("Sega Rally Championship 2", "segarally2", 55290),
-  starcraft_brood_war_ipx: ipxWrapper("StarCraft: Brood War", "starcraftbw", 55291),
+  sega_rally2_ipx: ipxWrapper("Sega Rally Championship 2", "segarally2", 55251),
+  starcraft_brood_war_ipx: ipxWrapper("StarCraft: Brood War", "starcraftbw", 55253),
 
 
   // Requested legacy-network experiments. Titles that fail the native path can
@@ -3693,7 +3690,7 @@ const directProfiles: Record<string, DirectProfile> = {
   red_alert3: {
     name: "Command & Conquer - Red Alert 3", protocol: "udp", support: "tested", tunnelReady: true, inGameHostOnly: true, editablePorts: false,
     ports: "8086-8095", localBasePort: 40000, connectAddress: "LAN browser · UDP 8086 / 8094 / 8095",
-    note: "Tested with two PCs on the same LAN over direct GNH P2P. Internet play is unverified. On both PCs, select the same version, RA3Coop.exe (1.9) or RA3.exe (1.12). Let GNH start the game, then open Network.",
+    note: "Tested with two PCs on the same LAN over direct GNH P2P. Internet play is unverified. Select RA3.exe (1.12) on both PCs. Let GNH start the game, then open Network.",
   },
   midnight_club_la: {
     ...udp("Midnight Club: Los Angeles", "31000", "tested", "HOST: run larecomp_relay_server.exe locally on UDP 31000. Both players select 127.0.0.1:31000 in LARecomp. Use System Link."),
@@ -3748,11 +3745,7 @@ const directProfiles: Record<string, DirectProfile> = {
     note: "Sega Rally 2 DirectPlay alpha. Live testing confirms UDP 47624 enumeration and a dynamic reverse TCP callback can cross the helper, but the join can still expose a public/NAT SockAddr during REQUESTPLAYERID. Hotfix117 sanitizes that callback identity to the helper proxy before HOST DirectPlay sees it. If typed player-name/IP text is invisible on Windows 10/11, use a DirectDraw/Direct3D compatibility wrapper such as dgVoodoo2 and test XP SP2 compatibility + High-DPI scaling override; this is a rendering issue, not a relay-input issue.",
   },
   take_no_prisoners: ipxWrapper("Take No Prisoners", "tnp", 54915),
-  toca2: {
-    ...directPlay("TOCA 2 Touring Cars"),
-    note: "Confirmed DirectPlay relay profile for TOCA 2 TCP/IP multiplayer.",
-  },
-  carmageddon2: ipxWrapper("Carmageddon II: Carpocalypse Now", "carmageddon2", 55251),
+  carmageddon2: ipxWrapper("Carmageddon II: Carpocalypse Now", "carma2", 55218),
   forsaken: {
     legacyName: "Forsaken / ProjectX",
     ...udp(
@@ -3795,7 +3788,7 @@ const directProfiles: Record<string, DirectProfile> = {
   },
   interstate82: directPlay("Interstate '82"),
   diablo2: tcp("Diablo II", "4000,6112"),
-  star_trek_away_team: ipxWrapper("Star Trek: Away Team", "awayteam", 55262),
+  star_trek_away_team: ipxWrapper("Star Trek: Away Team", "star_trek_away_team", 55262),
   star_wars_gb: {
     ...directPlay("Star Wars: Galactic Battlegrounds Saga"),
     note: "Confirmed DirectPlay 4 helper profile with same-network EnumSessionsReply semantics plus a virtual remote peer on JOIN. Router UPnP must be OFF: native testing proved that legacy DirectPlay can advertise the router WAN address when UPnP is enabled. In helper mode, WAN SockAddr values are sanitized and dpwsockx.dll TCP connects are forced back through 127.0.0.2:2400 before REQUESTPLAYERID.",
@@ -3805,11 +3798,11 @@ const directProfiles: Record<string, DirectProfile> = {
     note: "Clone Campaigns uses the same DirectPlay 4 same-network reply and forced TCP proxy path as Galactic Battlegrounds. Keep it separate so the expansion executable/config can be saved independently. Keep router UPnP OFF, matching the confirmed Galactic Battlegrounds DirectPlay requirement.",
   },
   jedi_knight: {
-    ...ipxWrapper("Star Wars Jedi Knight: Dark Forces II", "jedi_knight", 55266),
+    ...ipxWrapper("Star Wars Jedi Knight: Dark Forces II", "jedi_knight_df2", 55267),
     note: "Moved to the confirmed IPXWrapper path because the DirectPlay/TCP-IP helper route can exchange relay traffic without completing a real game join. Install IPXWrapper beside JK.EXE, choose the game's IPX/LAN multiplayer mode, and let GNH create/resolve the room plus write ipxwrapper.ini automatically.",
   },
   jedi_knight_mots: {
-    ...ipxWrapper("Star Wars Jedi Knight: Mysteries of the Sith", "jedi_knight_mots", 55267),
+    ...ipxWrapper("Star Wars Jedi Knight: Mysteries of the Sith", "jedi_knight_mots", 55268),
     note: "Moved to the confirmed IPXWrapper path because the DirectPlay/TCP-IP helper route does not complete a real game join. Install IPXWrapper beside JKM.EXE, choose IPX/LAN multiplayer, and let GNH create/resolve the room plus write ipxwrapper.ini automatically.",
   },
   stronghold_crusader: {
@@ -3859,7 +3852,7 @@ const directProfiles: Record<string, DirectProfile> = {
     note: "Use the normal Blood II LAN browser. H236 presents the relayed HOST as a synthetic remote LAN peer and preserves the JOIN discovery-to-gameplay client source-port transition observed in the successful local capture.",
   },
   carmageddon_tdr2000: {
-    ...ipxWrapper("Carmageddon TDR 2000 / Carmageddon 3", "carmageddon3", 55264),
+    ...ipxWrapper("Carmageddon TDR 2000 / Carmageddon 3", "carmageddon_tdr2000", 55264),
     note: "Carmageddon TDR 2000 / Carmageddon 3 now uses the confirmed IPXWrapper path instead of the experimental DirectPlay bridge. Install IPXWrapper beside tdr2000.exe, choose the game's IPX/LAN multiplayer mode, and let GNH create/resolve the room plus write ipxwrapper.ini automatically. The failed Carmageddon-specific DirectPlay admission rewrites are no longer used, so this profile cannot affect the shared DirectPlay handler.",
   },
   colin_mcrae_rally2: {
@@ -4137,7 +4130,7 @@ const gameDescriptions: Record<string, string> = {
   hyperblade: "HyperBlade is a futuristic contact sport game played in enclosed arenas. This profile combines its Web Lobby/IPXWrapper route with automatic ISO mounting and DxWnd profile 0 launch.",
   test_drive5: 'Test Drive 5 is an arcade road racer with licensed sports cars, traffic and city-based courses. The helper uses IPXWrapper for its classic LAN mode.',
   cnc_generals_zero_hour_remastered: "Zero Hour Remastered brings Generals battles to the 64-bit engine. Use matching builds and open the LAN browser after joining GNH.",
-  red_alert3: "Lead the Allies, Soviets or Empire of the Rising Sun. Use matching versions for LAN co-op.",
+  red_alert3: "Lead the Allies, Soviets or Empire of the Rising Sun. Use matching maps and version 1.12 for Network games.",
   midnight_club_la: "Race through Los Angeles with LARecomp. Use the same System Link relay for both players.",
   soldat: "A fast 2D multiplayer shooter with jetpacks, physics-based movement and team battles.",
   opensoldat: "Open-source side-scrolling multiplayer shooter with jetpacks and team matches.",
@@ -4155,7 +4148,6 @@ const gameDescriptions: Record<string, string> = {
   motocross_madness2: 'The second Motocross Madness expands the bikes, events and open terrain of the original. Its DirectPlay profile includes extra route compatibility for reliable session admission.',
   sega_rally2: "SEGA's Windows conversion of the arcade rally classic features changing surfaces, tight stages and head-to-head racing. DirectPlay callbacks and player-address data are rewritten so sessions stay on the relay.",
   take_no_prisoners: "Raven Software's top-down action shooter mixes exploration with heavy weapon combat in a ruined city. Native DirectPlay/TCP-IP admission proved unreliable, so the helper uses IPXWrapper instead.",
-  toca2: "Codemasters' touring-car racer features licensed championship-style racing and LAN multiplayer. DirectPlay discovery, callback identity, player tables and UDP gameplay are carried through the helper.",
   carmageddon2: 'Carmageddon 2 combines checkpoint racing with open-course vehicular mayhem and destructive opponents. This profile is intended for its classic PC multiplayer sessions.',
   forsaken: 'Forsaken is a six-degrees-of-freedom shooter with fast combat through enclosed 3D environments. The helper provides a dedicated profile for its classic multiplayer networking.',
   heroes3: 'Heroes of Might and Magic III combines turn-based exploration, kingdom management and tactical fantasy battles. This profile supports its classic multiplayer sessions through the helper.',
@@ -4189,7 +4181,7 @@ const gameDescriptions: Record<string, string> = {
   nfs3_ipx: "Need for Speed 3: Hot Pursuit IPXWrapper entry. The existing Direct IP profile remains available separately.",
   nfs_high_stakes_ipx: "Need for Speed 4: High Stakes IPXWrapper entry. The existing Direct IP profile remains available separately.",
   starcraft_ipx: "StarCraft IPXWrapper entry. The existing UDP helper profile remains available separately.",
-  toca2_ipx: "TOCA 2 Touring Cars IPXWrapper entry. The existing DirectPlay profile remains available separately.",
+  toca2_ipx: "TOCA 2 Touring Cars uses IPXWrapper for multiplayer. Select IPX in the game.",
   twisted_metal2: "Twisted Metal 2 Windows IPX multiplayer profile using IPXWrapper.",
   sega_rally2_ipx: "Sega Rally Championship 2 IPXWrapper entry. The existing DirectPlay profile remains available separately.",
   starcraft_brood_war_ipx: "StarCraft: Brood War IPXWrapper entry. It reuses the same executable and cover as the existing combined StarCraft/Brood War helper profile.",
@@ -4284,7 +4276,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <div><p class="eyebrow">www.siljo-planet.net</p><h1>Game Network Helper</h1></div>
         </div>
         <p class="muted">
-          Game Network Helper multiplayer 0.7.165 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
+          Game Network Helper multiplayer 0.7.172 alpha — P2P-first networking with automatic relay fallback for Direct IP UDP/TCP/mixed/DirectPlay, DOSBox IPX/NullModem and IPXWrapper rooms, plus direct-only DOSBox Screen Mirror netplay.
         </p>
       </div>
       <div class="hero-actions">
@@ -4536,7 +4528,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       <div class="card wide direct-game-card" id="directGameCard" hidden>
         <div class="row compact-row">
           <div>
-            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.165 · Direct IP / DirectPlay / Native</p>
+            <p class="eyebrow" id="windowsGameEyebrow">GNH 0.7.172 · Direct IP / DirectPlay / Native</p>
             <h2 id="windowsGameTitle">Direct IP / DirectPlay / Native Windows games</h2>
           </div>
           <span class="mode-tag good" id="directRoleBadge">JOIN</span>
@@ -4584,7 +4576,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           </div>
           <div class="info-box">
             <strong>Current scope</strong>
-            <span>GNH 0.7.165 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
+            <span>GNH 0.7.172 alpha uses lobby/rendezvous first, then moves supported game traffic to direct player-to-player paths. Direct IP, DirectPlay, DOSBox IPX/NullModem and Windows IPXWrapper keep the existing relay as automatic fallback. DOSBox Screen Mirror profiles are direct HOST connections only and never use the relay.</span>
           </div>
         </div>
 
@@ -4595,12 +4587,6 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
         <p class="hint" id="directProfileNote"></p>
 
         <label class="check direct-launch-option"><input type="checkbox" id="launchDirectGame" checked /> <span id="directLaunchLabel">Launch selected game automatically</span></label>
-
-        <div class="info-box hosts-warning" id="hostsAliasWarning" hidden>
-          <strong>Windows hosts file change</strong>
-          <label class="check"><input type="checkbox" id="addHostsAliases" /> Add helper redirect to Windows hosts</label>
-          <span id="hostsAliasWarningText"></span>
-        </div>
 
         <div class="info-box hosts-warning" id="upnpAutoMappingBox">
           <strong>Router UPnP port mapping (optional)</strong>
@@ -4675,6 +4661,8 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
             <button id="checkFirewallBtn" class="secondary">Check firewall</button>
             <button id="repairFirewallBtn">Check and repair (UAC)</button>
             <button id="serverListBtn" class="secondary" type="button" hidden>Add server list</button>
+            <button id="patchHostsBtn" class="secondary" type="button" hidden>Add to host</button>
+            <button id="addGtaServerBtn" class="secondary" type="button" hidden>Add server files</button>
             <button id="ggc2PatchBtn" class="secondary" type="button" hidden>Patch LAN module</button>
             <button id="extraPatchBtn" class="secondary" type="button" hidden>Patch</button>
             <button id="longbow2PatchBtn" class="secondary" type="button" hidden title="Apply low-ping and helicopter update patches">Patch</button>
@@ -4705,7 +4693,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <button id="checkUpdateBtn" class="secondary" type="button">Check now</button>
           <button id="installUpdateBtn" type="button" disabled>Download &amp; install</button>
         </div>
-        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.165 · Latest: not checked</p>
+        <p class="firewall-summary" id="updateStatusText">Current: GNH 0.7.172 · Latest: not checked</p>
         <p class="hint small-note" id="updateNotes" hidden></p>
       </div>
 
@@ -4835,6 +4823,8 @@ const el = {
   engineModBtn: document.querySelector<HTMLButtonElement>("#engineModBtn")!,
   serverListBtn: document.querySelector<HTMLButtonElement>("#serverListBtn")!,
   storeBtn: document.querySelector<HTMLButtonElement>("#storeBtn")!,
+  patchHostsBtn: document.querySelector<HTMLButtonElement>("#patchHostsBtn")!,
+  addGtaServerBtn: document.querySelector<HTMLButtonElement>("#addGtaServerBtn")!,
   ggc2PatchBtn: document.querySelector<HTMLButtonElement>("#ggc2PatchBtn")!,
   extraPatchBtn: document.querySelector<HTMLButtonElement>("#extraPatchBtn")!,
   longbow2PatchBtn: document.querySelector<HTMLButtonElement>("#longbow2PatchBtn")!,
@@ -4859,9 +4849,6 @@ const el = {
   directProfileNote: document.querySelector<HTMLElement>("#directProfileNote")!,
   launchDirectGame: document.querySelector<HTMLInputElement>("#launchDirectGame")!,
   directLaunchLabel: document.querySelector<HTMLElement>("#directLaunchLabel")!,
-  hostsAliasWarning: document.querySelector<HTMLDivElement>("#hostsAliasWarning")!,
-  addHostsAliases: document.querySelector<HTMLInputElement>("#addHostsAliases")!,
-  hostsAliasWarningText: document.querySelector<HTMLSpanElement>("#hostsAliasWarningText")!,
   upnpAutoMappingBox: document.querySelector<HTMLDivElement>("#upnpAutoMappingBox")!,
   directUpnpEnabled: document.querySelector<HTMLInputElement>("#directUpnpEnabled")!,
   upnpAutoMappingHint: document.querySelector<HTMLSpanElement>("#upnpAutoMappingHint")!,
@@ -5284,7 +5271,7 @@ const retailStoreLink: GameStoreLink = { label: "Retail", url: "" };
 
 const directEngineModLinks: Record<string, GameStoreLink> = {
   cnc_generals_zero_hour_remastered: { label: "Remastered", url: "https://commandcenter.uk/zero-hour-remastered" },
-  red_alert3: { label: "CNCNZ", url: "https://cncnz.com/downloads/red-alert-3-downloads/" },
+  red_alert3: { label: "RedAlert3World", url: "https://github.com/MahBoiDeveloper/RedAlert3World" },
   midnight_club_la: { label: "LARecomp", url: "https://github.com/mzzvxm/larecomp" },
   claw: { label: "Claw mods", url: "https://captainclaw.net/en/downloads.html" },
   guns_gore_cannoli_2: { label: "LAN Module", url: "https://github.com/ggc2-lan-dev/ggc2-lanmodule" },
@@ -5375,6 +5362,7 @@ const directEngineModLinks: Record<string, GameStoreLink> = {
 };
 
 const extraGameLinks: Record<string, GameStoreLink> = {
+  nfs_porsche: { label: "SilentPatch", url: "https://silentsblog.com/mods/need-for-speed-porsche-unleashed/" },
   guns_gore_cannoli_2: { label: "BepInEx", url: "https://github.com/BepInEx/BepInEx" },
   nolf2: { label: "Multiplayer 1.3", url: "https://community.pcgamingwiki.com/files/file/701-no-one-lives-forever-2-multiplayer-for-nolf-2-package_online_1_3/" },
   "gothic3_coop": {
@@ -5398,6 +5386,8 @@ function setMelonLoaderButton(profileId: string) {
 function setEngineModButton(link: GameStoreLink | null) {
   setMelonLoaderButton("");
   setExtraGameLinkButton("");
+  el.patchHostsBtn.hidden = true;
+  el.addGtaServerBtn.hidden = true;
   el.ggc2PatchBtn.hidden = true;
   el.extraPatchBtn.hidden = true;
   el.longbow2PatchBtn.hidden = true;
@@ -5515,7 +5505,7 @@ const directStoreLinks: Record<string, GameStoreLink> = {
   mohaa: { label: "GOG", url: "https://www.gog.com/en/game/medal_of_honor_allied_assault_war_chest" },
   medal_of_honor_spearhead: { label: "GOG", url: "https://www.gog.com/en/game/medal_of_honor_allied_assault_war_chest" },
   medal_of_honor_breakthrough: { label: "GOG", url: "https://www.gog.com/en/game/medal_of_honor_allied_assault_war_chest" },
-  revolt: { label: "GOG", url: "https://www.gog.com/en/game/revolt" },
+  revolt: retailStoreLink,
   rtcw: { label: "GOG", url: "https://www.gog.com/en/game/return_to_castle_wolfenstein" },
   rune: { label: "GOG", url: "https://www.gog.com/en/game/rune_classic" },
   serious_sam_fe: { label: "GOG", url: "https://www.gog.com/en/game/serious_sam_the_first_encounter" },
@@ -6047,7 +6037,7 @@ const gameThumbAliases: Record<string, string> = {
 function gameThumbUrl(profileId: string): string | null {
   if (profileId === "custom" || profileId === "directplay_generic") return null;
   const thumbId = gameThumbAliases[profileId] || profileId;
-  if (["dark_angael", "kknd2_krossfire", "hidden_dangerous"].includes(profileId)) return `https://www.siljo-planet.net/ab/public/assets/game_thumbs/${thumbId}.webp`;
+  if (["dark_angael", "kknd2_krossfire", "hidden_dangerous", "revolt"].includes(profileId)) return `https://www.siljo-planet.net/ab/public/assets/game_thumbs/${thumbId}.webp`;
   return `${gameThumbBaseUrl}/${encodeURIComponent(thumbId)}.webp`;
 }
 
@@ -6139,6 +6129,8 @@ function refreshGameHelp() {
 function refreshGameInfo() {
   refreshGameHelp();
   setDosboxGameVisualSizing(false);
+  el.patchHostsBtn.hidden = true;
+  el.addGtaServerBtn.hidden = true;
   el.ggc2PatchBtn.hidden = true;
   el.extraPatchBtn.hidden = true;
   el.longbow2PatchBtn.hidden = true;
@@ -6178,11 +6170,13 @@ function refreshGameInfo() {
   setStoreButton(gameStoreLinkForDirect(profileId));
   setEngineModButton(directEngineModLinks[profileId] || null);
   setServerListButton(profileId);
+  el.patchHostsBtn.hidden = !["nfs_underground","nfs_rivals"].includes(profileId);
+  el.addGtaServerBtn.hidden = !profileId.endsWith("_gtac");
   el.ggc2PatchBtn.hidden = profileId !== "guns_gore_cannoli_2";
-  el.extraPatchBtn.hidden = !["openkeeper","gforce","midtown_madness2","nfs_porsche","cnc_generals_zero_hour_remastered"].includes(profileId);
+  el.extraPatchBtn.hidden = !["openkeeper","gforce","midtown_madness2","cnc_generals_zero_hour_remastered"].includes(profileId);
   el.extraPatchBtn.textContent = profileId === "openkeeper"
     ? (/(?:^|[\\/])OpenKeeper-GNH\.exe$/i.test(el.directGameExe.value.trim()) ? "Use BAT" : "Patch → EXE")
-    : profileId === "midtown_madness2" ? "MM2Hook" : profileId === "nfs_porsche" ? "SilentPatch" : "Patch";
+    : profileId === "midtown_madness2" ? "MM2Hook" : "Patch";
   el.longbow2PatchBtn.hidden = profileId !== "longbow2";
   el.chairloaderBtn.hidden = profileId !== "prey_2017_coop";
   setMelonLoaderButton(profileId);
@@ -6358,7 +6352,8 @@ function updateButtons() {
   el.useDedicatedServer.disabled = sessionTransitioning || joinRoomBusy
     || (lastDirectRole === "join" && matchedJoinRoom()?.dedicated != null)
     || detectedLocalDedicatedServer();
-  el.addHostsAliases.disabled = sessionTransitioning;
+  el.patchHostsBtn.disabled = sessionTransitioning;
+  el.addGtaServerBtn.disabled = sessionTransitioning || bridgeRunning;
   el.emulatorProfile.disabled = sessionTransitioning || joinRoomBusy;
   el.screenMirrorUpnpEnabled.disabled = sessionTransitioning;
   el.chatOverlayEnabled.disabled = sessionTransitioning;
@@ -6560,13 +6555,6 @@ function directLocalBasePort(profileId = el.directProfile.value): number {
   return 40000;
 }
 
-function activeHostsAliases(profile = getDirectProfile(), profileId = el.directProfile.value): string[] {
-  const aliases = profile.hostsAliases || [];
-  if (!aliases.length) return [];
-  const values = config.direct_add_hosts_entries || {};
-  return values[profileId] ? aliases : [];
-}
-
 function migrateLegacyAomHostPortArgument(cfg: AppConfig): boolean {
   const gameArguments = { ...(cfg.direct_game_arguments || {}) };
   const keys = [
@@ -6724,7 +6712,6 @@ function formToConfig(): AppConfig {
     direct_use_dedicated_server: { ...(config.direct_use_dedicated_server || {}) },
     direct_add_hosts_entries: {
       ...(config.direct_add_hosts_entries || {}),
-      ...((profile.hostsAliases || []).length ? { [currentProfileId]: el.addHostsAliases.checked } : {}),
     },
     direct_upnp_enabled: {
       ...(config.direct_upnp_enabled || {}),
@@ -6850,30 +6837,12 @@ function normalizeSpecialProfileArguments(profileId = el.directProfile.value) {
   if (profileId === "wheel_of_time") {
     const gameExe = el.directGameExe.value.trim();
     const currentServer = el.directServerExe.value.trim();
-    // H282: the GOG build was verified with WoT.exe listen-server mode, while
-    // UCC either failed to advertise locally or may be a stub in older installs.
-    // H283 migrates only recognized old WoTServCon/UCC presets. Blank is a
-    // deliberate user/config value and must remain blank.
-    if (/(?:^|[\\/])(?:WoTServCon|ucc)\.exe$/i.test(currentServer)) {
-      if (/(?:^|[\\/])System[\\/]WoT\.exe$/i.test(gameExe)) {
-        el.directServerExe.value = gameExe;
-      } else {
-        el.directServerExe.value = "D:\\Games\\The Wheel of Time\\System\\WoT.exe";
-      }
+    if (!currentServer || /(?:^|[\\/])(?:WoTServCon|ucc)\.exe$/i.test(currentServer)) {
+      el.directServerExe.value = /[\\/]WoT\.exe$/i.test(gameExe) ? gameExe : defaultConfig.direct_server_executables?.wheel_of_time || "";
     }
     const serverArgs = el.directServerArguments.value.trim();
-    if (
-      /^ucc(?:\.exe)?\s+server\s+/i.test(serverArgs)
-      || /^server\s+Arena_01\.wot\?game=WOT\.giMPArena$/i.test(serverArgs)
-    ) {
-      el.directServerArguments.value = "Arena_01.wot?Listen -lanplay";
-    }
-
-    if (el.directRole.value === "join") {
-      const joinArgs = el.directGameArguments.value.trim();
-      if (/^open\s+127\.0\.0\.1(?::7777)?$/i.test(joinArgs)) {
-        el.directGameArguments.value = "open 127.0.0.2";
-      }
+    if (/^ucc(?:\.exe)?\s+server\s+|^server\s+Arena_01\.wot\?game=WOT\.giMPArena$|^Arena_01\.wot\?Listen(?:\s+-lanplay)?$/i.test(serverArgs)) {
+      el.directServerArguments.value = "Arena_01.wot -server";
     }
   }
 
@@ -6921,6 +6890,19 @@ function normalizeSpecialProfileArguments(profileId = el.directProfile.value) {
 }
 
 function configToForm(cfg: Partial<AppConfig>) {
+  const paths = cfg.direct_game_executables;
+  if (paths?.toca2 && (!paths.toca2_ipx || paths.toca2_ipx === defaultConfig.direct_game_executables?.toca2_ipx)) {
+    paths.toca2_ipx = paths.toca2;
+  }
+  // Old mode-specific presets also apply when the room launches the opposite role.
+  const args = cfg.direct_game_arguments || {};
+  for (const key of Object.keys(args)) {
+    if (/^wheel_of_time(?::|$)/.test(key) && /^(?:Arena_01\.wot\?Listen(?:\s+-lanplay)?|open\s+127\.0\.0\.[12](?::7777)?)$/i.test(args[key].trim())) args[key] = "";
+  }
+  const server = cfg.direct_server_arguments;
+  if (server && /^(?:Arena_01\.wot\?Listen(?:\s+-lanplay)?)?$/i.test((server.wheel_of_time || "").trim())) {
+    server.wheel_of_time = "Arena_01.wot -server";
+  }
   const savedRelayKey = cfg.relay_key || defaultConfig.relay_key;
   if (Array.from(el.relayNode.options).some((option) => option.value === savedRelayKey)) {
     el.relayNode.value = savedRelayKey;
@@ -6949,7 +6931,7 @@ function configToForm(cfg: Partial<AppConfig>) {
   el.roomCode.value = cfg.room_code || "";
   const legacyRequestedProfile = cfg.direct_profile === "custom_tcp" ? "custom" : (cfg.direct_profile || "quake3");
   el.quakeMode.value = quakeModeForConfig(cfg);
-  const requestedProfile = legacyRequestedProfile === "hexen2_ingame"
+  const requestedProfile = legacyRequestedProfile === "toca2" ? "toca2_ipx" : legacyRequestedProfile === "hexen2_ingame"
     ? "hexen2"
     : legacyRequestedProfile === "hexen2_portals_ingame"
       ? "hexen2_portals"
@@ -6997,7 +6979,7 @@ function configToForm(cfg: Partial<AppConfig>) {
   if (el.directProfile.value === "wheel_of_time") {
     const savedWheelServer = (cfg.direct_server_executables || {}).wheel_of_time || "";
     // H282 migration for older controller/UCC presets. Keep dedicated mode on
-    // so normalizeSpecialProfileArguments can replace them with WoT.exe listen mode.
+    // so normalizeSpecialProfileArguments can replace them with WoT.exe dedicated mode.
     if (/(?:^|[\\/])(?:WoTServCon|ucc)\.exe$/i.test(savedWheelServer)) {
       config.direct_use_dedicated_server.wheel_of_time = true;
     }
@@ -7007,7 +6989,6 @@ function configToForm(cfg: Partial<AppConfig>) {
   config.direct_add_hosts_entries = { ...(cfg.direct_add_hosts_entries || {}) };
   config.direct_upnp_enabled = { ...(cfg.direct_upnp_enabled || {}) };
   el.useDedicatedServer.checked = useDedicatedServer(el.directProfile.value);
-  el.addHostsAliases.checked = Boolean(config.direct_add_hosts_entries[el.directProfile.value]);
   el.directUpnpEnabled.checked = !upnpOffProfiles.has(el.directProfile.value)
     && Boolean(config.direct_upnp_enabled[el.directProfile.value]);
   config.direct_game_ports = { ...(cfg.direct_game_ports || {}) };
@@ -7315,6 +7296,10 @@ function resetFirewallUi(message = "Not checked for this profile.") {
 }
 
 function simpleDirectPlayerInstructions(profileId: string, profile: DirectProfile, dedicatedEnabled: boolean): string {
+  if (profileId === "thug2_coop") return "HOST — Launch THEMOD and press F10 to start co-op. JOIN — Enter the GNH room code, launch THEMOD and press F11 to join. Use matching THUG2 Co-op versions and set host_address=127.0.0.1 and port=5153 in coop.ini on JOIN.";
+  if (profileId === "wheel_of_time") return dedicatedEnabled
+    ? "HOST — Start WoT.exe with Arena_01.wot -server. JOIN — Select the session in the LAN browser."
+    : "HOST — Create a multiplayer game in WoT. JOIN — Select it in the LAN browser. Leave game arguments empty.";
   if (profile.lanDiscovery || ["opensoldat", "soldat", "midnight_club_la", "openkeeper", "red_alert3", "cnc_generals_zero_hour_remastered"].includes(profileId)) return profile.note;
   if (["silent_hill", "jazzpunk", "mega_man_x", "house_of_the_dead_2", "cruisinusa", "subnautica_nitrox", "the_long_dark", "stardew_valley", "longbow2", "prey_2017_coop", "penumbra_overture", "thief2_metal_age", "gothic_coop", "gothic2_coop"].includes(profileId)) return profile.note;
   if (["timeshift", "darkwood", "skyrim_together_reborn", "cultures2", "hidden_dangerous2"].includes(profileId)) return profile.note;
@@ -7510,8 +7495,6 @@ function updateDirectProfileUi(applyPreset = false) {
 
   const firstPort = firstDirectPort();
   const localBasePort = directLocalBasePort();
-  const aliases = profile.hostsAliases || [];
-  el.hostsAliasWarning.hidden = aliases.length === 0;
   const upnpForcedOff = upnpOffProfiles.has(el.directProfile.value);
   const upnpSupportedHere = !isEmulatorProfile(el.directProfile.value) && profile.protocol !== "ipxwrapper" && profile.protocol !== "native" && profile.protocol !== "native_room";
   el.upnpWarning.hidden = !upnpForcedOff;
@@ -7526,15 +7509,6 @@ function updateDirectProfileUi(applyPreset = false) {
     : el.directUpnpEnabled.checked
       ? "Enabled for this game only. Host/Join may take a few seconds while Windows asks the router for mappings; the relay still works if UPnP fails."
       : "Disabled for this game. Host/Join skips UPnP completely, so there is no UPnP startup delay or router change.";
-  el.addHostsAliases.checked = Boolean((config.direct_add_hosts_entries || {})[el.directProfile.value]);
-  const turboRivalsHosts = aliases.some((alias) => alias.toLowerCase() === "gosredirector.ea.com");
-  el.hostsAliasWarningText.textContent = aliases.length
-    ? el.addHostsAliases.checked
-      ? turboRivalsHosts
-        ? "Enabled. Check and repair (UAC) verifies/appends the exact TurboRivals block: # >>> TurboRivals >>> / 127.0.0.1<TAB>gosredirector.ea.com / # <<< TurboRivals <<<. Existing content is not rewritten, a timestamped backup is created, and conflicts are reported instead of replaced."
-        : `Enabled. Check and repair (UAC) may append ${aliases.join(", ")} as 127.0.0.1. Existing content is not rewritten, a timestamped backup is created, and conflicting mappings are reported instead of replaced.`
-      : `Disabled. Firewall checks and repairs will not add ${aliases.join(", ")} to Windows hosts. Existing manual or helper entries are left unchanged.`
-    : "";
   const protocolLabel = profile.protocol === "directplay"
     ? "DirectPlay data ports (TCP + UDP; enumeration uses UDP 47624)"
     : profile.protocol === "mixed"
@@ -7590,7 +7564,9 @@ function updateDirectProfileUi(applyPreset = false) {
   // User-facing help stays task-focused. Detailed transport notes remain in the
   // profile definitions for maintenance/debugging but are intentionally not shown here.
   const playerInstructions = simpleDirectPlayerInstructions(el.directProfile.value, profile, dedicatedEnabled);
-  el.directProfileNote.textContent = playerInstructions;
+  el.directProfileNote.textContent = playerInstructions + (profile.hostsAliases?.length
+    ? " Add to host adds 127.0.0.1 " + profile.hostsAliases[0] + " to Windows hosts. This redirects the game's online service to this PC for all users until removed. Windows asks for approval."
+    : "");
   el.directIsoField.hidden = !profile.usesIso;
   if (profile.usesIso) {
     el.directIsoHint.textContent = typeof profile.dxwndProfile === "number"
@@ -7677,7 +7653,7 @@ function updateAppModeUi() {
   if (windowsGame) {
     el.windowsGameEyebrow.textContent = ipxwrapper
       ? "Windows legacy LAN · IPXWrapper"
-      : "GNH 0.7.165 · Direct IP / DirectPlay / Native";
+      : "GNH 0.7.172 · Direct IP / DirectPlay / Native";
     el.windowsGameTitle.textContent = ipxwrapper
       ? "Windows IPXWrapper games"
       : emulator ? "Emulator Multiplayer" : "Direct IP / DirectPlay / Native Windows games";
@@ -7831,9 +7807,39 @@ async function loadRelayCatalog() {
   }
 }
 
+function migrateRa3Launcher(cfg: AppConfig): boolean {
+  const games = cfg.direct_game_executables;
+  const path = games?.red_alert3 || "";
+  const next = path.replace(/(^|[\\/])ra3coop\.exe$/i, "$1RA3.exe");
+  let changed = next !== path;
+  if (changed) games.red_alert3 = next;
+  const values = cfg.direct_game_arguments || {};
+  for (const key of Object.keys(values)) {
+    if (key !== "red_alert3" && !key.startsWith("red_alert3:")) continue;
+    const args = parseWindowsArguments(values[key] || "");
+    const keep: string[] = [];
+    for (let i=0; i<args.length; i++) {
+      const arg = args[i].toLowerCase();
+      if (arg === "-config" && /_1\.9\.skudef$/i.test(args[i+1] || "")) { i++; continue; }
+      if (arg === "--gnh-no-coop") continue;
+      if (arg === "-coop") {
+        if (/^-(verylow|low|medium|high|veryhigh|ultrahigh)$/i.test(args[i+1] || "")) i++;
+        continue;
+      }
+      keep.push(args[i]);
+    }
+    if (keep.length === args.length) continue;
+    values[key] = keep.map(arg => /[\s"]/.test(arg)
+      ? '"' + arg.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, '$1$1') + '"' : arg).join(" ");
+    changed = true;
+  }
+  return changed;
+}
+
 async function loadConfig() {
   try {
     config = await invoke<AppConfig>("load_config");
+    const migratedRa3 = migrateRa3Launcher(config);
     const migratedKeeper = config.direct_game_executables?.openkeeper === "D:\\Games\\OpenKeeper\\OpenKeeper.exe";
     if (migratedKeeper) config.direct_game_executables.openkeeper = defaultConfig.direct_game_executables.openkeeper;
     const migratedAomHostPort = migrateLegacyAomHostPortArgument(config);
@@ -7841,7 +7847,7 @@ async function loadConfig() {
     const migratedMenuJoin = migrateLegacyMenuJoinArguments(config);
     configToForm(config);
     await updateSessionLogPreference();
-    if (migratedKeeper || migratedAomHostPort || migratedBattlefield2Join || migratedMenuJoin) {
+    if (migratedRa3 || migratedKeeper || migratedAomHostPort || migratedBattlefield2Join || migratedMenuJoin) {
       await invoke("save_config", { cfg: config });
       if (migratedAomHostPort) log("AoM config migrated: removed obsolete hostPort=2301 launch override.");
       if (migratedBattlefield2Join) log("Battlefield 2 config migrated: removed obsolete +joinServer helper launch override; JOIN now uses the in-game LAN/server browser.");
@@ -7878,7 +7884,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (errorMessage) {
     el.updateBadge.textContent = "Check failed";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = `Current: GNH 0.7.165 · Update check failed`;
+    el.updateStatusText.textContent = `Current: GNH 0.7.172 · Update check failed`;
     el.updateNotes.hidden = false;
     el.updateNotes.textContent = errorMessage;
     el.installUpdateBtn.disabled = true;
@@ -7888,7 +7894,7 @@ function renderUpdateResult(result: UpdateCheckResult | null, errorMessage = "")
   if (!result) {
     el.updateBadge.textContent = "Not checked";
     el.updateBadge.className = "mode-tag caution";
-    el.updateStatusText.textContent = "Current: GNH 0.7.165 · Latest: not checked";
+    el.updateStatusText.textContent = "Current: GNH 0.7.172 · Latest: not checked";
     el.updateNotes.hidden = true;
     el.updateNotes.textContent = "";
     el.installUpdateBtn.disabled = true;
@@ -8123,7 +8129,7 @@ async function checkFirewall(showLog = true): Promise<FirewallCheckResult> {
   const result = await invoke<FirewallCheckResult>("check_windows_firewall", {
     gameExe: el.directGameExe.value.trim(),
     serverExe: profileUsesDedicatedToggle() && !useDedicatedServer() ? "" : el.directServerExe.value.trim(),
-    hostsAliases: activeHostsAliases(profile),
+    hostsAliases: [],
     protocol: profile.protocol,
     ports: el.directUdpPorts.value.trim() || profile.ports,
   });
@@ -8143,25 +8149,7 @@ async function checkFirewall(showLog = true): Promise<FirewallCheckResult> {
   return result;
 }
 
-function confirmHostsFileRepair(profile: DirectProfile): boolean {
-  const aliases = activeHostsAliases(profile);
-  if (!aliases.length) return true;
-  const turboRivalsHosts = aliases.some((alias) => alias.toLowerCase() === "gosredirector.ea.com");
-  if (turboRivalsHosts) {
-    return window.confirm(
-      `This profile needs the TurboRivals Windows hosts redirect.\n\n` +
-      `Check and repair will verify/append this exact block without rewriting existing hosts content:\n\n` +
-      `# >>> TurboRivals >>>\n127.0.0.1\tgosredirector.ea.com\n# <<< TurboRivals <<<\n\n` +
-      `A timestamped backup is created first. Conflicting mappings or malformed TurboRivals markers stop the repair instead of being replaced.\n\nContinue?`,
-    );
-  }
-  return window.confirm(
-    `This profile needs a Windows hosts file redirect.\n\n` +
-    `Check and repair will append ${aliases.join(", ")} as 127.0.0.1 without rewriting the existing hosts file. A timestamped backup is created first. If a conflicting mapping already exists, repair stops instead of replacing it.\n\nContinue?`,
-  );
-}
-
-async function repairFirewall(confirmHosts = true): Promise<FirewallCheckResult> {
+async function repairFirewall(): Promise<FirewallCheckResult> {
   const profile = getDirectProfile();
   if (profile.protocol === "native" || profile.protocol === "native_room") return checkFirewall(true);
   const gameExe = el.directGameExe.value.trim();
@@ -8169,10 +8157,6 @@ async function repairFirewall(confirmHosts = true): Promise<FirewallCheckResult>
   if (!gameExe) {
     throw new Error("Select the game's .exe first. The helper remembers it separately for every profile.");
   }
-  if (confirmHosts && !confirmHostsFileRepair(profile)) {
-    throw new Error("Firewall/hosts repair cancelled by the user.");
-  }
-
   setStatus("Waiting for Windows UAC...", "warn");
   el.firewallBadge.textContent = "Waiting for UAC";
   el.firewallBadge.className = "mode-tag caution";
@@ -8181,7 +8165,7 @@ async function repairFirewall(confirmHosts = true): Promise<FirewallCheckResult>
   const message = await invoke<string>("repair_windows_firewall", {
     gameExe,
     serverExe: profileUsesDedicatedToggle() && !useDedicatedServer() ? "" : el.directServerExe.value.trim(),
-    hostsAliases: activeHostsAliases(profile),
+    hostsAliases: [],
     protocol: profile.protocol,
     ports: el.directUdpPorts.value.trim() || profile.ports,
   });
@@ -8399,7 +8383,6 @@ function expandLaunchArgumentTokens(value: string, role: "host" | "join"): strin
 function usesLegacyDirectPlayIdentityHook(profileId = el.directProfile.value): boolean {
   return [
     "mechwarrior3",
-    "revolt",
     "jedi_knight",
     "jedi_knight_mots",
     "star_wars_gb",
@@ -8413,7 +8396,6 @@ function usesLegacyDirectPlayUdpIdentityHook(profileId = el.directProfile.value)
   // Colin McRae Rally 2.0 on the normal helper UDP identity (127.0.0.2:2400);
   // only the legacy titles below still request synthetic 198.18.0.1 UDP identity.
   return [
-    "revolt",
     "jedi_knight",
     "jedi_knight_mots",
     "star_wars_gb",
@@ -8562,7 +8544,7 @@ async function launchDirectPrograms(role: "host" | "join") {
   if (activeProfile.usesIso) {
     const isoPath = el.directIsoPath.value.trim();
     if (isoPath) {
-      const mountMessage = await invoke<string>("mount_game_iso", { path: isoPath });
+      const mountMessage = await invoke<string>("mount_game_iso", { path: isoPath, darkColonyExe: el.directProfile.value === "dark_colony" ? gameExe : null });
       log(mountMessage);
     } else if (activeProfile.isoRequired) {
       throw new Error(`${activeProfile.name} requires its game CD/ISO for this helper profile. Select the .iso before launch.`);
@@ -9391,6 +9373,36 @@ async function stopBridge() {
   await stopBridgeRuntime("manual stop requested", false);
 }
 
+async function checkRivalsLaunch(role: DirectRole) {
+  if (activeAppMode() !== "direct_game" || !el.launchDirectGame.checked) return true;
+  const game = el.directGameExe.value.trim();
+  const server = el.directServerExe.value.trim();
+  const dedicated = role === "host" && useDedicatedServer("nfs_rivals", role);
+  const selected = game || (dedicated ? server : "");
+  const [path, savedVersion, version] = await invoke<[string,string,string]>("inspect_turbo_rivals", {path:selected});
+  if (el.directProfile.value !== "nfs_rivals" || el.directGameExe.value.trim() !== game ||
+      el.directServerExe.value.trim() !== server || el.directRole.value !== role) return false;
+  log(`TurboRivals ${role.toUpperCase()} · saved EXE ${savedVersion} · ${selected} · GNH admin=OFF`);
+  if (path !== selected) {
+    if (!window.confirm(`TurboRivals ${savedVersion}\n${selected}\n\nUse the detected installation for HOST and JOIN?\nTurboRivals ${version}\n${path}\n\nCancel to keep the current path and stop.`)) return false;
+    if (game) el.directGameExe.value = path;
+    if (server && server.toLowerCase() === selected.toLowerCase()) el.directServerExe.value = path;
+    await saveConfig();
+    log(`TurboRivals · selected ${version} · ${path}`);
+  }
+  if (dedicated && server && server.toLowerCase() !== selected.toLowerCase()) {
+    const [,serverVersion] = await invoke<[string,string,string]>("inspect_turbo_rivals", {path:server});
+    if (version !== serverVersion) throw Error(`TurboRivals server ${serverVersion} and launcher ${version} differ. Select the same installation for both.`);
+  }
+  if (version === "1.7.0") {
+    const update = window.confirm(`This file is still TurboRivals 1.7.0.\n${path}\n\nOpen TurboRivals for an update before starting the room? After installing, leave the updated window open and retry HOST or JOIN. Cancel to stop and browse for another copy.`);
+    if (update) log(await invoke<string>("launch_direct_program",{path,label:"Game",args:[],forceElevated:false}));
+    setStatus("Select the updated TurboRivals.exe and retry", "warn");
+    return false;
+  }
+  return true;
+}
+
 async function hostRoom() {
   const profile = getDirectProfile();
   if (joinRoomBusy || sessionTransitioning) return;
@@ -9481,6 +9493,7 @@ async function hostRoom() {
     log("Host room cancelled before the tunnel was started.");
     return;
   }
+  if (el.directProfile.value === "nfs_rivals" && !await checkRivalsLaunch("host")) return;
   await resetBridgeForNewSession("starting a new host room");
   await saveConfig();
   log(`New host room code: ${el.roomCode.value}`);
@@ -9678,6 +9691,7 @@ async function joinRoomWithProfileLookup() {
     if (!window.confirm("Soldat JOIN — enter IP 127.0.0.1 and port 40000 in Join Game. Change the default destination port 23073 to 40000. Leave the local player port unchanged.")) return;
   }
 
+  if (el.directProfile.value === "nfs_rivals" && !await checkRivalsLaunch("join")) return;
   await resetBridgeForNewSession("starting a new join session");
   if (activeAppMode() === "pcem") prepareJoinedPcemRoom(roomCode);
 
@@ -9785,6 +9799,18 @@ async function init() {
 
   await listen<BridgeEvent>("bridge-event", (event) => {
     const e = event.payload;
+    if (e.kind === "park-wait" || e.kind === "park-ready" || e.kind === "park-ended") {
+      if (!sessionTransitioning && el.directProfile.value === "rollercoaster_tycoon_2") {
+        el.directConnectAddress.dataset.parkWaiting = e.kind === "park-wait" ? "1" : "";
+        if (el.directConnectAddress.dataset.parkWaiting) setStatus("Waiting for game server", "warn");
+        else if (e.kind === "park-ready") setStatus("OpenRCT2 server connected", "ok");
+        else setStatus("OpenRCT2 waiting for JOIN", "warn");
+        log(e.message);
+      }
+      return;
+    }
+    if (["stopped","disconnected","error","started"].includes(e.kind)) delete el.directConnectAddress.dataset.parkWaiting;
+    if (el.directConnectAddress.dataset.parkWaiting && e.kind === "stats" && el.directProfile.value !== "rollercoaster_tycoon_2") delete el.directConnectAddress.dataset.parkWaiting;
     if (e.kind === "zhr-path") {
       const [room, display] = e.message.split("|");
       if (!sessionTransitioning && display && room && room === el.roomCode.value.trim()
@@ -9792,7 +9818,7 @@ async function init() {
         el.directConnectAddress.dataset.zhrRoom = room;
         el.directConnectAddress.dataset.zhrDisplay = display;
         el.directConnectAddress.textContent = display;
-        log(`ZHR 165 · ${display}`);
+        log(`ZHR 172 · ${display}`);
       }
       return;
     }
@@ -9886,7 +9912,7 @@ async function init() {
           && (e.message.includes("FULL-MESH P2P ACTIVE")
               || e.message.includes("bidirectional Ethernet P2P data CONFIRMED"))) {
         bridgeRunning = true;
-        setStatus("Direct P2P mesh active", "ok");
+        if (!el.directConnectAddress.dataset.parkWaiting) setStatus("Direct P2P mesh active", "ok");
       }
       log(e.message);
     } else if (e.kind === "stats") {
@@ -9894,7 +9920,7 @@ async function init() {
       // clear an older transient control/signaling warning in the UI.
       if ((e.link_mode || "").startsWith("DIRECT P2P")) {
         bridgeRunning = true;
-        setStatus("Direct P2P mesh active", "ok");
+        if (!el.directConnectAddress.dataset.parkWaiting) setStatus("Direct P2P mesh active", "ok");
       }
     }
 
@@ -10167,7 +10193,6 @@ el.directProfile.addEventListener("change", () => {
   const nextProfile = getDirectProfile(lastDirectProfile);
   el.useDedicatedServer.checked = useDedicatedServer(lastDirectProfile);
   el.launchDirectGame.checked = directAutoLaunch(lastDirectProfile, lastDirectRole);
-  el.addHostsAliases.checked = Boolean((config.direct_add_hosts_entries || {})[lastDirectProfile]);
   el.directUpnpEnabled.checked = !upnpOffProfiles.has(lastDirectProfile)
     && Boolean((config.direct_upnp_enabled || {})[lastDirectProfile]);
   el.directGameArguments.value = configuredGameArgumentsFor(
@@ -10262,22 +10287,41 @@ el.useDedicatedServer.addEventListener("change", async () => {
   }
 });
 
-el.addHostsAliases.addEventListener("change", async () => {
-  const profile = getDirectProfile();
-  config.direct_add_hosts_entries = {
-    ...(config.direct_add_hosts_entries || {}),
-    [el.directProfile.value]: el.addHostsAliases.checked,
-  };
-  resetFirewallUi(el.addHostsAliases.checked
-    ? "Windows hosts redirect enabled. Run Check firewall or repair to verify it."
-    : "Windows hosts redirect disabled. Existing hosts entries are left unchanged.");
-  updateDirectProfileUi(false);
+el.addGtaServerBtn.addEventListener("click", async () => {
+  const id = el.directProfile.value;
+  if (!id.endsWith("_gtac") || sessionTransitioning || bridgeRunning) return;
+  const serverExe = el.directServerExe.value.trim() || defaultConfig.direct_server_executables?.[id] || "";
+  const folder = serverExe.replace(/[^\\/]+$/, "");
+  if (!window.confirm(`Add GTA Connected server files to\n${folder}\n\nIncludes XML configs and resources for III, Vice City, San Andreas and IV. Existing files are kept. Install Server.exe separately. Close the server before continuing.`)) return;
   try {
-    config = formToConfig();
-    await invoke("save_config", { cfg: config });
-    log(`${profile.name}: Windows hosts redirect ${el.addHostsAliases.checked ? "enabled" : "disabled"}.`);
-  } catch (e) {
-    log(`Hosts redirect preference save failed: ${e}`);
+    const message = await withBusyOverlay("Copying GTA Connected resources…", () =>
+      invoke<string>("add_gta_server_files", {serverExe}), "Add server files");
+    if (el.directProfile.value === id) {
+      if (!el.directServerExe.value.trim()) el.directServerExe.value = serverExe;
+      if (!el.directServerArguments.value.trim()) el.directServerArguments.value = defaultConfig.direct_server_arguments?.[id] || "";
+    }
+    log(message);
+    window.alert(message);
+  } catch (error) {
+    log(`Add server files: ${error}`);
+    window.alert(String(error));
+  }
+});
+
+el.patchHostsBtn.addEventListener("click", async () => {
+  const profile = el.directProfile.value;
+  const alias = directProfiles[profile]?.hostsAliases?.[0];
+  if (!alias || sessionTransitioning || !window.confirm(
+    `Add to host for ${directProfiles[profile].name}?\n\n127.0.0.1\t${alias}\n\nThis affects all Windows applications and stays active after exit. Existing hosts will be backed up before changes. Conflicting entries will stop the patch. Windows will ask for permission.`
+  )) return;
+  try {
+    const message = await withBusyOverlay("Waiting for Windows approval…", () =>
+      invoke<string>("patch_game_hosts", { profile }), "Add to host");
+    log(message);
+    window.alert(message);
+  } catch (error) {
+    log(`Add to host: ${error}`);
+    window.alert(String(error));
   }
 });
 
@@ -10523,7 +10567,19 @@ attachServerPresets(el.directServerArguments, () => el.directProfile.value, () =
   await invoke("save_config", {cfg: config});
 }, message => log(message), [el.directProfile, el.directRole]);
 
-attachMinecraftOptions(document.getElementById("minecraftOptionsBtn") as HTMLButtonElement, el.directServerExe, el.directServerArguments, log);
+const minecraftButton = document.getElementById("minecraftOptionsBtn") as HTMLButtonElement;
+minecraftButton.onclick = async () => {
+  minecraftButton.disabled = true;
+  try {
+    const { attachMinecraftOptions } = await import("./minecraft-options");
+    attachMinecraftOptions(minecraftButton, el.directServerExe, el.directServerArguments, log);
+    minecraftButton.disabled = false;
+    if (!minecraftButton.hidden) minecraftButton.click();
+  } catch (error) {
+    minecraftButton.disabled = false;
+    log(`Could not load Minecraft options: ${error}`);
+  }
+};
 
 // DLL modification is opt-in. Host/Join only validate the existing patch.
 el.ggc2PatchBtn.addEventListener("click", () => {
@@ -10571,10 +10627,8 @@ el.extraPatchBtn.addEventListener("click", async () => {
       await withBusyOverlay("Checking G-Force and saving backup…", async () => {
         log(await invoke<string>("patch_gforce", {path}));
       });
-    } else if (id === "midtown_madness2" || id === "nfs_porsche") {
-      await invoke("open_external_url",{url: id === "midtown_madness2"
-        ? "https://github.com/Dummiesman/mm2hook"
-        : "https://silentsblog.com/mods/need-for-speed-porsche-unleashed/"});
+    } else if (id === "midtown_madness2") {
+      await invoke("open_external_url",{url:"https://github.com/Dummiesman/mm2hook"});
     }
   } catch (error) {
     log(`Patch: ${error}`);

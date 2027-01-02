@@ -202,13 +202,13 @@ fn local_image(pid: u32) -> Option<std::path::PathBuf> {
         .ok()
 }
 
-// Detect the LAN IP chosen by the game itself. RA3Coop starts a child .game.
+// Detect the LAN IP chosen by the game itself. RA3 uses the 1.12 game image.
 // Keep shared discovery sockets out of the game port selection phase.
 #[cfg(windows)]
 pub fn cnc_endpoints(ra: bool, selected: &std::path::Path) -> Vec<SocketAddrV4> {
     let Ok(rows) = windows::listeners() else { return Vec::new() };
     let selected = if ra {
-        super::profiles::red_alert3::files(selected).ok().and_then(|(image,_,_)|image.canonicalize().ok())
+        super::profiles::red_alert3::files(selected).ok().and_then(|(image,_)|image.canonicalize().ok())
     } else { selected.canonicalize().ok() };
     let mut owners = HashMap::new();
     let mut result = Vec::new();

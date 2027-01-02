@@ -1,0 +1,53 @@
+<!--
+    www.siljo-planet.net
+    Central GTAC server configuration
+-->
+<server>
+    <servername>www.siljo-planet.net - GTA III Free Roam</servername>
+    <game>gta:iii</game>
+    <gamemode>Free Roam</gamemode>
+    <serverbrowser>false</serverbrowser>
+    <maxplayers>8</maxplayers>
+    <password></password>
+    <minclientversion>1.7.0</minclientversion>
+    <duplicatenames>false</duplicatenames>
+
+    <port>22000</port>
+    <httpport>22000</httpport>
+    <httpserver>true</httpserver>
+    <streaminterval>1000</streaminterval>
+    <syncinterval>30</syncinterval>
+    <syncmethod>interval</syncmethod>
+
+    <synclocalentities>true</synclocalentities>
+
+    <streamindistance>200</streamindistance>
+    <streamoutdistance>250</streamoutdistance>
+    <pickupstreamindistance>30</pickupstreamindistance>
+    <pickupstreamoutdistance>50</pickupstreamoutdistance>
+
+    <cvar name="traffic" value="1" />
+    <cvar name="civilians" value="1" />
+    <cvar name="singleplayer" value="1" />
+    <cvar name="maximumwantedlevel" value="6" />
+    <cvar name="gates" value="1" />
+    <cvar name="defaultparkedcars" value="1" />
+    <cvar name="ambulances" value="1" />
+    <cvar name="planes" value="1" />
+    <cvar name="trains" value="1" />
+
+    <logpath>logs/gta3</logpath>
+    <logtimestamp>[%d/%m/%Y - %X]</logtimestamp>
+
+    <modules>
+    </modules>
+
+    <!-- Rules -->
+    <!-- https://wiki.gtaconnected.com/ServerRules -->
+    <rule name="Owner" value="Siljo" />
+    <rule name="Website" value="https://www.siljo-planet.net/" />
+
+    <resources>
+        <resource src="gta3_freeroam" />
+    </resources>
+</server>

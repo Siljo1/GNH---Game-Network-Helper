@@ -43,3 +43,10 @@ The ZHR Patch action downloads the separate modified LAN engine and its
 modifications and build steps](tools/gnh-lan/README.md). GNH's MIT license
 does not cover the engine. Distribute its corresponding source and notices
 alongside the engine. The helper package contains no ZHR game assets.
+
+## GTA Connected server resources
+
+The source includes the maintainer-supplied GTA Connected XML presets and
+resource scripts under `src-tauri/src/gta_server_files`. The GTA games, GTA
+Connected launcher and Server.exe are separate installations. See
+[GTA Connected](https://gtaconnected.com/) for the runtime.

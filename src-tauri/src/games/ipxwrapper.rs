@@ -4,6 +4,7 @@ pub fn contains(profile: &str) -> bool {
     matches!(
         profile,
         
+        "revolt" |
         "hidden_dangerous" |
         "dark_angael" |
         "kknd2_krossfire" |

@@ -1,6 +1,6 @@
 # Game and emulator profiles
 
-GNH **0.7.165** has 263 game and emulator profiles. The maintainer uses
+GNH **0.7.172** has 262 game and emulator profiles. The maintainer uses
 `tested` as a catalog label. A label alone does not establish Internet or relay coverage.
 See [Validation](VALIDATION.md) for details.
 
@@ -51,7 +51,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | Clive Barker's Jericho <!-- profile: jericho --><br>**tested** | udp · 28100, 28199<br>[Co-op mod](https://github.com/dolbaras/jericho-coop) · [Help](https://www.siljo-planet.net/thread/guide-clive-barker-s-jericho.876) |
 | Codename: Eagle <!-- profile: codename_eagle --><br>**tested** | udp · 210, 212<br>[Help](https://www.siljo-planet.net/thread/guide-codename-eagle.713) |
 | Colin McRae Rally 2.0 <!-- profile: colin_mcrae_rally2 --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-colin-mcrae-rally-2-0.649) |
-| Command & Conquer - Red Alert 3 <!-- profile: red_alert3 --><br>**tested** | udp · 8086-8095<br>[Downloads](https://cncnz.com/downloads/red-alert-3-downloads/) · [Help](https://www.siljo-planet.net/thread/guide-command-conquer-red-alert-3.976) |
+| Command & Conquer - Red Alert 3 <!-- profile: red_alert3 --><br>**tested** | udp · 8086-8095<br>[RedAlert3World](https://github.com/MahBoiDeveloper/RedAlert3World) · [Help](https://www.siljo-planet.net/thread/guide-command-conquer-red-alert-3.976) |
 | Command & Conquer: Generals <!-- profile: cnc_generals --><br>**tested** | udp · 8086, 8088-8095<br>[GenPatcher](https://legi.cc/genpatcher/) · [Help](https://www.siljo-planet.net/thread/guide-command-conquer-generals.714) |
 | Command & Conquer: Generals Zero Hour <!-- profile: cnc_generals_zero_hour --><br>**tested** | udp · 8086, 8088-8095<br>[GenPatcher](https://legi.cc/genpatcher/) · [Help](https://www.siljo-planet.net/thread/guide-command-conquer-generals-zero-hour.715) |
 | Command & Conquer: Generals Zero Hour Remastered <!-- profile: cnc_generals_zero_hour_remastered --><br>**tested** | udp · 8086, 8088<br>[Remastered](https://commandcenter.uk/zero-hour-remastered) · [Help](https://www.siljo-planet.net/thread/guide-command-conquer-generals-zero-hour-remastered.975) |
@@ -192,7 +192,7 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | Quake <!-- profile: quake --><br>**tested** | udp · 26000<br>[ezQuake](https://ezquake.com/) · [Help](https://www.siljo-planet.net/thread/guide-quake.770) |
 | Quake II <!-- profile: quake2 --><br>**tested** | udp · 27910<br>[Yamagi Quake II](https://www.yamagi.org/quake2/) · [Help](https://www.siljo-planet.net/thread/guide-quake-ii.771) |
 | Quake III Arena <!-- profile: quake3 --><br>**tested** | udp · 27960<br>[ioquake3](https://ioquake3.org/) · [Help](https://www.siljo-planet.net/thread/guide-quake-iii-arena.772) |
-| Re-Volt <!-- profile: revolt --><br>**tested** | directplay · 2300-2400<br>[Help](https://www.siljo-planet.net/thread/guide-re-volt.773) |
+| Re-Volt (retail) <!-- profile: revolt --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-re-volt.981) |
 | Re-volt RVGL <!-- profile: revolt_rvgl --><br>**tested** | udp · 2310<br>[Official project](https://rvgl.org/) · [Help](https://www.siljo-planet.net/thread/guide-re-volt-rvgl.898) |
 | Rise of the Triad: Ludicrous Edition <!-- profile: rise_of_the_triad_ludicrous --><br>**tested** | udp · 5069<br>[Help](https://www.siljo-planet.net/thread/guide-rise-of-the-triad-ludicrous-edition.832) |
 | Rival Realms <!-- profile: rival_realms --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-rival-realms.304) |
@@ -254,7 +254,6 @@ low-ping changes and the 16 Hz player update patch on both PCs. Use the manual
 | Thief 2 - The Metal Age <!-- profile: thief2_metal_age --><br>**tested** | udp · 5198<br>[T2Fix / NewDark](https://github.com/Xanfre/T2Fix) · [Help](https://www.siljo-planet.net/thread/guide-thief-ii-the-metal-age.905) |
 | TimeShift <!-- profile: timeshift --><br>**tested** | udp · 7777<br>[Co-op mod](https://github.com/dolbaras/timeshift-coop) · [Help](https://www.siljo-planet.net/thread/guide-timeshift.889) |
 | TOCA 2 Touring Cars <!-- profile: toca2_ipx --><br>**tested** | ipxwrapper · profile-specific<br>[Help](https://www.siljo-planet.net/thread/help-toca-2-touring-cars.578) |
-| TOCA 2 Touring Cars <!-- profile: toca2 --><br>**tested** | directplay · 2300-2400<br>[Help](https://www.siljo-planet.net/thread/guide-toca-2-touring-cars.799) |
 | TOCA Race Driver 2 <!-- profile: toca_race_driver2 --><br>**tested** | udp · 10975, 10976<br>[Help](https://www.siljo-planet.net/thread/guide-toca-race-driver-2.886) |
 | TOCA Race Driver 3 <!-- profile: toca_race_driver3 --><br>**tested** | udp · 3658, 40777<br>[Help](https://www.siljo-planet.net/thread/guide-toca-race-driver-3.887) |
 | Tony Hawk's Underground 2 <!-- profile: thug2_coop --><br>**tested** | mixed · UDP 5153; TCP 5154<br>[THUG2 Co-op](https://github.com/LeftGamer1/thug2-coop) · [Help](https://www.siljo-planet.net/thread/guide-tony-hawk-s-underground-2.953) |

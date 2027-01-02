@@ -1,6 +1,6 @@
 # Building GNH from source
 
-## ZHR packaging in 0.7.165
+## ZHR packaging in 0.7.172
 
 The regular GNH build has no ZHR engine build step. Players choose Patch for an on-demand download. See [optional engine build](../tools/gnh-lan/README.md) for engine maintenance.
 

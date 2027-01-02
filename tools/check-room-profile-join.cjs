@@ -21,6 +21,29 @@ for(const game of windows){
  const selected=resolveAutoJoin(result(room),'AB12CD',windows,dosbox);
  assert.equal(selected.profile,game.key);assert.equal(selected.mode,game.protocol==='ipxwrapper'?'ipxwrapper':'direct_game');catalogChecks++;
 }
+// IPXWrapper profiles use Web Lobby keys. Older GNH room codes must still resolve.
+const ipxCatalog=windows.filter(game=>game.protocol==='ipxwrapper');
+const ipxPorts=ipxCatalog.map(game=>ui.profiles[game.key].ipxLegacyPort);
+assert.equal(new Set(ipxPorts).size,ipxCatalog.length,'Duplicate legacy IPX port');
+assert.equal(new Set(ipxCatalog.map(game=>game.ipxKey)).size,ipxCatalog.length,'Duplicate IPX key');
+assert.equal(ui.profiles.mageslayer.ipxLegacyPort,55229);
+for(const [oldKey,current] of Object.entries({
+  "lordsofmagic": "lords_magic_se",
+  "starwarsracer": "star_wars_racer",
+  "worms2": "worms2_plus",
+  "stronghold_crusader": "stronghold_crusader_hd",
+  "stronghold_crusader_extreme": "stronghold_crusader_extreme_hd",
+  "carmageddon2": "carma2",
+  "awayteam": "star_trek_away_team",
+  "jedi_knight": "jedi_knight_df2",
+  "carmageddon3": "carmageddon_tdr2000"
+})){
+ const game=ipxCatalog.find(item=>item.ipxKey===current);
+ assert.ok(game,current);
+ const oldRoom=base({source:'web',app_mode:'web',game_key:oldKey,network_mode:'portforward',relay_key:'',relay_url:''});
+ const match=resolveAutoJoin(result(oldRoom),'AB12CD',windows,dosbox);
+ assert.equal(match.profile,game.key);assert.equal(match.mode,'ipxwrapper');
+}
 for(const game of windows.filter(item => item.legacyName)){
  for(const label of [game.name,game.legacyName.toUpperCase()]){
   const oldRoom=base({game_name:label,direct_protocol:game.protocol});

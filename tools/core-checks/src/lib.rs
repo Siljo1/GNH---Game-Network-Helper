@@ -44,3 +44,43 @@ mod ipx_native;
 #[allow(dead_code)]
 #[path="../../../src-tauri/src/zhr_options.rs"]
 mod zhr_options;
+
+#[cfg(all(test, not(windows)))]
+#[allow(dead_code)]
+#[path="../../../src-tauri/src/turbo_rivals.rs"]
+mod turbo_rivals;
+
+#[cfg(test)]
+#[path="../../../src-tauri/src/gta_server.rs"]
+mod gta_server;
+
+#[test]
+fn gta_server_only_adds_missing_files() {
+    use std::{fs, path::Path};
+    fn count(dir: &Path) -> usize {
+        fs::read_dir(dir).unwrap().map(|item| {
+            let path = item.unwrap().path();
+            if path.is_dir() { count(&path) } else { 1 }
+        }).sum()
+    }
+    let base = std::env::temp_dir().join(format!("gnh-gtac-{}-{}", std::process::id(),
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+    fs::create_dir(&base).unwrap();
+    let dir = base.join("Server");
+    let exe = dir.join("Server.exe");
+    let install = || gta_server::install(exe.to_str().unwrap()).unwrap();
+    install();
+    assert_eq!(count(&dir), 27);
+    assert!(!exe.exists());
+    let xml = dir.join("server-gta3.xml");
+    let js = dir.join("resources/iv_freeroam/server.js");
+    let expected = fs::read(&js).unwrap();
+    fs::write(&xml, b"custom").unwrap();
+    fs::remove_file(&js).unwrap();
+    install();
+    install();
+    assert_eq!(count(&dir), 27);
+    assert_eq!(fs::read(&js).unwrap(), expected);
+    assert_eq!(fs::read(&xml).unwrap(), b"custom");
+    fs::remove_dir_all(&base).unwrap();
+}

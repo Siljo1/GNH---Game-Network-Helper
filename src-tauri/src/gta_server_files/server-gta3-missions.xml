@@ -1,0 +1,60 @@
+<!--
+    www.siljo-planet.net
+    GTA III Missions - PREPARED / EXPERIMENTAL
+
+    IMPORTANT:
+    Current GTAC/GTA III mission execution has previously caused a hard
+    client crash around 0x00405600. This server is intentionally kept
+    prepared for a future launcher/client/server fix.
+-->
+<server>
+    <servername>www.siljo-planet.net - GTA III Missions [EXPERIMENTAL]</servername>
+    <game>gta:iii</game>
+    <gamemode>Story Missions / Experimental Co-op</gamemode>
+    <serverbrowser>false</serverbrowser>
+    <maxplayers>8</maxplayers>
+    <password></password>
+    <minclientversion>1.7.0</minclientversion>
+    <duplicatenames>false</duplicatenames>
+
+    <port>22001</port>
+    <httpport>22001</httpport>
+    <httpserver>true</httpserver>
+    <streaminterval>1000</streaminterval>
+    <syncinterval>30</syncinterval>
+    <syncmethod>interval</syncmethod>
+
+    <!-- Match the working gta3_freeroam population mode. -->
+    <synclocalentities>true</synclocalentities>
+
+    <streamindistance>200</streamindistance>
+    <streamoutdistance>250</streamoutdistance>
+    <pickupstreamindistance>30</pickupstreamindistance>
+    <pickupstreamoutdistance>50</pickupstreamoutdistance>
+
+    <cvar name="traffic" value="1" />
+    <cvar name="civilians" value="1" />
+    <!-- Restore normal GTA III single-player world systems used by missions. -->
+    <cvar name="singleplayer" value="1" />
+    <cvar name="maximumwantedlevel" value="6" />
+    <cvar name="gates" value="1" />
+    <cvar name="defaultparkedcars" value="1" />
+    <cvar name="ambulances" value="1" />
+    <cvar name="planes" value="1" />
+    <cvar name="trains" value="1" />
+
+    <logpath>logs/gta3-missions</logpath>
+    <logtimestamp>[%d/%m/%Y - %X]</logtimestamp>
+
+    <modules>
+    </modules>
+
+    <!-- Rules -->
+    <!-- https://wiki.gtaconnected.com/ServerRules -->
+    <rule name="Owner" value="Siljo" />
+    <rule name="Website" value="https://www.siljo-planet.net/" />
+
+    <resources>
+        <resource src="gta3_missions" />
+    </resources>
+</server>

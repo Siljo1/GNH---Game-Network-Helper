@@ -67,7 +67,7 @@ for (const [id, thread] of Object.entries({
 }
 for (const [id, thumb, store, mod, wiki] of [
   ['cnc_generals_zero_hour_remastered','ZHRemastered','store.steampowered.com','commandcenter.uk','www.pcgamingwiki.com'],
-  ['red_alert3','ra3','store.steampowered.com','cncnz.com','www.pcgamingwiki.com'],
+  ['red_alert3','ra3','store.steampowered.com','github.com','www.pcgamingwiki.com'],
   ['midnight_club_la','mcla','www.rockstargames.com','github.com','en.wikipedia.org'],
   ['soldat','soldat','www.soldat.pl',null,'www.pcgamingwiki.com'],
   ['opensoldat','opensoldat','github.com'],
@@ -77,6 +77,10 @@ for (const [id, thumb, store, mod, wiki] of [
   assert.equal(c.gameThumbUrl(id),'https://www.siljo-planet.net/ab/public/assets/game_thumbs/gnh/'+thumb+'.webp');
   assert.equal(new URL(c.gameStoreLinkForDirect(id).url).hostname,store);
   click(el.storeBtn,c.gameStoreLinkForDirect(id).url);
+  if (id === 'red_alert3') {
+    assert.equal(c.assets.directEngineModLinks[id].url,'https://github.com/MahBoiDeveloper/RedAlert3World');
+    assert.match(ui.defaultConfig.direct_game_executables[id],/RA3[\\]RA3[.]exe$/i);
+  }
   if (mod) assert.equal(new URL(c.assets.directEngineModLinks[id].url).hostname,mod);
   click(el.engineModBtn,mod && c.assets.directEngineModLinks[id].url);
   assert.equal(el.pcGamingWikiBtn.hidden,!wiki);
@@ -125,7 +129,7 @@ for (const [id, primary, secondary] of [
   ['nfs2', 'https://github.com/zaps166/NFSIISE'],
   ['nfs3', 'https://veg.by/en/projects/nfs3/'],
   ['nfs_high_stakes', 'https://veg.by/en/projects/nfs4/'],
-  ['nfs_porsche', 'https://community.pcgamingwiki.com/files/file/2708-veroks-verokster-need-for-speed-v-porsche-unleashed-patch-v106/'],
+  ['nfs_porsche', 'https://community.pcgamingwiki.com/files/file/2708-veroks-verokster-need-for-speed-v-porsche-unleashed-patch-v106/', 'https://silentsblog.com/mods/need-for-speed-porsche-unleashed/'],
   ['nfs_underground', 'https://github.com/HarpyWar/nfsuserver'],
   ['nolf', 'https://haekb.itch.io/nolf-modernizer'],
   ['nolf2', 'https://haekb.itch.io/nolf2-modernizer', 'https://community.pcgamingwiki.com/files/file/701-no-one-lives-forever-2-multiplayer-for-nolf-2-package_online_1_3/'],

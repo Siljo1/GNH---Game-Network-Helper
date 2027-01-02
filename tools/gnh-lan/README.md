@@ -5,7 +5,7 @@ This experimental profile targets the original Windows x64 build
 `09331cb7e780eb049a838abfa5952e190ed6ef1d9bc27a1c86b3a3664130ccb5`.
 Keep the original game installation, its data pack, x64 runtime files and maps on both PCs.
 
-## Install from GNH 0.7.165
+## Install from GNH 0.7.172
 
 Normal portable and installer builds skip the engine entirely. Do not run the optional engine build to package GNH. **Patch** gets any missing files from [Siljo Planet](https://www.siljo-planet.net/ab/netplay/GNH/Zero_Hour_Remastered_Patched/) over HTTPS. The client checks the following exact release files.
 

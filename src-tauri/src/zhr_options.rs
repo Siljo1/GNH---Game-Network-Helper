@@ -173,7 +173,7 @@ mod web {
     impl Drop for Owned { fn drop(&mut self) { unsafe { WinHttpCloseHandle(self.0); } } }
     pub fn get(asset:Asset, progress:&mut impl FnMut(String))->Result<Vec<u8>,String> {
         let path=format!("{FOLDER}{}",asset.name);
-        let agent = wide("GameNetworkHelper/0.7.165 ZHR");
+        let agent = wide("GameNetworkHelper/0.7.172 ZHR");
         let session = Owned::checked(unsafe { WinHttpOpen(agent.as_ptr(), 4, ptr::null(), ptr::null(), 0) }, "session")?;
         if unsafe { WinHttpSetTimeouts(session.0, 15000, 15000, 30000, 30000) } == 0 { return Err(error("timeouts")); }
         let host = wide("www.siljo-planet.net");

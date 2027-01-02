@@ -42,18 +42,21 @@ const retired = [
   {
     "path": "tools/tests/managed-terraria.rs",
     "sha256": "d6d51481ab99912e40a20cc0ff163933af05e762fca62babfc274adbbc5ce96f"
-  }
-].filter(entry => !process.argv.includes('--fpc-only') || entry.path === 'src-tauri/src/games/profiles/atomic_bomberman_remake_2.rs');
+  },
+  {"path": "src-tauri/src/games/profiles/toca2.rs", "sha256": "6208c02a26240f786dbf2dc5f64170506d4a3433515460c2a46ce48d86bf9af4"}
+].filter(entry => !process.argv.includes('--fpc-only') || entry.path.endsWith('/toca2.rs') || entry.path === 'src-tauri/src/games/profiles/atomic_bomberman_remake_2.rs');
 try {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  if (pkg.name !== 'GNH-Pcem-Helper' || !['0.7.105','0.7.106','0.7.107','0.7.118','0.7.119','0.7.120','0.7.121','0.7.122','0.7.123','0.7.124','0.7.125','0.7.126','0.7.127','0.7.128','0.7.129','0.7.130','0.7.131','0.7.132','0.7.133','0.7.134','0.7.141','0.7.142','0.7.143','0.7.144','0.7.145','0.7.146','0.7.147','0.7.148','0.7.149','0.7.150','0.7.151','0.7.152','0.7.153','0.7.154','0.7.155','0.7.156','0.7.157','0.7.158','0.7.159','0.7.160','0.7.161','0.7.162','0.7.164','0.7.165'].includes(pkg.version)) throw Error('Run this cleanup from the patched GNH 0.7.149 project after copying the patch.');
+  if (pkg.name !== 'GNH-Pcem-Helper' || !['0.7.105','0.7.106','0.7.107','0.7.118','0.7.119','0.7.120','0.7.121','0.7.122','0.7.123','0.7.124','0.7.125','0.7.126','0.7.127','0.7.128','0.7.129','0.7.130','0.7.131','0.7.132','0.7.133','0.7.134','0.7.141','0.7.142','0.7.143','0.7.144','0.7.145','0.7.146','0.7.147','0.7.148','0.7.149','0.7.150','0.7.151','0.7.152','0.7.153','0.7.154','0.7.155','0.7.156','0.7.157','0.7.158','0.7.159','0.7.160','0.7.161','0.7.162','0.7.164','0.7.165','0.7.166','0.7.167','0.7.168','0.7.169','0.7.170','0.7.171','0.7.172'].includes(pkg.version)) throw Error('Run this cleanup from the patched GNH 0.7.149 project after copying the patch.');
   const remove = [];
   for (const entry of retired) {
     const file = path.join(root, entry.path);
     if (!fs.existsSync(file)) continue;
     if (!fs.lstatSync(file).isFile()) throw Error('Not an ordinary source file: ' + entry.path);
-    const hash = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-    if (hash !== entry.sha256) throw Error('Locally modified file kept; check it before removal: ' + entry.path);
+    const bytes = fs.readFileSync(file);
+    const hash = crypto.createHash('sha256').update(bytes).digest('hex');
+    const normalized = entry.path.endsWith('/toca2.rs') && crypto.createHash('sha256').update(bytes.toString('utf8').replace(/\r\n/g, '\n')).digest('hex');
+    if (hash !== entry.sha256 && normalized !== entry.sha256) throw Error('Locally modified file kept; check it before removal: ' + entry.path);
     remove.push(file);
   }
   for (const file of remove) fs.unlinkSync(file);
